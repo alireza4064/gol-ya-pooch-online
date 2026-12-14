@@ -1,6 +1,13 @@
-// Serverless P2P Transport + Authoritative Host Game Engine + PeerJS Voice Chat
-// Runs 100% statically on GitHub Pages / Cloudflare Pages / Vercel (zero backend server needed!)
+// Rock-solid Serverless Multiplayer Transport over MQTT-over-WSS (TCP/443) + WebRTC Voice Chat
+// Works 100% reliably on mobile 4G/5G, iOS Safari, Android Chrome, and Desktop (zero NAT issues for room join/gameplay!)
 (function () {
+  const BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+  ];
+
+  const TOPIC_PREFIX = 'gyp-alireza4064/v2';
+
   const ICE_SERVERS = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -11,23 +18,17 @@
       credential: 'uWdWNmkhvyqTWKjY',
     },
     {
-      urls: 'turn:global.relay.metered.ca:80?transport=tcp',
-      username: 'e8dd65c92f88c27929546212',
-      credential: 'uWdWNmkhvyqTWKjY',
-    },
-    {
-      urls: 'turn:global.relay.metered.ca:443',
-      username: 'e8dd65c92f88c27929546212',
-      credential: 'uWdWNmkhvyqTWKjY',
-    },
-    {
-      urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+      urls: 'turn:global.relay.metered.ca:443?transport=tcp',
       username: 'e8dd65c92f88c27929546212',
       credential: 'uWdWNmkhvyqTWKjY',
     },
   ];
 
   const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3 };
+
+  function genId() {
+    return 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  }
 
   function genCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -44,25 +45,22 @@
     return t === 'A' ? 'B' : 'A';
   }
 
-  // ============================================================
-  // P2P Client & Host Engine
-  // ============================================================
-  class P2PGameNetwork {
+  class ServerlessGameNetwork {
     constructor() {
-      this.peer = null;
-      this.myPeerId = null;
+      this.client = null;
+      this.myId = genId();
+      this.roomCode = null;
       this.isHost = false;
-      this.hostConn = null; // guest -> host DataConnection
-      this.guestConns = new Map(); // host: peerId -> DataConnection
-      this.room = null; // host only
+      this.room = null;
       this.onMessage = null;
       this.onStatus = null;
+      this.joinTimer = null;
 
-      // Voice chat (PeerJS MediaConnection)
+      // WebRTC Voice Chat (mesh via MQTT signaling)
       this.voiceActive = false;
       this.muted = false;
       this.localStream = null;
-      this.voiceCalls = new Map(); // peerId -> { call, audioEl, analyser, dataArray }
+      this.voicePeers = new Map(); // peerId -> { pc, audioEl, analyser, dataArray }
       this.audioCtx = null;
       this.localAnalyser = null;
       this.localData = null;
@@ -75,53 +73,114 @@
       this.onMessage = onMessage;
       this.onStatus = onStatus;
       this.onSpeakingChange = onSpeakingChange;
-      if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
+      if (this.onStatus) this.onStatus(true, '● آماده (اتصال سریع موبایل و دسکتاپ)');
     }
 
     _emitLocal(msg) {
       if (this.onMessage) this.onMessage(msg);
     }
 
-    _createPeer(id) {
-      return new Promise((resolve, reject) => {
-        if (typeof window.Peer === 'undefined') {
-          reject(new Error('کتابخانه PeerJS بارگذاری نشد. اتصال اینترنت را بررسی کنید.'));
+    _topicToHost(code) {
+      return `${TOPIC_PREFIX}/room/${code}/to-host`;
+    }
+
+    _topicToClient(code, clientId) {
+      return `${TOPIC_PREFIX}/room/${code}/to-client/${clientId}`;
+    }
+
+    _connectBroker() {
+      if (this.client && this.client.connected) {
+        return Promise.resolve(this.client);
+      }
+      if (this.client) {
+        try { this.client.end(true); } catch {}
+        this.client = null;
+      }
+
+      if (typeof window.mqtt === 'undefined') {
+        return Promise.reject(new Error('کتابخانه ارتباطی بارگذاری نشد. صفحه را رفرش کنید.'));
+      }
+
+      const tryOne = (url) =>
+        new Promise((resolve, reject) => {
+          const c = window.mqtt.connect(url, {
+            clientId: `gyp_${this.myId}_${Math.random().toString(36).slice(2, 6)}`,
+            clean: true,
+            connectTimeout: 8000,
+            reconnectPeriod: 2500,
+            keepalive: 25,
+          });
+
+          const timer = setTimeout(() => {
+            try { c.end(true); } catch {}
+            reject(new Error('timeout'));
+          }, 8500);
+
+          c.once('connect', () => {
+            clearTimeout(timer);
+            this.client = c;
+            c.on('message', (_topic, payload) => {
+              let data;
+              try {
+                data = JSON.parse(payload.toString());
+              } catch {
+                return;
+              }
+              this._onBrokerMessage(data);
+            });
+            resolve(c);
+          });
+
+          c.once('error', () => {
+            clearTimeout(timer);
+            try { c.end(true); } catch {}
+            reject(new Error('broker_error'));
+          });
+        });
+
+      return tryOne(BROKERS[0]).catch(() => tryOne(BROKERS[1]));
+    }
+
+    _publish(topic, obj) {
+      if (!this.client || !this.client.connected) return;
+      this.client.publish(topic, JSON.stringify(obj), { qos: 0 });
+    }
+
+    _onBrokerMessage(data) {
+      if (!data || typeof data !== 'object') return;
+
+      if (this.isHost) {
+        // Ignore messages from self bounced back
+        if (data._from === this.myId) return;
+        const senderId = data._from;
+        if (!senderId) return;
+        if (data.type === 'join_room') {
+          this._hostAcceptGuest(senderId, data);
+        } else if (data.type === 'leave_room') {
+          this._hostRemovePlayer(senderId);
+        } else {
+          this._handleHostAction(senderId, data);
+        }
+      } else {
+        // Guest receiving from Host
+        if (this.joinTimer && (data.type === 'state' || data.type === 'error')) {
+          clearTimeout(this.joinTimer);
+          this.joinTimer = null;
+        }
+        if (
+          data.type === 'webrtc_offer' ||
+          data.type === 'webrtc_answer' ||
+          data.type === 'webrtc_ice'
+        ) {
+          this._handleWebRTCSignal(data);
           return;
         }
-        const p = id
-          ? new window.Peer(id, { config: { iceServers: ICE_SERVERS } })
-          : new window.Peer({ config: { iceServers: ICE_SERVERS } });
-
-        const timer = setTimeout(() => {
-          reject(new Error('اتصال به سرور سیگنالینگ زمان‌بر شد. اینترنت یا VPN را بررسی کنید.'));
-        }, 18000);
-
-        p.on('open', (assignedId) => {
-          clearTimeout(timer);
-          this.peer = p;
-          this.myPeerId = assignedId;
-          this._bindVoiceIncoming(p);
-          resolve(p);
-        });
-
-        p.on('error', (err) => {
-          clearTimeout(timer);
-          if (err && err.type === 'peer-unavailable') {
-            this._emitLocal({ type: 'error', message: 'اتاقی با این کد پیدا نشد یا میزبان صفحه را بسته است!' });
-          } else if (err && err.type === 'unavailable-id') {
-            reject(new Error('RETRY_ID'));
-          } else if (err && err.type === 'network') {
-            this._emitLocal({ type: 'error', message: 'ارتباط با شبکه P2P برقرار نشد (VPN یا اینترنت را چک کنید).' });
-          } else {
-            this._emitLocal({ type: 'error', message: 'خطای ارتباط P2P: ' + (err.type || err.message || 'نامشخص') });
-          }
-          if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
-        });
-      });
+        this._emitLocal(data);
+      }
     }
 
     // ============================================================
-    // Public Send API (matches server.js protocol)
+    // PUBLIC SEND API
     // ============================================================
     async send(msg) {
       if (msg.type === 'create_room') {
@@ -135,11 +194,11 @@
       }
 
       if (this.isHost) {
-        this._handleHostAction(this.myPeerId, msg);
-      } else if (this.hostConn && this.hostConn.open) {
-        this.hostConn.send(msg);
+        this._handleHostAction(this.myId, msg);
+      } else if (this.client && this.client.connected && this.roomCode) {
+        this._publish(this._topicToHost(this.roomCode), { ...msg, _from: this.myId });
       } else {
-        this._emitLocal({ type: 'error', message: 'اتصال با میزبان اتاق قطع شده است.' });
+        this._emitLocal({ type: 'error', message: 'اتصال به سرور برقرار نیست. لطفاً دوباره تلاش کنید.' });
       }
     }
 
@@ -147,113 +206,87 @@
     // HOST MODE
     // ============================================================
     async _startAsHost(msg) {
-      if (this.peer) {
-        try { this.peer.destroy(); } catch {}
-      }
       if (this.onStatus) this.onStatus(false, 'در حال ساخت اتاق...');
+      try {
+        const c = await this._connectBroker();
+        const code = genCode();
+        this.roomCode = code;
+        this.isHost = true;
 
-      let code = genCode();
-      let p = null;
-      for (let attempt = 0; attempt < 4; attempt++) {
-        try {
-          p = await this._createPeer(`gyp-${code}`);
-          break;
-        } catch (e) {
-          if (e.message === 'RETRY_ID') {
-            code = genCode();
-            continue;
-          }
-          this._emitLocal({ type: 'error', message: e.message });
-          if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
-          return;
-        }
+        c.subscribe(this._topicToHost(code));
+
+        const settings = msg.settings || {};
+        const mode = MODE_TEAM_SIZE[settings.mode] ? settings.mode : '2v2';
+        const targetScore = [5, 7, 9, 11].includes(Number(settings.targetScore))
+          ? Number(settings.targetScore)
+          : 9;
+        const enableCards = settings.enableCards !== false;
+        const enableTakzarb = settings.enableTakzarb !== false;
+        const enableShahGol = settings.enableShahGol !== false;
+
+        const hostPlayer = {
+          id: this.myId,
+          name: String(msg.name || '').trim().slice(0, 20) || 'میزبان',
+          avatar: String(msg.avatar || '3').slice(0, 4),
+          team: 'A',
+          voiceActive: false,
+          muted: false,
+        };
+
+        this.room = {
+          code,
+          hostId: hostPlayer.id,
+          settings: {
+            mode,
+            teamSize: MODE_TEAM_SIZE[mode],
+            targetScore,
+            enableCards,
+            enableTakzarb,
+            enableShahGol,
+          },
+          phase: 'LOBBY',
+          players: [hostPlayer],
+          scores: { A: 0, B: 0 },
+          cards: {
+            A: createInitialCards(enableCards),
+            B: createInitialCards(enableCards),
+          },
+          round: 0,
+          golTeam: 'A',
+          golHolder: null,
+          openedHands: [],
+          poochCount: 0,
+          roundMultiplier: 1,
+          doubleUsedThisRound: false,
+          swapUsedThisRound: false,
+          lastEvent: null,
+          roundResult: null,
+          winnerTeam: null,
+          stats: { takzarbCount: { A: 0, B: 0 }, roundsPlayed: 0 },
+        };
+
+        this._broadcastState();
+        this._broadcastSystemChat(`اتاق ${code} ساخته شد. لینک دعوت را برای دوستانتان بفرستید!`);
+      } catch {
+        this._emitLocal({ type: 'error', message: 'اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.' });
+        if (this.onStatus) this.onStatus(true, '● آماده (اتصال سریع موبایل و دسکتاپ)');
       }
-      if (!p) return;
-
-      this.isHost = true;
-      this.guestConns.clear();
-
-      const settings = msg.settings || {};
-      const mode = MODE_TEAM_SIZE[settings.mode] ? settings.mode : '2v2';
-      const targetScore = [5, 7, 9, 11].includes(Number(settings.targetScore))
-        ? Number(settings.targetScore)
-        : 9;
-      const enableCards = settings.enableCards !== false;
-      const enableTakzarb = settings.enableTakzarb !== false;
-      const enableShahGol = settings.enableShahGol !== false;
-
-      const hostPlayer = {
-        id: this.myPeerId,
-        name: String(msg.name || '').trim().slice(0, 20) || 'میزبان',
-        avatar: String(msg.avatar || '🦁').slice(0, 4),
-        team: 'A',
-        voiceActive: false,
-        muted: false,
-      };
-
-      this.room = {
-        code,
-        hostId: hostPlayer.id,
-        settings: {
-          mode,
-          teamSize: MODE_TEAM_SIZE[mode],
-          targetScore,
-          enableCards,
-          enableTakzarb,
-          enableShahGol,
-        },
-        phase: 'LOBBY',
-        players: [hostPlayer],
-        scores: { A: 0, B: 0 },
-        cards: {
-          A: createInitialCards(enableCards),
-          B: createInitialCards(enableCards),
-        },
-        round: 0,
-        golTeam: 'A',
-        golHolder: null,
-        openedHands: [],
-        poochCount: 0,
-        roundMultiplier: 1,
-        doubleUsedThisRound: false,
-        swapUsedThisRound: false,
-        lastEvent: null,
-        roundResult: null,
-        winnerTeam: null,
-        stats: { takzarbCount: { A: 0, B: 0 }, roundsPlayed: 0 },
-      };
-
-      p.on('connection', (conn) => {
-        conn.on('data', (data) => {
-          if (!data || typeof data !== 'object') return;
-          if (data.type === 'join_room') {
-            this._hostAcceptGuest(conn, data);
-          } else {
-            this._handleHostAction(conn.peer, data);
-          }
-        });
-
-        conn.on('close', () => {
-          this._hostRemovePlayer(conn.peer);
-        });
-        conn.on('error', () => {
-          this._hostRemovePlayer(conn.peer);
-        });
-      });
-
-      this._broadcastState();
-      this._broadcastSystemChat(`اتاق ${code} ساخته شد. لینک دعوت را برای دوستانتان بفرستید!`);
     }
 
     _sendToPlayer(playerId, payload) {
-      if (playerId === this.myPeerId) {
-        this._emitLocal(payload);
+      if (playerId === this.myId) {
+        if (
+          payload.type === 'webrtc_offer' ||
+          payload.type === 'webrtc_answer' ||
+          payload.type === 'webrtc_ice'
+        ) {
+          this._handleWebRTCSignal(payload);
+        } else {
+          this._emitLocal(payload);
+        }
         return;
       }
-      const conn = this.guestConns.get(playerId);
-      if (conn && conn.open) {
-        conn.send(payload);
-      }
+      this._publish(this._topicToClient(this.roomCode, playerId), payload);
     }
 
     _broadcastAll(payload) {
@@ -341,25 +374,31 @@
       }
     }
 
-    _hostAcceptGuest(conn, data) {
+    _hostAcceptGuest(senderId, data) {
       const r = this.room;
       if (!r) return;
+
+      // If same player reconnects, just resend state
+      if (r.players.some((p) => p.id === senderId)) {
+        this._broadcastState();
+        return;
+      }
+
       if (r.phase !== 'LOBBY') {
-        conn.send({ type: 'error', message: 'بازی این اتاق در حال اجراست و نمی‌توان وارد شد.' });
+        this._sendToPlayer(senderId, { type: 'error', message: 'بازی این اتاق در حال اجراست و نمی‌توان وارد شد.' });
         return;
       }
       if (r.players.length >= r.settings.teamSize * 2) {
-        conn.send({ type: 'error', message: 'ظرفیت این اتاق تکمیل است!' });
+        this._sendToPlayer(senderId, { type: 'error', message: 'ظرفیت این اتاق تکمیل است!' });
         return;
       }
 
-      this.guestConns.set(conn.peer, conn);
       const name = String(data.name || '').trim().slice(0, 20) || `بازیکن ${r.players.length + 1}`;
-      const avatar = String(data.avatar || '🐯').slice(0, 4);
+      const avatar = String(data.avatar || '4').slice(0, 4);
       const team = this._getTeamPlayers('A').length <= this._getTeamPlayers('B').length ? 'A' : 'B';
 
       r.players.push({
-        id: conn.peer,
+        id: senderId,
         name,
         avatar,
         team,
@@ -373,7 +412,6 @@
 
     _hostRemovePlayer(peerId) {
       if (!this.room) return;
-      this.guestConns.delete(peerId);
       const idx = this.room.players.findIndex((p) => p.id === peerId);
       if (idx === -1) return;
       const [leaving] = this.room.players.splice(idx, 1);
@@ -581,7 +619,7 @@
             winnerTeam: guessingTeam,
             points: pts,
             reason: isTakzarb
-              ? `تک‌ضرب طلایی! ${player.name} همان اول گل را زد! ${pts} امتیاز برای ${guessingTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'}!`
+              ? `تک‌گل طلایی! ${player.name} همان اول گل را زد! ${pts} امتیاز برای ${guessingTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'}!`
               : `آفرین! ${player.name} گل را پیدا کرد! ${pts} امتیاز برای ${guessingTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'}.`,
             isTakzarb,
             nextGolTeam: guessingTeam,
@@ -623,7 +661,7 @@
           r.cards[team].burnPooch -= 1;
           r.openedHands.push(burnKey);
           r.poochCount += 1;
-          r.lastEvent = { kind: 'card_burn', handKey: burnKey, text: `🔥 ${player.name} کارت «پوچ‌سوز» زد! یک دست پوچ باز شد.` };
+          r.lastEvent = { kind: 'card_burn', handKey: burnKey, text: `🔥 ${player.name} کارت «جفت پوچ» زد! یک دست پوچ باز شد.` };
           this._broadcastSystemChat(r.lastEvent.text);
           this._broadcastState();
         } else if (card === 'swapHand') {
@@ -632,7 +670,7 @@
           r.cards[team].swapHand -= 1;
           r.swapUsedThisRound = true;
           r.phase = 'SWAPPING';
-          r.lastEvent = { kind: 'card_swap', text: `🔀 تیم گل‌دار کارت «جابه‌جایی مخفی» زد!` };
+          r.lastEvent = { kind: 'card_swap', text: `🔀 تیم گل‌دار کارت «فریب» زد!` };
           this._broadcastSystemChat(r.lastEvent.text);
           this._broadcastState();
         }
@@ -705,71 +743,54 @@
       if (type === 'voice_mute') {
         player.muted = !!msg.muted;
         this._broadcastState();
+        return;
+      }
+
+      if (type === 'webrtc_offer' || type === 'webrtc_answer' || type === 'webrtc_ice') {
+        if (msg.toId) {
+          this._sendToPlayer(msg.toId, { type, fromId: senderId, data: msg.data });
+        }
       }
     }
 
     // ============================================================
-    // GUEST MODE
+    // GUEST MODE (INSTANT MQTT-OVER-WSS JOIN!)
     // ============================================================
     async _joinAsGuest(msg) {
-      if (this.peer) {
-        try { this.peer.destroy(); } catch {}
-      }
-      this.isHost = false;
       const code = String(msg.code || '').trim().toUpperCase();
-      if (this.onStatus) this.onStatus(false, `در حال اتصال به اتاق ${code}...`);
-
+      if (this.onStatus) this.onStatus(false, `در حال ورود به اتاق ${code}...`);
       try {
-        const p = await this._createPeer(null);
-        const conn = p.connect(`gyp-${code}`, { reliable: true, serialization: 'json' });
-        this.hostConn = conn;
+        const c = await this._connectBroker();
+        this.isHost = false;
+        this.roomCode = code;
 
-        const joinTimeout = setTimeout(() => {
-          if (!conn.open) {
-            this._emitLocal({ type: 'error', message: 'اتصال به اتاق برقرار نشد! مطمئن شوید صفحه میزبان باز است (اگر با اینترنت موبایل هستید با VPN یا وای‌فای هم تست کنید).' });
-            if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
-          }
-        }, 20000);
-
-        conn.on('open', () => {
-          clearTimeout(joinTimeout);
-          conn.send({ type: 'join_room', name: msg.name, avatar: msg.avatar, code });
+        c.subscribe(this._topicToClient(code, this.myId), () => {
+          this._publish(this._topicToHost(code), {
+            type: 'join_room',
+            _from: this.myId,
+            name: msg.name,
+            avatar: msg.avatar,
+            code,
+          });
         });
 
-        conn.on('data', (data) => {
-          this._emitLocal(data);
-        });
-
-        conn.on('error', (err) => {
-          clearTimeout(joinTimeout);
-          this._emitLocal({ type: 'error', message: 'خطا در اتصال به اتاق: ' + (err && err.message ? err.message : 'ارتباط قطع شد') });
-          if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
-        });
-
-        conn.on('close', () => {
-          clearTimeout(joinTimeout);
-          this._emitLocal({ type: 'error', message: 'ارتباط با میزبان اتاق قطع شد.' });
-        });
-      } catch (e) {
-        this._emitLocal({ type: 'error', message: e.message });
-        if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
+        if (this.joinTimer) clearTimeout(this.joinTimer);
+        this.joinTimer = setTimeout(() => {
+          this._emitLocal({
+            type: 'error',
+            message: `اتاق ${code} پاسخ نداد! مطمئن شوید کد اتاق درست است و صفحه میزبان هنوز باز است.`,
+          });
+          if (this.onStatus) this.onStatus(true, '● آماده (اتصال سریع موبایل و دسکتاپ)');
+        }, 9000);
+      } catch {
+        this._emitLocal({ type: 'error', message: 'اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.' });
+        if (this.onStatus) this.onStatus(true, '● آماده (اتصال سریع موبایل و دسکتاپ)');
       }
     }
 
     // ============================================================
-    // PEERJS VOICE CHAT
+    // WEBRTC VOICE CHAT (SIGNALED OVER MQTT)
     // ============================================================
-    _bindVoiceIncoming(peer) {
-      peer.on('call', (call) => {
-        if (!this.voiceActive || !this.localStream) {
-          call.close();
-          return;
-        }
-        call.answer(this.localStream);
-        this._attachCall(call.peer, call);
-      });
-    }
-
     async joinVoice() {
       if (this.voiceActive) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -792,7 +813,7 @@
       this.voiceActive = false;
       this.muted = false;
       this.send({ type: 'voice_leave' });
-      for (const id of Array.from(this.voiceCalls.keys())) this.removeVoicePeer(id);
+      for (const id of Array.from(this.voicePeers.keys())) this.removeVoicePeer(id);
       if (this.localStream) {
         this.localStream.getTracks().forEach((t) => t.stop());
         this.localStream = null;
@@ -813,26 +834,25 @@
       return this.muted;
     }
 
-    connectVoicePeers(peersList) {
-      if (!this.voiceActive || !this.peer || !this.localStream) return;
+    async connectVoicePeers(peersList) {
+      if (!this.voiceActive || !this.localStream) return;
       for (const p of peersList) {
-        if (this.voiceCalls.has(p.id)) continue;
-        const call = this.peer.call(p.id, this.localStream);
-        if (call) this._attachCall(p.id, call);
+        await this._createVoiceOffer(p.id);
       }
     }
 
     removeVoicePeer(peerId) {
-      const entry = this.voiceCalls.get(peerId);
+      const entry = this.voicePeers.get(peerId);
       if (!entry) return;
-      try { entry.call.close(); } catch {}
+      try { entry.pc.close(); } catch {}
       if (entry.audioEl && entry.audioEl.parentNode) entry.audioEl.parentNode.removeChild(entry.audioEl);
-      this.voiceCalls.delete(peerId);
+      this.voicePeers.delete(peerId);
       this.speakingMap.delete(peerId);
     }
 
-    _attachCall(peerId, call) {
-      this.removeVoicePeer(peerId);
+    _ensureVoicePeer(peerId) {
+      if (this.voicePeers.has(peerId)) return this.voicePeers.get(peerId);
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
       const audioEl = document.createElement('audio');
       audioEl.autoplay = true;
       audioEl.playsInline = true;
@@ -841,18 +861,61 @@
       const container = document.getElementById('remote-audios');
       if (container) container.appendChild(audioEl);
 
-      const entry = { call, audioEl, analyser: null, dataArray: null };
-      this.voiceCalls.set(peerId, entry);
+      const entry = { pc, audioEl, analyser: null, dataArray: null };
+      this.voicePeers.set(peerId, entry);
 
-      call.on('stream', (remoteStream) => {
-        if (audioEl.srcObject === remoteStream) return;
+      if (this.localStream) {
+        this.localStream.getTracks().forEach((t) => pc.addTrack(t, this.localStream));
+      }
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate) {
+          this.send({ type: 'webrtc_ice', toId: peerId, data: e.candidate });
+        }
+      };
+
+      pc.ontrack = (e) => {
+        const [remoteStream] = e.streams;
+        if (!remoteStream || audioEl.srcObject === remoteStream) return;
         audioEl.srcObject = remoteStream;
         audioEl.play().catch(() => {});
         this._attachRemoteAnalyser(entry, remoteStream);
-      });
+      };
 
-      call.on('close', () => this.removeVoicePeer(peerId));
-      call.on('error', () => this.removeVoicePeer(peerId));
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          this.removeVoicePeer(peerId);
+        }
+      };
+
+      return entry;
+    }
+
+    async _createVoiceOffer(peerId) {
+      const entry = this._ensureVoicePeer(peerId);
+      const offer = await entry.pc.createOffer();
+      await entry.pc.setLocalDescription(offer);
+      this.send({ type: 'webrtc_offer', toId: peerId, data: offer });
+    }
+
+    async _handleWebRTCSignal(msg) {
+      if (!this.voiceActive) return;
+      const { type, fromId, data } = msg;
+      if (type === 'webrtc_offer') {
+        const entry = this._ensureVoicePeer(fromId);
+        await entry.pc.setRemoteDescription(new RTCSessionDescription(data));
+        const answer = await entry.pc.createAnswer();
+        await entry.pc.setLocalDescription(answer);
+        this.send({ type: 'webrtc_answer', toId: fromId, data: answer });
+      } else if (type === 'webrtc_answer') {
+        const entry = this.voicePeers.get(fromId);
+        if (entry) await entry.pc.setRemoteDescription(new RTCSessionDescription(data));
+      } else if (type === 'webrtc_ice') {
+        const entry = this.voicePeers.get(fromId);
+        if (entry && data) {
+          try { await entry.pc.addIceCandidate(new RTCIceCandidate(data)); } catch {}
+        }
+      }
     }
 
     _ensureAudioCtx() {
@@ -909,7 +972,7 @@
           this.speakingMap.set('me', meSp);
           changed = true;
         }
-        for (const [id, entry] of this.voiceCalls.entries()) {
+        for (const [id, entry] of this.voicePeers.entries()) {
           const sp = this._getVol(entry.analyser, entry.dataArray) > 16;
           if (this.speakingMap.get(id) !== sp) {
             this.speakingMap.set(id, sp);
@@ -921,5 +984,11 @@
     }
   }
 
-  window.P2P = new P2PGameNetwork();
+  window.P2P = new ServerlessGameNetwork();
+
+  window.addEventListener('beforeunload', () => {
+    if (window.P2P && !window.P2P.isHost && window.P2P.roomCode) {
+      window.P2P.send({ type: 'leave_room' });
+    }
+  });
 })();
