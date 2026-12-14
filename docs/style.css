@@ -918,6 +918,8 @@ input[type="text"]:focus {
   padding: 2px;
   cursor: pointer;
   width: 82px;
+  min-width: 48px;
+  flex-shrink: 0;
   will-change: transform;
   transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease;
   position: relative;
@@ -939,6 +941,7 @@ input[type="text"]:focus {
 .hand-slot .comic-hand-svg {
   width: 100%;
   height: auto;
+  aspect-ratio: 110 / 155;
   display: block;
 }
 
@@ -1607,23 +1610,67 @@ input[type="text"]:focus {
   }
   .chat-panel.open { display: flex; }
   .teams-grid { grid-template-columns: 1fr; }
-  .game-table { min-height: calc(100dvh - 86px); border-radius: 14px; }
-  .hands-stage { padding: 0 6px; gap: 6px; }
-  .hand-slot { width: 56px; }
-  .center-status-pill { min-width: 170px; padding: 7px 14px; }
-  .timer-digits { font-size: 1.55rem; }
-  .score-dashed-box { left: 6px; padding: 4px 8px; font-size: 1.05rem; }
-  .pooch-note { left: 8px; bottom: 78px; padding: 5px 8px; transform: rotate(-8deg) scale(0.85); }
+  .game-table {
+    min-height: calc(100dvh - 82px);
+    border-radius: 14px;
+    overflow: visible;
+  }
+  .table-top-wave { min-height: 54px; padding: 6px 10px 4px; }
+  .table-bottom-wave { min-height: 64px; padding: 6px 10px 8px; }
+  .corner-avatar-wrap { width: 42px; height: 42px; }
+  .name-bubble { font-size: 0.76rem; padding: 2px 8px; }
+  .hands-stage {
+    padding: 4px 8px;
+    gap: 8px;
+    min-height: 112px;
+    width: 100%;
+  }
+  .hands-stage:empty {
+    min-height: 0;
+    padding: 0;
+  }
+  .player-hand-pair { gap: 2px; }
+  .pair-hands-row { gap: 4px; }
+  .hand-slot {
+    width: clamp(54px, 18vw, 74px);
+    height: auto;
+  }
+  .hand-slot .comic-hand-svg {
+    width: 100%;
+    min-height: 76px;
+  }
+  .table-mid-band { padding: 10px 8px; }
+  .center-status-pill { min-width: 160px; padding: 6px 12px; }
+  .timer-digits { font-size: 1.45rem; }
+  .timer-label { font-size: 0.78rem; }
+  .score-dashed-box {
+    left: 6px;
+    padding: 4px 8px;
+    font-size: 1rem;
+    border-width: 2.5px;
+  }
+  /* Non-overlapping static flow on mobile so cards & pooch note NEVER cover hands! */
+  .pooch-note {
+    position: static;
+    transform: rotate(-2deg);
+    margin: 2px auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+  }
+  .pooch-note-title { margin-bottom: 0; font-size: 0.74rem; }
   .table-cards-dock {
-    right: 6px;
-    top: auto;
-    bottom: 78px;
+    position: static;
     transform: none;
     flex-direction: row;
-    gap: 6px;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 8px 8px;
   }
-  .dock-card-btn { width: 58px; }
-  .table-mic-btn { width: 56px; height: 56px; font-size: 1.45rem; }
+  .dock-card-btn { width: 64px; }
+  .table-mic-btn { width: 52px; height: 52px; font-size: 1.35rem; margin-top: -18px; }
+  .btn-apk-gol, .btn-apk-pooch { font-size: 1.45rem; padding: 6px 24px; }
   .card-inspect-ribbon {
     grid-template-columns: 1fr;
     text-align: center;
