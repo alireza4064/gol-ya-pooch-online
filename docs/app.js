@@ -1,7 +1,7 @@
 (function () {
   let meId = null;
   let room = null;
-  let selectedAvatar = '🦁';
+  let selectedAvatar = '3';
   let selectedMode = '2v2';
   let selectedTargetScore = 9;
   let chatScope = 'all';
@@ -11,6 +11,11 @@
   let lastEventKey = '';
 
   const $ = (id) => document.getElementById(id);
+
+  function avatarSrc(id) {
+    const n = ['1', '2', '3', '4', '5'].includes(String(id)) ? String(id) : '3';
+    return `./assets/avatar-${n}.png`;
+  }
 
   function showToast(text, isError = false) {
     const el = document.createElement('div');
@@ -80,9 +85,9 @@
   }
 
   function modeLabel(mode) {
-    if (mode === '1v1') return '۱ به ۱';
-    if (mode === '3v3') return '۳ به ۳';
-    return '۲ به ۲';
+    if (mode === '1v1') return 'یک به یک';
+    if (mode === '3v3') return 'سه به سه';
+    return 'دو به دو';
   }
 
   function renderAll() {
@@ -149,7 +154,8 @@
         const spKey = p.id === meId ? 'me' : p.id;
         const speaking = window.P2P.speakingMap.get(spKey);
         return `<span class="voice-pill ${speaking ? 'speaking' : ''}">
-          ${p.avatar} ${escapeHtml(p.name)} ${p.muted ? '🔇' : '🎙️'}
+          <img src="${avatarSrc(p.avatar)}" alt="" />
+          ${escapeHtml(p.name)} ${p.muted ? '🔇' : '🎙️'}
         </span>`;
       })
       .join('');
@@ -167,11 +173,14 @@
       arr
         .map(
           (p) => `<li class="player-item">
-            <span>${p.avatar} ${escapeHtml(p.name)} ${p.id === meId ? '<span class="me-tag">(شما)</span>' : ''}</span>
+            <span class="player-mini">
+              <img src="${avatarSrc(p.avatar)}" alt="" />
+              <span>${escapeHtml(p.name)} ${p.id === meId ? '(شما)' : ''}</span>
+            </span>
             <span>${p.isHost ? '👑 میزبان' : ''}</span>
           </li>`
         )
-        .join('') || '<li class="player-item" style="opacity:.45">خالی...</li>';
+        .join('') || '<li class="player-item" style="opacity:.5">در انتظار بازیکن...</li>';
 
     $('lobby-list-a').innerHTML = renderList(teamA);
     $('lobby-list-b').innerHTML = renderList(teamB);
@@ -179,9 +188,9 @@
     const chips = [
       `حالت ${modeLabel(room.settings.mode)}`,
       `سقف ${room.settings.targetScore} امتیاز`,
-      room.settings.enableCards ? '⚡ کارت‌های ویژه روشن' : 'بدون کارت ویژه',
-      room.settings.enableTakzarb ? '🎯 تک‌ضرب ۲ امتیازی' : 'تک‌ضرب خاموش',
-      room.settings.enableShahGol ? '👑 شاه‌گل روشن' : 'شاه‌گل خاموش',
+      room.settings.enableCards ? '🃏 کارت‌های ویژه' : 'بدون کارت',
+      room.settings.enableTakzarb ? '🎯 تک‌گل ۲ امتیازی' : 'تک‌گل خاموش',
+      room.settings.enableShahGol ? '👑 شاه‌گل' : 'شاه‌گل خاموش',
     ];
     $('lobby-rules-summary').innerHTML = chips.map((c) => `<span class="rule-chip">${c}</span>`).join('');
 
@@ -194,8 +203,8 @@
       startBtn.classList.remove('hidden');
       startBtn.disabled = !canStart;
       waitMsg.textContent = canStart
-        ? 'همه آماده هستند! برای شروع دکمه بالا را بزنید.'
-        : 'برای شروع، تعداد بازیکن‌های هر دو تیم باید برابر و حداقل ۱ نفر باشد.';
+        ? 'همه آماده هستند! برای شروع بازی دکمه بالا را بزنید.'
+        : 'تعداد بازیکن‌های دو تیم باید برابر و حداقل ۱ نفر باشد.';
     } else {
       startBtn.classList.add('hidden');
       waitMsg.textContent = 'منتظر شروع بازی توسط میزبان اتاق...';
@@ -203,56 +212,73 @@
   }
 
   function renderGame(me) {
+    // Corner avatars & names
+    $('me-avatar').src = avatarSrc(me.avatar);
+    $('me-name').textContent = me.name;
+    const opp = room.players.find((p) => p.team !== me.team);
+    if (opp) {
+      $('opp-avatar').src = avatarSrc(opp.avatar);
+      $('opp-name').textContent = opp.name;
+    }
+
+    // Scoreboard & badges
     $('score-a').textContent = room.scores.A;
     $('score-b').textContent = room.scores.B;
     $('round-num').textContent = room.round;
     $('target-score-num').textContent = room.settings.targetScore;
-
-    $('score-box-a').classList.toggle('has-gol', room.golTeam === 'A');
-    $('score-box-b').classList.toggle('has-gol', room.golTeam === 'B');
-    $('shahgol-a').classList.toggle('hidden', !room.shahGol.A);
-    $('shahgol-b').classList.toggle('hidden', !room.shahGol.B);
+    $('shahgol-pill').classList.toggle('hidden', !room.shahGol.A && !room.shahGol.B);
     $('mult-pill').classList.toggle('hidden', room.roundMultiplier <= 1);
 
     const iAmHiding = me.team === room.golTeam;
     const iAmGuessing = me.team === room.guessingTeam;
+    $('role-pill').textContent = iAmHiding ? '✊ گل‌دار' : '👀 جوینده';
 
+    // Status Banner
     let banner = room.lastEvent ? room.lastEvent.text : '';
     if (room.phase === 'HIDING') {
       banner = iAmHiding
-        ? '🤫 نوبت تیم شماست! یکی از دست‌ها را برای مخفی کردن گل انتخاب کنید و «مشت‌ها آماده!» را بزنید.'
-        : `⏳ ${teamLabel(room.golTeam)} در حال مخفی کردن گل است...`;
+        ? 'یکی از مشت‌ها را برای مخفی کردن گل انتخاب کن!'
+        : `${teamLabel(room.golTeam)} در حال مخفی کردن گل است...`;
     } else if (room.phase === 'SWAPPING') {
       banner = iAmHiding
-        ? '🔀 کارت جابه‌جایی فعال شد! دست جدید گل را از بین دست‌های بسته انتخاب و تایید کنید.'
-        : `🔀 ${teamLabel(room.golTeam)} در حال جابه‌جایی مخفیانه گل است...`;
+        ? 'کارت فریب! دست جدید گل را انتخاب و تایید کن'
+        : `${teamLabel(room.golTeam)} در حال جابه‌جایی مخفی گل است...`;
     } else if (room.phase === 'GUESSING') {
       banner = iAmGuessing
-        ? '🎯 نوبت حدس تیم شماست! روی یک دست کلیک کنید و بگویید «پوچ» یا «گل!».'
-        : `👀 ${teamLabel(room.guessingTeam)} در حال حدس زدن دست‌های شماست...`;
+        ? room.poochCount === 0 && room.settings.enableTakzarb
+          ? 'نوبت حدس شماست! (فرصت تک‌گل ۲ امتیازی)'
+          : 'روی یکی از مشت‌ها کلیک کن: گُل یا پوچ؟'
+        : 'حریف در حال حدس زدن دست‌های شماست...';
     }
     $('status-banner').textContent = banner;
 
+    // Hands placement (EXACT APK: opponent hands come from TOP, your hands come from BOTTOM!)
     const hidingPlayers = room.players.filter((p) => p.team === room.golTeam);
-    $('arena-title').textContent = `دست‌های ${teamLabel(room.golTeam)} (تیم گل‌دار)`;
-    $('arena-hint').textContent =
-      room.phase === 'GUESSING' && room.poochCount === 0 && room.settings.enableTakzarb
-        ? '🎯 فرصت تک‌ضرب فعال (۲ امتیاز!)'
-        : `دست‌های بازشده: ${room.openedHands.length}`;
-
-    const grid = $('hands-grid');
-    grid.innerHTML = hidingPlayers
+    const sleeveColor = room.golTeam === 'A' ? '#b93b3b' : '#3b7a6c';
+    const handsHtml = hidingPlayers
       .map((p) => {
-        const rightHtml = renderHandButton(p, 'right', iAmHiding, iAmGuessing);
-        const leftHtml = renderHandButton(p, 'left', iAmHiding, iAmGuessing);
-        return `<div class="player-hands-card">
-          <div class="player-hands-name">${p.avatar} ${escapeHtml(p.name)}</div>
-          <div class="two-hands">${rightHtml}${leftHtml}</div>
+        const rightHtml = renderHandSlot(p, 'right', iAmHiding, iAmGuessing, sleeveColor);
+        const leftHtml = renderHandSlot(p, 'left', iAmHiding, iAmGuessing, sleeveColor);
+        return `<div class="player-hand-pair">
+          <div class="pair-hands-row">${rightHtml}${leftHtml}</div>
+          <span class="pair-label">${escapeHtml(p.name)}</span>
         </div>`;
       })
       .join('');
 
-    grid.querySelectorAll('.hand-btn').forEach((btn) => {
+    const topBox = $('hands-top');
+    const bottomBox = $('hands-bottom');
+    if (iAmHiding) {
+      topBox.innerHTML = '';
+      bottomBox.innerHTML = handsHtml;
+    } else {
+      bottomBox.innerHTML = '';
+      topBox.innerHTML = handsHtml;
+    }
+
+    // Bind hand clicks
+    const activeContainer = iAmHiding ? bottomBox : topBox;
+    activeContainer.querySelectorAll('.hand-slot').forEach((btn) => {
       btn.addEventListener('click', () => {
         const playerId = btn.dataset.pid;
         const hand = btn.dataset.hand;
@@ -267,40 +293,52 @@
       });
     });
 
+    // Dimmer overlay when a hand is selected (EXACT APK!)
+    const showSelectDim = room.phase === 'GUESSING' && iAmGuessing && !!selectedGuessHand;
+    $('select-dimmer').classList.toggle('hidden', !showSelectDim);
+
+    // Action Bar
     const actionBar = $('action-bar');
     if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
-      actionBar.innerHTML = `<button type="button" id="btn-confirm-hide" class="btn btn-gold" ${
+      actionBar.innerHTML = `<button type="button" id="btn-confirm-hide" class="btn btn-teal" ${
         room.golHolder ? '' : 'disabled'
-      }>✊ مشت‌ها آماده! (قفل انتخاب)</button>`;
+      }>✊ مشت‌ها آماده! (قفل گل)</button>`;
       $('btn-confirm-hide').onclick = () => {
         window.SFX.click();
         send({ type: 'confirm_hide' });
       };
-    } else if (room.phase === 'GUESSING' && iAmGuessing) {
-      if (selectedGuessHand) {
-        const target = hidingPlayers.find((p) => p.id === selectedGuessHand.playerId);
-        const sideText = selectedGuessHand.hand === 'right' ? 'راست' : 'چپ';
-        actionBar.innerHTML = `
-          <button type="button" id="btn-guess-pooch" class="btn btn-pooch">🖐️ پوچ! (دست ${sideText} ${escapeHtml(
-            target ? target.name : ''
-          )} خالیه)</button>
-          <button type="button" id="btn-guess-gol" class="btn btn-gold">✨ گل! (اینجاست!)</button>
-        `;
-        $('btn-guess-pooch').onclick = () => {
-          send({ type: 'guess_pooch', ...selectedGuessHand });
-          selectedGuessHand = null;
-        };
-        $('btn-guess-gol').onclick = () => {
-          send({ type: 'guess_gol', ...selectedGuessHand });
-          selectedGuessHand = null;
-        };
-      } else {
-        actionBar.innerHTML = `<span class="arena-hint">روی یکی از مشت‌های بسته کلیک کنید تا دکمه‌های «پوچ» و «گل» ظاهر شوند.</span>`;
-      }
+    } else if (showSelectDim) {
+      actionBar.innerHTML = `
+        <button type="button" id="btn-guess-gol" class="btn-apk-gol">گُل</button>
+        <button type="button" id="btn-guess-pooch" class="btn-apk-pooch">پوچ</button>
+        <button type="button" id="btn-cancel-pick" class="btn btn-cream btn-sm">انصراف</button>
+      `;
+      $('btn-guess-gol').onclick = () => {
+        send({ type: 'guess_gol', ...selectedGuessHand });
+        selectedGuessHand = null;
+      };
+      $('btn-guess-pooch').onclick = () => {
+        send({ type: 'guess_pooch', ...selectedGuessHand });
+        selectedGuessHand = null;
+      };
+      $('btn-cancel-pick').onclick = () => {
+        selectedGuessHand = null;
+        renderGame(me);
+      };
     } else {
       actionBar.innerHTML = '';
     }
 
+    // Tilted "تعداد پوچز" note
+    const maxPooch = Math.max(1, hidingPlayers.length * 2 - 1);
+    const dotsHtml = [];
+    for (let i = 0; i < maxPooch; i++) {
+      const used = i < room.poochCount;
+      dotsHtml.push(`<span class="pooch-dot ${used ? 'used' : ''}">${used ? '✕' : ''}</span>`);
+    }
+    $('pooch-dots').innerHTML = dotsHtml.join('');
+
+    // Special Cards Bar
     const cardsBar = $('cards-bar');
     if (!room.settings.enableCards) {
       cardsBar.classList.add('hidden');
@@ -320,10 +358,14 @@
         myCards.swapHand <= 0 || room.swapUsedThisRound || room.phase !== 'GUESSING' || !iAmHiding || room.poochCount < 1 || closedCount < 2;
     }
 
+    // Sync table mic button state
+    syncMicButtons();
+
+    // Result modal
     renderResultModal(me);
   }
 
-  function renderHandButton(player, hand, iAmHiding, iAmGuessing) {
+  function renderHandSlot(player, hand, iAmHiding, iAmGuessing, sleeveColor) {
     const key = `${player.id}:${hand}`;
     const isOpened = room.openedHands.includes(key);
     const isGol = room.golHolder && room.golHolder.playerId === player.id && room.golHolder.hand === hand;
@@ -331,48 +373,31 @@
     const isSelectedGuess =
       selectedGuessHand && selectedGuessHand.playerId === player.id && selectedGuessHand.hand === hand;
 
-    let cls = 'hand-btn';
-    let emoji = '✊';
-    let label = hand === 'right' ? 'دست راست' : 'دست چپ';
+    let cls = 'hand-slot';
+    let svg = '';
     let disabled = true;
 
     if (isRevealed) {
-      if (isGol) {
-        cls += ' opened-gol';
-        emoji = '🟡';
-        label = 'گل اینجاست!';
-      } else {
-        cls += ' opened-pooch';
-        emoji = '🖐️';
-        label = 'پوچ';
-      }
+      svg = isGol ? window.HandsArt.openGol(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
+      if (!isGol) cls += ' opened-pooch';
     } else if (isOpened) {
+      svg = window.HandsArt.openPooch(sleeveColor);
       cls += ' opened-pooch';
-      emoji = '🖐️';
-      label = 'پوچ (باز شد)';
-    } else if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
-      disabled = false;
-      if (isGol) {
-        cls += ' has-gol-secret';
-        emoji = '🟡';
-        label += ' (گل)';
-      }
-    } else if (room.phase === 'GUESSING') {
-      if (iAmHiding && isGol) {
-        cls += ' has-gol-secret';
-        emoji = '🟡';
-        label += ' (گل)';
-      }
-      if (iAmGuessing) {
+    } else {
+      const showSecretGol = iAmHiding && isGol;
+      svg = window.HandsArt.fist(sleeveColor, showSecretGol);
+      if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
         disabled = false;
-        if (isSelectedGuess) cls += ' selected';
+      } else if (room.phase === 'GUESSING' && iAmGuessing) {
+        disabled = false;
+        if (isSelectedGuess) cls += ' selected-hand';
       }
     }
 
-    return `<button type="button" class="${cls}" data-pid="${player.id}" data-hand="${hand}" ${disabled ? 'disabled' : ''}>
-      <span class="hand-emoji">${emoji}</span>
-      <span class="hand-side">${label}</span>
-    </button>`;
+    const sideLabel = hand === 'right' ? 'دست راست' : 'دست چپ';
+    return `<button type="button" class="${cls}" data-pid="${player.id}" data-hand="${hand}" title="${escapeHtml(player.name)} - ${sideLabel}" ${
+      disabled ? 'disabled' : ''
+    }>${svg}</button>`;
   }
 
   function renderResultModal(me) {
@@ -385,28 +410,81 @@
     modal.classList.remove('hidden');
     const res = room.roundResult || {};
     const isOver = room.phase === 'GAME_OVER';
+    const didIWin = (isOver ? room.winnerTeam : res.winnerTeam) === me.team;
+
+    const mascot = $('modal-mascot');
+    const title = $('modal-title');
+    title.className = 'result-headline ' + (didIWin ? 'win' : 'lose');
 
     if (isOver) {
-      $('modal-badge').textContent = '🏆 پایان بازی';
-      $('modal-title').textContent = `${teamLabel(room.winnerTeam)} برنده بازی شد!`;
+      mascot.src = didIWin ? './assets/mascot-win.png' : './assets/mascot-lose.png';
+      title.textContent = didIWin ? 'بُردی! دمت گرم 🏆' : 'باختی! دفعه بعد...';
       $('modal-desc').textContent = res.reason || '';
       const statsEl = $('modal-stats');
       statsEl.classList.remove('hidden');
       statsEl.innerHTML = `
-        <div>امتیاز نهایی: <strong>یاقوت ${room.scores.A}</strong> — <strong>فیروزه ${room.scores.B}</strong></div>
-        <div>تعداد راندها: <strong>${room.stats.roundsPlayed}</strong></div>
-        <div>تک‌ضرب‌ها: یاقوت <strong>${room.stats.takzarbCount.A}</strong> | فیروزه <strong>${room.stats.takzarbCount.B}</strong></div>
+        <div>نتیجه نهایی: یاقوت ${room.scores.A} — فیروزه ${room.scores.B}</div>
+        <div>تعداد راندها: ${room.stats.roundsPlayed} | تک‌گل‌ها: ${room.stats.takzarbCount.A + room.stats.takzarbCount.B}</div>
       `;
       $('btn-next-round').classList.add('hidden');
       $('btn-play-again').classList.toggle('hidden', me.id !== room.hostId);
     } else {
-      $('modal-badge').textContent = res.isTakzarb ? '🎯 تک‌ضرب طلایی!' : '✨ نتیجه راند';
-      $('modal-title').textContent = `+${res.points || 1} امتیاز برای ${teamLabel(res.winnerTeam)}`;
-      $('modal-desc').textContent = res.reason || '';
+      if (res.isTakzarb && didIWin) {
+        mascot.src = './assets/mascot-takgol.png';
+        title.textContent = 'تک گل زدی، ۲ امتیاز تو جیبته!';
+      } else if (didIWin) {
+        mascot.src = './assets/mascot-win.png';
+        title.textContent = 'دست خوش!';
+      } else {
+        mascot.src = './assets/mascot-lose.png';
+        title.textContent = 'نشد که بشه!';
+      }
+      $('modal-desc').textContent = `${res.reason || ''}  (یاقوت ${room.scores.A} - ${room.scores.B} فیروزه)`;
       $('modal-stats').classList.add('hidden');
       $('btn-next-round').classList.remove('hidden');
       $('btn-play-again').classList.add('hidden');
     }
+  }
+
+  function syncMicButtons() {
+    const topVoice = $('btn-voice-toggle');
+    const topMute = $('btn-mic-mute');
+    const tableMic = $('table-mic-btn');
+
+    if (window.P2P.voiceActive) {
+      topVoice.textContent = '📞 خروج از صوت';
+      topVoice.classList.remove('btn-teal');
+      topVoice.classList.add('btn-red');
+      topMute.classList.remove('hidden');
+      topMute.textContent = window.P2P.muted ? '🔇 بی‌صدا' : '🔊 میکروفون';
+
+      tableMic.classList.add('voice-on');
+      tableMic.classList.toggle('voice-muted', window.P2P.muted);
+      tableMic.textContent = window.P2P.muted ? '🔇' : '🎙️';
+    } else {
+      topVoice.textContent = '🎙️ چت صوتی';
+      topVoice.classList.remove('btn-red');
+      topVoice.classList.add('btn-teal');
+      topMute.classList.add('hidden');
+
+      tableMic.classList.remove('voice-on', 'voice-muted');
+      tableMic.textContent = '🎙️';
+    }
+  }
+
+  async function toggleVoiceFlow() {
+    if (!window.P2P.voiceActive) {
+      try {
+        await window.P2P.joinVoice();
+        showToast('وارد چت صوتی اتاق شدید!');
+      } catch (err) {
+        showToast(err.message || 'دسترسی به میکروفون رد شد.', true);
+      }
+    } else {
+      window.P2P.leaveVoice();
+      showToast('از چت صوتی خارج شدید.');
+    }
+    syncMicButtons();
   }
 
   function appendChatMessage(msg) {
@@ -420,7 +498,7 @@
       const tag = msg.scope === 'team' ? ' 🔒(تیمی)' : '';
       el.innerHTML = `
         <div class="chat-sender ${msg.fromTeam === 'A' ? 'team-a' : 'team-b'}">
-          ${msg.avatar || ''} ${escapeHtml(msg.fromName)}${tag}
+          ${escapeHtml(msg.fromName)}${tag}
         </div>
         <div>${escapeHtml(msg.text)}</div>
       `;
@@ -429,7 +507,7 @@
     box.scrollTop = box.scrollHeight;
 
     const drawer = $('chat-drawer');
-    if (window.innerWidth <= 900 && !drawer.classList.contains('open') && !msg.system) {
+    if (window.innerWidth <= 920 && !drawer.classList.contains('open') && !msg.system) {
       unreadChat += 1;
       const b = $('unread-badge');
       b.textContent = unreadChat;
@@ -534,9 +612,7 @@
     });
 
     document.querySelectorAll('.card-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        send({ type: 'use_card', card: btn.dataset.card });
-      });
+      btn.addEventListener('click', () => send({ type: 'use_card', card: btn.dataset.card }));
     });
 
     $('btn-next-round').addEventListener('click', () => {
@@ -569,9 +645,7 @@
     });
 
     document.querySelectorAll('.react-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        send({ type: 'reaction', emoji: btn.dataset.emoji });
-      });
+      btn.addEventListener('click', () => send({ type: 'reaction', emoji: btn.dataset.emoji }));
     });
 
     $('btn-mobile-chat').addEventListener('click', () => {
@@ -579,43 +653,31 @@
       unreadChat = 0;
       $('unread-badge').classList.add('hidden');
     });
-    $('btn-close-chat').addEventListener('click', () => {
-      $('chat-drawer').classList.remove('open');
-    });
+    $('btn-close-chat').addEventListener('click', () => $('chat-drawer').classList.remove('open'));
 
     $('btn-sfx-toggle').addEventListener('click', () => {
       const next = !window.SFX.isEnabled();
       window.SFX.setEnabled(next);
       $('btn-sfx-toggle').textContent = next ? '🔔' : '🔕';
-      showToast(next ? 'صدای افکت‌های بازی روشن شد.' : 'صدای افکت‌های بازی خاموش شد.');
     });
 
-    $('btn-voice-toggle').addEventListener('click', async () => {
-      const btn = $('btn-voice-toggle');
-      const muteBtn = $('btn-mic-mute');
+    $('btn-voice-toggle').addEventListener('click', toggleVoiceFlow);
+    $('btn-mic-mute').addEventListener('click', () => {
+      window.P2P.toggleMute();
+      syncMicButtons();
+    });
+    $('table-mic-btn').addEventListener('click', () => {
       if (!window.P2P.voiceActive) {
-        try {
-          await window.P2P.joinVoice();
-          btn.textContent = '📞 خروج از چت صوتی';
-          btn.classList.add('active');
-          muteBtn.classList.remove('hidden');
-          muteBtn.textContent = '🔊 میکروفون';
-          showToast('وارد چت صوتی اتاق شدید!');
-        } catch (err) {
-          showToast(err.message || 'دسترسی به میکروفون رد شد.', true);
-        }
+        toggleVoiceFlow();
       } else {
-        window.P2P.leaveVoice();
-        btn.textContent = '🎙️ ورود به چت صوتی';
-        btn.classList.remove('active');
-        muteBtn.classList.add('hidden');
-        showToast('از چت صوتی خارج شدید.');
+        window.P2P.toggleMute();
+        syncMicButtons();
       }
     });
 
-    $('btn-mic-mute').addEventListener('click', () => {
-      const muted = window.P2P.toggleMute();
-      $('btn-mic-mute').textContent = muted ? '🔇 بی‌صدا' : '🔊 میکروفون';
+    $('select-dimmer').addEventListener('click', () => {
+      selectedGuessHand = null;
+      if (room && getMe()) renderGame(getMe());
     });
 
     const savedName = localStorage.getItem('gyp_name');
