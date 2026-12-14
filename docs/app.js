@@ -921,9 +921,9 @@
       showToast('پخش صدا فعال شد! 🔊');
     });
 
-    // Also opportunistically unlock remote audio on any tap inside the room (iOS/Android Safari)
+    // Unlock AudioContext on any tap/click so listeners hear incoming voice even without turning on their own mic
     document.addEventListener('pointerdown', () => {
-      if (window.P2P && window.P2P.voiceActive) {
+      if (window.P2P) {
         window.P2P.resumeAllAudio();
       }
     });

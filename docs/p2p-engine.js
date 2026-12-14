@@ -186,9 +186,9 @@
     _onBrokerMessage(data) {
       if (!data || typeof data !== 'object') return;
 
-      // Handle incoming live voice chunks directly (works identically for Host & Guests!)
+      // Handle incoming live voice chunks for EVERY member in the room (even if listener's own mic is OFF!)
       if (data.type === 'voice_chunk') {
-        if (data.fromId && data.fromId !== this.myId && this.voiceActive) {
+        if (data.fromId && data.fromId !== this.myId) {
           this._playIncomingVoiceChunk(data.fromId, data.d, data.sr || VOICE_SAMPLE_RATE);
         }
         return;
@@ -249,6 +249,7 @@
         this.isHost = true;
 
         c.subscribe(this._topicToHost(code));
+        c.subscribe(this._topicVoice(code));
 
         const settings = msg.settings || {};
         const mode = MODE_TEAM_SIZE[settings.mode] ? settings.mode : '2v2';
@@ -799,6 +800,7 @@
         this.isHost = false;
         this.roomCode = code;
 
+        c.subscribe(this._topicVoice(code));
         c.subscribe(this._topicToClient(code, this.myId), () => {
           this._publish(this._topicToHost(code), {
             type: 'join_room',
@@ -867,10 +869,6 @@
       if (!this.voiceActive) return;
       this.voiceActive = false;
       this.muted = false;
-
-      if (this.client && this.client.connected && this.roomCode) {
-        try { this.client.unsubscribe(this._topicVoice(this.roomCode)); } catch {}
-      }
       this.send({ type: 'voice_leave' });
 
       if (this.micProcessor) {
@@ -951,9 +949,9 @@
 
       const src = ctx.createMediaStreamSource(this.localStream);
       const proc = ctx.createScriptProcessor(2048, 1, 1);
-      // Silent gain node so mic doesn't echo back to own speakers
+      // Tiny non-zero gain prevents mobile Chrome/Safari from culling the audio node while staying inaudible
       const zeroGain = ctx.createGain();
-      zeroGain.gain.value = 0;
+      zeroGain.gain.value = 0.00001;
 
       const ratio = ctx.sampleRate / VOICE_SAMPLE_RATE;
       let samplePos = 0;
@@ -971,13 +969,12 @@
 
         while (this.pcmBuffer.length >= VOICE_CHUNK_SAMPLES) {
           const frame = this.pcmBuffer.splice(0, VOICE_CHUNK_SAMPLES);
-          // Compute RMS for VAD + speaking ring
           let sumSq = 0;
           for (let i = 0; i < frame.length; i++) sumSq += frame[i] * frame[i];
           const rms = Math.sqrt(sumSq / frame.length);
 
-          const isTalking = rms > 0.012;
-          if (isTalking) this.vadTailFrames = 2;
+          const isTalking = rms > 0.003;
+          if (isTalking) this.vadTailFrames = 3;
           const shouldSend = isTalking || this.vadTailFrames > 0;
           if (!isTalking && this.vadTailFrames > 0) this.vadTailFrames -= 1;
 
@@ -990,7 +987,8 @@
           if (shouldSend && this.client && this.client.connected && this.roomCode) {
             const encoded = new Uint8Array(frame.length);
             for (let i = 0; i < frame.length; i++) {
-              encoded[i] = linearToMuLaw(frame[i]);
+              // Gentle 1.8x mic boost with soft clamp for quiet mobile mics
+              encoded[i] = linearToMuLaw(Math.max(-1, Math.min(1, frame[i] * 1.8)));
             }
             this._publish(this._topicVoice(this.roomCode), {
               type: 'voice_chunk',
@@ -1031,7 +1029,10 @@
 
       const source = ctx.createBufferSource();
       source.buffer = audioBuf;
-      source.connect(ctx.destination);
+      const playGain = ctx.createGain();
+      playGain.gain.value = 2.0;
+      source.connect(playGain);
+      playGain.connect(ctx.destination);
 
       const now = ctx.currentTime;
       let startAt = this.peerPlayCursor.get(peerId) || now + 0.08;
