@@ -562,10 +562,14 @@
       .join('');
 
     dock.querySelectorAll('.dock-card-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.dataset.action;
-        const info = CARD_CATALOG[btn.dataset.info];
-        const isPlayable = btn.dataset.enabled === '1';
+      const action = btn.dataset.action;
+      const info = CARD_CATALOG[btn.dataset.info];
+      const isPlayable = btn.dataset.enabled === '1';
+
+      let holdTimer = null;
+      let didLongPress = false;
+
+      const openCardInfo = () => {
         inspectedCardKey = action;
         $('inspect-title').textContent = info.title;
         $('inspect-img').src = info.img;
@@ -574,6 +578,45 @@
         playBtn.disabled = !isPlayable;
         playBtn.textContent = isPlayable ? 'بازی کردن کارت!' : 'الان قابل بازی نیست';
         $('card-inspect-modal').classList.remove('hidden');
+        if (window.TGApp) window.TGApp.haptic('medium');
+      };
+
+      // Prevent browser save-image context menu on long press
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Press & hold (~380ms) -> show exact APK Card Info guide!
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        didLongPress = false;
+        holdTimer = setTimeout(() => {
+          didLongPress = true;
+          openCardInfo();
+        }, 380);
+      });
+
+      const cancelHold = () => {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+      };
+
+      btn.addEventListener('pointerleave', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+
+      btn.addEventListener('pointerup', () => {
+        cancelHold();
+        if (didLongPress) {
+          didLongPress = false;
+          return;
+        }
+        // Short tap: play immediately if playable, otherwise show guide!
+        if (isPlayable) {
+          if (window.TGApp) window.TGApp.haptic('light');
+          send({ type: 'use_card', card: action });
+        } else {
+          openCardInfo();
+        }
       });
     });
   }
@@ -846,6 +889,7 @@
 
     $('btn-start-game').addEventListener('click', () => {
       window.SFX.click();
+      if (window.TGApp) window.TGApp.requestLandscapeFullscreen();
       send({ type: 'start_game' });
     });
 

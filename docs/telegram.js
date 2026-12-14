@@ -8,6 +8,18 @@
   // so invite links open directly inside Telegram Mini App via ?startapp=CODE!
   const MINI_APP_DIRECT_URL = '';
 
+  function requestLandscapeFullscreen() {
+    if (tg && tg.requestFullscreen) {
+      try { tg.requestFullscreen(); } catch {}
+    }
+    if (tg && tg.unlockOrientation) {
+      try { tg.unlockOrientation(); } catch {}
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  }
+
   function init() {
     if (!tg) return;
     try {
@@ -16,6 +28,7 @@
       if (tg.setHeaderColor) tg.setHeaderColor('#f6ecd7');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#f6ecd7');
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      if (tg.unlockOrientation) tg.unlockOrientation();
       if (isTelegram) document.documentElement.classList.add('in-telegram');
     } catch {}
   }
@@ -81,5 +94,6 @@
     haptic,
     setClosingGuard,
     shareInvite,
+    requestLandscapeFullscreen,
   };
 })();
