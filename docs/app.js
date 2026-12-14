@@ -46,12 +46,38 @@
     window.P2P.send(payload);
   }
 
+  function normalizeCode(str) {
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    return String(str || '')
+      .replace(/[۰-۹]/g, (d) => String(persian.indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String(arabic.indexOf(d)))
+      .replace(/[^A-Za-z0-9]/g, '')
+      .toUpperCase()
+      .slice(0, 4);
+  }
+
+  function setHomeBusy(busy) {
+    const createBtn = $('btn-create-room');
+    const joinBtn = $('btn-join-room');
+    if (createBtn) {
+      createBtn.disabled = busy;
+      createBtn.textContent = busy ? 'در حال ساخت اتاق...' : 'شروع و ساخت اتاق';
+    }
+    if (joinBtn) {
+      joinBtn.disabled = busy;
+      joinBtn.textContent = busy ? 'در حال اتصال به اتاق...' : 'ادامه و ورود به اتاق';
+    }
+  }
+
   function handleMessage(msg) {
     if (msg.type === 'error') {
+      setHomeBusy(false);
       showToast(msg.message, true);
       return;
     }
     if (msg.type === 'state') {
+      setHomeBusy(false);
       meId = msg.me;
       room = msg.room;
       renderAll();
@@ -557,6 +583,7 @@
         return;
       }
       localStorage.setItem('gyp_name', name);
+      setHomeBusy(true);
       send({
         type: 'create_room',
         name,
@@ -573,7 +600,8 @@
 
     $('btn-join-room').addEventListener('click', () => {
       const name = $('input-name').value.trim();
-      const code = $('input-code').value.trim().toUpperCase();
+      const code = normalizeCode($('input-code').value);
+      $('input-code').value = code;
       if (!name) {
         showToast('لطفاً ابتدا نام خود را وارد کنید.', true);
         $('input-name').focus();
@@ -585,6 +613,7 @@
         return;
       }
       localStorage.setItem('gyp_name', name);
+      setHomeBusy(true);
       send({ type: 'join_room', name, avatar: selectedAvatar, code });
     });
 

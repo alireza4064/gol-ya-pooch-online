@@ -4,8 +4,27 @@
   const ICE_SERVERS = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun3.l.google.com:19302' },
+    { urls: 'stun:stun.relay.metered.ca:80' },
+    {
+      urls: 'turn:global.relay.metered.ca:80',
+      username: 'e8dd65c92f88c27929546212',
+      credential: 'uWdWNmkhvyqTWKjY',
+    },
+    {
+      urls: 'turn:global.relay.metered.ca:80?transport=tcp',
+      username: 'e8dd65c92f88c27929546212',
+      credential: 'uWdWNmkhvyqTWKjY',
+    },
+    {
+      urls: 'turn:global.relay.metered.ca:443',
+      username: 'e8dd65c92f88c27929546212',
+      credential: 'uWdWNmkhvyqTWKjY',
+    },
+    {
+      urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+      username: 'e8dd65c92f88c27929546212',
+      credential: 'uWdWNmkhvyqTWKjY',
+    },
   ];
 
   const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3 };
@@ -74,8 +93,8 @@
           : new window.Peer({ config: { iceServers: ICE_SERVERS } });
 
         const timer = setTimeout(() => {
-          reject(new Error('اتصال به شبکه P2P زمان‌بر شد. دوباره تلاش کنید.'));
-        }, 12000);
+          reject(new Error('اتصال به سرور سیگنالینگ زمان‌بر شد. اینترنت یا VPN را بررسی کنید.'));
+        }, 18000);
 
         p.on('open', (assignedId) => {
           clearTimeout(timer);
@@ -88,12 +107,15 @@
         p.on('error', (err) => {
           clearTimeout(timer);
           if (err && err.type === 'peer-unavailable') {
-            this._emitLocal({ type: 'error', message: 'اتاقی با این کد پیدا نشد یا میزبان آفلاین شده است!' });
+            this._emitLocal({ type: 'error', message: 'اتاقی با این کد پیدا نشد یا میزبان صفحه را بسته است!' });
           } else if (err && err.type === 'unavailable-id') {
             reject(new Error('RETRY_ID'));
+          } else if (err && err.type === 'network') {
+            this._emitLocal({ type: 'error', message: 'ارتباط با شبکه P2P برقرار نشد (VPN یا اینترنت را چک کنید).' });
           } else {
-            this._emitLocal({ type: 'error', message: 'خطای ارتباط P2P: ' + (err.message || err.type) });
+            this._emitLocal({ type: 'error', message: 'خطای ارتباط P2P: ' + (err.type || err.message || 'نامشخص') });
           }
+          if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
         });
       });
     }
@@ -699,15 +721,15 @@
 
       try {
         const p = await this._createPeer(null);
-        const conn = p.connect(`gyp-${code}`, { reliable: true });
+        const conn = p.connect(`gyp-${code}`, { reliable: true, serialization: 'json' });
         this.hostConn = conn;
 
         const joinTimeout = setTimeout(() => {
           if (!conn.open) {
-            this._emitLocal({ type: 'error', message: 'اتصال به اتاق برقرار نشد! کد اتاق یا آنلاین بودن میزبان را چک کنید.' });
+            this._emitLocal({ type: 'error', message: 'اتصال به اتاق برقرار نشد! مطمئن شوید صفحه میزبان باز است (اگر با اینترنت موبایل هستید با VPN یا وای‌فای هم تست کنید).' });
             if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
           }
-        }, 10000);
+        }, 20000);
 
         conn.on('open', () => {
           clearTimeout(joinTimeout);
@@ -718,7 +740,14 @@
           this._emitLocal(data);
         });
 
+        conn.on('error', (err) => {
+          clearTimeout(joinTimeout);
+          this._emitLocal({ type: 'error', message: 'خطا در اتصال به اتاق: ' + (err && err.message ? err.message : 'ارتباط قطع شد') });
+          if (this.onStatus) this.onStatus(true, '● آماده (بدون نیاز به سرور — P2P)');
+        });
+
         conn.on('close', () => {
+          clearTimeout(joinTimeout);
           this._emitLocal({ type: 'error', message: 'ارتباط با میزبان اتاق قطع شد.' });
         });
       } catch (e) {
@@ -803,9 +832,12 @@
     }
 
     _attachCall(peerId, call) {
+      this.removeVoicePeer(peerId);
       const audioEl = document.createElement('audio');
       audioEl.autoplay = true;
       audioEl.playsInline = true;
+      audioEl.muted = false;
+      audioEl.volume = 1.0;
       const container = document.getElementById('remote-audios');
       if (container) container.appendChild(audioEl);
 
@@ -813,6 +845,7 @@
       this.voiceCalls.set(peerId, entry);
 
       call.on('stream', (remoteStream) => {
+        if (audioEl.srcObject === remoteStream) return;
         audioEl.srcObject = remoteStream;
         audioEl.play().catch(() => {});
         this._attachRemoteAnalyser(entry, remoteStream);
