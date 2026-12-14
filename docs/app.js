@@ -221,13 +221,21 @@
 
     if (room.phase !== lastPhase) {
       selectedGuessHand = null;
+      if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
       if (room.phase === 'HIDING' || room.phase === 'GUESSING' || room.phase === 'SWAPPING') {
         startTurnTimer(60);
       }
       if ((room.phase === 'ROUND_RESULT' || room.phase === 'GAME_OVER') && room.roundResult) {
-        if (room.roundResult.isTakzarb) window.SFX.takzarb();
-        else if (room.roundResult.winnerTeam === me.team) window.SFX.golWin();
-        else window.SFX.lose();
+        if (room.roundResult.isTakzarb) {
+          window.SFX.takzarb();
+          if (window.TGApp) window.TGApp.haptic('success');
+        } else if (room.roundResult.winnerTeam === me.team) {
+          window.SFX.golWin();
+          if (window.TGApp) window.TGApp.haptic('success');
+        } else {
+          window.SFX.lose();
+          if (window.TGApp) window.TGApp.haptic('error');
+        }
       }
       lastPhase = room.phase;
     }
@@ -842,6 +850,10 @@
     $('btn-copy-invite').addEventListener('click', async () => {
       if (!room) return;
       const inviteUrl = `${location.origin}${location.pathname}?room=${room.code}`;
+      if (window.TGApp && window.TGApp.isTelegram) {
+        window.TGApp.haptic('light');
+        if (window.TGApp.shareInvite(room.code, inviteUrl)) return;
+      }
       try {
         await navigator.clipboard.writeText(inviteUrl);
         showToast(`لینک دعوت اتاق ${room.code} کپی شد!`);
@@ -928,8 +940,9 @@
       }
     });
 
-    // Restore saved profile & handle ?room=XXXX invite param
-    const savedName = localStorage.getItem('gyp_name');
+    // Restore saved profile (or Telegram user name) & handle invite param (?room= or Telegram startapp=)
+    const tgName = window.TGApp ? window.TGApp.getUserName() : '';
+    const savedName = localStorage.getItem('gyp_name') || tgName;
     const savedAv = localStorage.getItem('gyp_avatar');
     if (savedName) $('input-name').value = savedName;
     if (savedAv && ['1', '2', '3', '4', '5'].includes(savedAv)) {
@@ -939,17 +952,20 @@
       });
     }
 
-    const params = new URLSearchParams(location.search);
-    const inviteCode = normalizeCode(params.get('room'));
+    const rawStartCode = window.TGApp ? window.TGApp.getStartRoomCode() : new URLSearchParams(location.search).get('room');
+    const inviteCode = normalizeCode(rawStartCode);
     if (inviteCode.length === 4) {
       pendingInviteCode = inviteCode;
       $('input-code').value = inviteCode;
       if (savedName) {
-        // Returning player with invite link -> jump straight to Main & open Join!
         syncMainProfile();
         showView('view-main');
         $('join-modal').classList.remove('hidden');
       }
+    } else if (window.TGApp && window.TGApp.isTelegram && savedName) {
+      // Inside Telegram with known user name -> jump directly to Main Screen!
+      syncMainProfile();
+      showView('view-main');
     }
   }
 
