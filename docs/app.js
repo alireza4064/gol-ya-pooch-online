@@ -198,6 +198,8 @@
     }
 
     $('room-code-text').textContent = room.code;
+    const lobbyCodePill = $('lobby-code-pill');
+    if (lobbyCodePill) lobbyCodePill.textContent = room.code;
     $('room-mode-badge').textContent = modeLabel(room.settings.mode);
     renderVoiceStrip();
 
@@ -847,6 +849,26 @@
       send({ type: 'start_game' });
     });
 
+    $('btn-invite-tg').addEventListener('click', () => {
+      if (!room) return;
+      const inviteUrl = `${location.origin}${location.pathname}?room=${room.code}`;
+      if (window.TGApp) {
+        window.TGApp.haptic('light');
+        window.TGApp.shareInvite(room.code, inviteUrl);
+      }
+    });
+
+    $('btn-copy-code-only').addEventListener('click', async () => {
+      if (!room) return;
+      if (window.TGApp) window.TGApp.haptic('light');
+      try {
+        await navigator.clipboard.writeText(room.code);
+        showToast(`کد اتاق ${room.code} کپی شد!`);
+      } catch {
+        showToast(`کد اتاق: ${room.code}`);
+      }
+    });
+
     $('btn-copy-invite').addEventListener('click', async () => {
       if (!room) return;
       const inviteUrl = `${location.origin}${location.pathname}?room=${room.code}`;
@@ -958,12 +980,15 @@
       pendingInviteCode = inviteCode;
       $('input-code').value = inviteCode;
       if (savedName) {
+        // Instant 1-tap auto-join when arriving from an invite link!
         syncMainProfile();
         showView('view-main');
-        $('join-modal').classList.remove('hidden');
+        showToast(`در حال ورود خودکار به اتاق ${inviteCode}...`);
+        setBusy(true);
+        send({ type: 'join_room', name: savedName, avatar: selectedAvatar, code: inviteCode });
+        pendingInviteCode = null;
       }
     } else if (window.TGApp && window.TGApp.isTelegram && savedName) {
-      // Inside Telegram with known user name -> jump directly to Main Screen!
       syncMainProfile();
       showView('view-main');
     }

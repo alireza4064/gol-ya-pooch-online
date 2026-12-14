@@ -553,6 +553,20 @@ input[type="text"]:focus {
   color: #544232;
 }
 
+.invite-banner-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.invite-main-btn {
+  flex: 1;
+  min-width: 210px;
+  font-size: 1.02rem;
+}
+
 .teams-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1676,8 +1690,35 @@ input[type="text"]:focus {
     text-align: center;
     justify-items: center;
   }
-  .mode-comic-card { width: 145px; }
-  .mode-comic-card img { height: 135px; }
-  .beta-ribbon { font-size: 0.88rem; top: 18px; left: -52px; }
+  .mode-comic-card { width: 108px; }
+  .mode-comic-card img { height: 108px; }
+  .mode-comic-label { font-size: 0.95rem; padding: 7px 4px; }
+  .mode-cards-row { gap: 10px; }
+  .mode-title { font-size: 1.35rem; margin-top: 26px; }
+  .beta-ribbon { font-size: 0.84rem; top: 16px; left: -54px; }
+  /* Prevent bottom-left buttons from overlapping main Start button on Telegram portrait phones */
+  .main-bottom-left {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    flex-direction: row;
+    margin-top: 16px;
+    justify-content: center;
+  }
+  .main-throne-hero { width: min(230px, 60vw); }
+  .main-start-btn { min-width: 220px; font-size: 1.2rem; }
+  .topbar { flex-wrap: nowrap; gap: 6px; }
+  .room-code-box { padding: 4px 8px; font-size: 0.8rem; }
+  .copy-chip { display: none; }
+  .mode-badge { display: none; }
+}
+
+/* Telegram Mini App viewport height polish */
+.in-telegram body,
+.in-telegram #view-home,
+.in-telegram #view-main,
+.in-telegram #view-mode,
+.in-telegram .room-layout {
+  min-height: var(--tg-viewport-stable-height, 100dvh);
 }
 

@@ -1,8 +1,12 @@
 // Telegram Mini App (WebApp) Integration
-// Works seamlessly inside Telegram AND gracefully no-ops in regular browsers!
+// Works seamlessly inside Telegram AND gracefully in regular browsers!
 (function () {
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  const isTelegram = !!(tg && (tg.initData || tg.platform && tg.platform !== 'unknown'));
+  const isTelegram = !!(tg && (tg.initData || (tg.platform && tg.platform !== 'unknown')));
+
+  // Set this to 'https://t.me/YOUR_BOT/YOUR_APP' once you have your bot username
+  // so invite links open directly inside Telegram Mini App via ?startapp=CODE!
+  const MINI_APP_DIRECT_URL = '';
 
   function init() {
     if (!tg) return;
@@ -12,6 +16,7 @@
       if (tg.setHeaderColor) tg.setHeaderColor('#f6ecd7');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#f6ecd7');
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      if (isTelegram) document.documentElement.classList.add('in-telegram');
     } catch {}
   }
 
@@ -48,14 +53,23 @@
     } catch {}
   }
 
+  function buildInviteUrl(roomCode, fallbackWebUrl) {
+    if (MINI_APP_DIRECT_URL) {
+      return `${MINI_APP_DIRECT_URL}?startapp=${encodeURIComponent(roomCode)}`;
+    }
+    return fallbackWebUrl;
+  }
+
   function shareInvite(roomCode, fallbackUrl) {
-    const text = `🟡 بیا گل یا پوچ بزنیم!\nکد اتاق: ${roomCode}`;
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(fallbackUrl)}&text=${encodeURIComponent(text)}`;
+    const targetUrl = buildInviteUrl(roomCode, fallbackUrl);
+    const text = `🟡 بیا گل یا پوچ بزنیم!\n🔑 کد اتاق: ${roomCode}\nروی لینک بزن و مستقیم وارد اتاق شو:`;
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(text)}`;
     if (tg && tg.openTelegramLink) {
       tg.openTelegramLink(shareUrl);
       return true;
     }
-    return false;
+    window.open(shareUrl, '_blank', 'noopener');
+    return true;
   }
 
   init();
