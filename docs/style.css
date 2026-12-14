@@ -49,7 +49,11 @@ body {
 .view { display: none; position: relative; z-index: 1; }
 .view.active { display: flex; }
 
-button, input { font-family: inherit; }
+button, input {
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* ==================== HAND-DRAWN COMIC PRIMITIVES ==================== */
 .comic-panel {
@@ -182,6 +186,85 @@ input[type="text"]:focus {
   padding: 34px 24px 24px;
   position: relative;
   z-index: 2;
+}
+
+/* Torn masking tape on bottom-left corner (EXACT Login_Page Avatar Selected.png!) */
+.home-card::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: -14px;
+  width: 64px;
+  height: 22px;
+  background: #cfc3ab;
+  border: 2.2px solid var(--ink);
+  border-radius: 3px;
+  transform: rotate(36deg);
+  pointer-events: none;
+}
+
+/* Top-left diagonal "نسخه آزمایشی" ribbon on Main screen (EXACT Main screen.png!) */
+.beta-ribbon {
+  position: fixed;
+  top: 22px;
+  left: -46px;
+  background: var(--red);
+  color: #fff6e5;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  padding: 6px 56px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  transform: rotate(-36deg);
+  z-index: 6;
+  box-shadow: 0 5px 0 rgba(35, 31, 32, 0.25);
+  pointer-events: none;
+}
+
+/* Small sketchy circular buttons under opponent badge (EXACT GamePlay_Gusser Online.png!) */
+.table-mini-controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.mini-sketch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.2px solid var(--ink);
+  background: var(--cream-btn);
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.mini-sketch-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* Exact APK Countdown Timer inside center dashed pill */
+.timer-digits {
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-digits.urgent {
+  color: var(--red);
+}
+
+.timer-label {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--red);
 }
 
 .throne-mini-row {
@@ -832,19 +915,21 @@ input[type="text"]:focus {
 .hand-slot {
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 2px;
   cursor: pointer;
   width: 82px;
-  transition: transform 0.18s ease, filter 0.18s ease, opacity 0.2s ease;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease;
   position: relative;
+  border-radius: 16px;
 }
 
 .hand-slot:hover:not(:disabled) {
-  transform: translateY(6px) scale(1.06);
+  transform: translate3d(0, 6px, 0) scale(1.05);
 }
 
 .hands-stage.from-bottom .hand-slot:hover:not(:disabled) {
-  transform: translateY(-6px) scale(1.06);
+  transform: translate3d(0, -6px, 0) scale(1.05);
 }
 
 .hand-slot:disabled {
@@ -855,7 +940,6 @@ input[type="text"]:focus {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 4px 2px rgba(35, 31, 32, 0.22));
 }
 
 /* Flip SVG upward when coming from bottom (Holder view!) */
@@ -867,10 +951,16 @@ input[type="text"]:focus {
   opacity: 0.65;
 }
 
+/* Fast GPU-composited white sticker highlight (zero multi-pass drop-shadow lag on mobile!) */
 .hand-slot.selected-hand {
   z-index: 25;
-  transform: translateY(10px) scale(1.14) !important;
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff);
+  transform: translate3d(0, 10px, 0) scale(1.13) !important;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 0 4px #ffffff, 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hands-stage.from-bottom .hand-slot.selected-hand {
+  transform: translate3d(0, -10px, 0) scale(1.13) !important;
 }
 
 /* Dim overlay when a hand is selected for guessing (EXACT APK!) */
@@ -1503,6 +1593,8 @@ input[type="text"]:focus {
 }
 
 @media (max-width: 920px) {
+  .room-layout { padding: 6px; gap: 6px; }
+  .topbar { padding: 6px 10px; }
   .workspace { grid-template-columns: 1fr; }
   .mobile-only { display: inline-flex; }
   .chat-panel {
@@ -1515,24 +1607,30 @@ input[type="text"]:focus {
   }
   .chat-panel.open { display: flex; }
   .teams-grid { grid-template-columns: 1fr; }
-  .hands-stage { padding: 0 12px; gap: 8px; }
-  .hand-slot { width: 64px; }
-  .score-dashed-box { left: 8px; padding: 5px 9px; font-size: 1.1rem; }
-  .pooch-note { display: none; }
+  .game-table { min-height: calc(100dvh - 86px); border-radius: 14px; }
+  .hands-stage { padding: 0 6px; gap: 6px; }
+  .hand-slot { width: 56px; }
+  .center-status-pill { min-width: 170px; padding: 7px 14px; }
+  .timer-digits { font-size: 1.55rem; }
+  .score-dashed-box { left: 6px; padding: 4px 8px; font-size: 1.05rem; }
+  .pooch-note { left: 8px; bottom: 78px; padding: 5px 8px; transform: rotate(-8deg) scale(0.85); }
   .table-cards-dock {
-    position: static;
+    right: 6px;
+    top: auto;
+    bottom: 78px;
     transform: none;
     flex-direction: row;
-    justify-content: center;
-    padding: 6px;
+    gap: 6px;
   }
-  .dock-card-btn { width: 74px; }
+  .dock-card-btn { width: 58px; }
+  .table-mic-btn { width: 56px; height: 56px; font-size: 1.45rem; }
   .card-inspect-ribbon {
     grid-template-columns: 1fr;
     text-align: center;
     justify-items: center;
   }
-  .mode-comic-card { width: 155px; }
-  .mode-comic-card img { height: 150px; }
+  .mode-comic-card { width: 145px; }
+  .mode-comic-card img { height: 135px; }
+  .beta-ribbon { font-size: 0.88rem; top: 18px; left: -52px; }
 }
 

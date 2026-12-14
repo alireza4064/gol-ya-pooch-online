@@ -11,8 +11,39 @@
   let inspectedCardKey = null;
   let pendingInviteCode = null;
   let cardPopupTimer = null;
+  let turnSecondsLeft = 60;
+  let turnTimerInterval = null;
+  let lastVoiceSignature = '';
 
   const $ = (id) => document.getElementById(id);
+
+  function toFaNum(val) {
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    return String(val).replace(/[0-9]/g, (d) => fa[Number(d)]);
+  }
+
+  function startTurnTimer(seconds = 60) {
+    if (turnTimerInterval) clearInterval(turnTimerInterval);
+    turnSecondsLeft = seconds;
+    renderTimerDigits();
+    turnTimerInterval = setInterval(() => {
+      if (!room || (room.phase !== 'HIDING' && room.phase !== 'GUESSING' && room.phase !== 'SWAPPING')) {
+        clearInterval(turnTimerInterval);
+        return;
+      }
+      if (turnSecondsLeft > 0) turnSecondsLeft -= 1;
+      renderTimerDigits();
+    }, 1000);
+  }
+
+  function renderTimerDigits() {
+    const el = $('turn-timer');
+    if (!el) return;
+    const mm = String(Math.floor(turnSecondsLeft / 60)).padStart(2, '0');
+    const ss = String(turnSecondsLeft % 60).padStart(2, '0');
+    el.textContent = toFaNum(`${mm}:${ss}`);
+    el.classList.toggle('urgent', turnSecondsLeft <= 10);
+  }
 
   const CARD_CATALOG = {
     burnPooch: {
@@ -190,6 +221,9 @@
 
     if (room.phase !== lastPhase) {
       selectedGuessHand = null;
+      if (room.phase === 'HIDING' || room.phase === 'GUESSING' || room.phase === 'SWAPPING') {
+        startTurnTimer(60);
+      }
       if ((room.phase === 'ROUND_RESULT' || room.phase === 'GAME_OVER') && room.roundResult) {
         if (room.roundResult.isTakzarb) window.SFX.takzarb();
         else if (room.roundResult.winnerTeam === me.team) window.SFX.golWin();
@@ -210,15 +244,33 @@
     }
   }
 
-  function renderVoiceStrip() {
+  function renderVoiceStrip(speakingOnly = false) {
+    if (!room) return;
     const voicePlayers = room.players.filter((p) => p.voiceActive);
     const strip = $('voice-strip');
     const list = $('voice-peers-list');
     if (voicePlayers.length === 0) {
       strip.classList.add('hidden');
+      lastVoiceSignature = '';
       return;
     }
     strip.classList.remove('hidden');
+
+    const sig = voicePlayers
+      .map((p) => `${p.id}:${p.muted ? 1 : 0}:${window.P2P.peerConnState.get(p.id) || ''}`)
+      .join('|');
+
+    if (speakingOnly && sig === lastVoiceSignature) {
+      // Fast path: only toggle CSS class without recreating DOM/images!
+      list.querySelectorAll('.voice-pill').forEach((pill) => {
+        const pid = pill.dataset.vpeer;
+        const spKey = pid === meId ? 'me' : pid;
+        pill.classList.toggle('speaking', !!window.P2P.speakingMap.get(spKey));
+      });
+      return;
+    }
+
+    lastVoiceSignature = sig;
     list.innerHTML = voicePlayers
       .map((p) => {
         const spKey = p.id === meId ? 'me' : p.id;
@@ -230,8 +282,8 @@
           else if (st === 'failed') connBadge = ' ⚠️';
           else connBadge = ' ⏳';
         }
-        return `<span class="voice-pill ${speaking ? 'speaking' : ''}">
-          <img src="${avatarSrc(p.avatar)}" alt="" />
+        return `<span class="voice-pill ${speaking ? 'speaking' : ''}" data-vpeer="${p.id}">
+          <img src="${avatarSrc(p.avatar)}" alt="" decoding="async" />
           ${escapeHtml(p.name)} ${p.muted ? '🔇' : '🎙️'}${connBadge}
         </span>`;
       })
@@ -297,10 +349,8 @@
       $('opp-name').textContent = opp.name;
     }
 
-    $('score-a').textContent = room.scores.A;
-    $('score-b').textContent = room.scores.B;
-    $('round-num').textContent = room.round;
-    $('target-score-num').textContent = room.settings.targetScore;
+    $('score-a').textContent = toFaNum(room.scores.A);
+    $('score-b').textContent = toFaNum(room.scores.B);
     $('shahgol-pill').classList.toggle('hidden', !room.shahGol.A && !room.shahGol.B);
     $('mult-pill').classList.toggle('hidden', room.roundMultiplier <= 1);
 
@@ -357,7 +407,7 @@
         } else if (room.phase === 'GUESSING' && iAmGuessing) {
           window.SFX.click();
           selectedGuessHand = { playerId, hand };
-          renderGame(me);
+          updateSelectedHandFast(activeContainer);
         }
       });
     });
@@ -418,6 +468,41 @@
 
     syncMicButtons();
     renderResultModal(me);
+  }
+
+  function updateSelectedHandFast(container) {
+    if (!container) return;
+    container.querySelectorAll('.hand-slot').forEach((btn) => {
+      const match =
+        selectedGuessHand &&
+        btn.dataset.pid === selectedGuessHand.playerId &&
+        btn.dataset.hand === selectedGuessHand.hand;
+      btn.classList.toggle('selected-hand', !!match);
+    });
+    const showSelectDim = !!selectedGuessHand;
+    $('select-dimmer').classList.toggle('hidden', !showSelectDim);
+    const actionBar = $('action-bar');
+    if (showSelectDim) {
+      actionBar.innerHTML = `
+        <button type="button" id="btn-guess-gol" class="btn-apk-gol">گُل</button>
+        <button type="button" id="btn-guess-pooch" class="btn-apk-pooch">پوچ</button>
+        <button type="button" id="btn-cancel-pick" class="btn btn-cream btn-sm">انصراف</button>
+      `;
+      $('btn-guess-gol').onclick = () => {
+        send({ type: 'guess_gol', ...selectedGuessHand });
+        selectedGuessHand = null;
+      };
+      $('btn-guess-pooch').onclick = () => {
+        send({ type: 'guess_pooch', ...selectedGuessHand });
+        selectedGuessHand = null;
+      };
+      $('btn-cancel-pick').onclick = () => {
+        selectedGuessHand = null;
+        updateSelectedHandFast(container);
+      };
+    } else {
+      actionBar.innerHTML = '';
+    }
   }
 
   function renderDockedCards(me, iAmHiding, iAmGuessing, closedCount) {
@@ -827,7 +912,7 @@
 
     $('select-dimmer').addEventListener('click', () => {
       selectedGuessHand = null;
-      if (room && getMe()) renderGame(getMe());
+      updateSelectedHandFast($('hands-top'));
     });
 
     $('btn-unlock-audio').addEventListener('click', () => {
@@ -876,7 +961,7 @@
       pill.classList.toggle('online', online);
     },
     onSpeakingChange: () => {
-      if (room) renderVoiceStrip();
+      if (room) renderVoiceStrip(true);
     },
     onAudioBlocked: () => {
       $('btn-unlock-audio').classList.remove('hidden');
