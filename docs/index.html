@@ -15,19 +15,13 @@
   <div id="toast-container" class="toast-container"></div>
   <div id="floating-reactions" class="floating-reactions"></div>
 
-  <!-- ==================== HOME / LOGIN SCREEN (MATCHES APK) ==================== -->
+  <!-- ==================== 1. LOGIN / AVATAR SCREEN (Login_Page Avatar Selected.png) ==================== -->
   <main id="view-home" class="view active">
     <div class="home-wrap">
       <div class="welcome-ribbon">! به گل یا پوچ خوش آمدید !</div>
 
       <div class="home-card comic-panel">
-        <div class="throne-mini-row">
-          <img src="./assets/throne-logo.png" alt="گل یا پوچ" class="throne-mini-img" />
-          <div>
-            <div style="font-weight:900;font-size:1.15rem;">آواتارت رو انتخاب کن</div>
-            <div class="home-subtitle">بازی آنلاین دونفره و تیمی با چت صوتی زنده</div>
-          </div>
-        </div>
+        <div style="text-align:center;font-weight:900;font-size:1.15rem;margin-bottom:6px;">آواتارت رو انتخاب کن</div>
 
         <div class="avatar-picker" id="avatar-picker">
           <button type="button" class="avatar-opt" data-avatar="1"><img src="./assets/avatar-1.png" alt="آواتار ۱" /></button>
@@ -41,68 +35,82 @@
           <input id="input-name" type="text" maxlength="20" placeholder="نام مستعار شما (مثلاً: چغک بی‌سر زبون)" autocomplete="off" />
         </div>
 
-        <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="create">ساخت اتاق جدید</button>
-          <button type="button" class="tab-btn" data-tab="join">ورود با کد اتاق</button>
-        </div>
-
-        <!-- Create Room Tab -->
-        <section id="tab-create" class="tab-panel active">
-          <div class="setting-group">
-            <span class="field-label">حالت بازی را انتخاب کن:</span>
-            <div class="segmented" id="mode-select">
-              <button type="button" class="seg-btn" data-mode="1v1">یک به یک</button>
-              <button type="button" class="seg-btn active" data-mode="2v2">دو به دو</button>
-              <button type="button" class="seg-btn" data-mode="3v3">سه به سه</button>
-            </div>
-          </div>
-
-          <div class="setting-group">
-            <span class="field-label">سقف امتیاز برد:</span>
-            <div class="segmented" id="score-select">
-              <button type="button" class="seg-btn" data-score="5">۵ امتیاز</button>
-              <button type="button" class="seg-btn" data-score="7">۷ امتیاز</button>
-              <button type="button" class="seg-btn active" data-score="9">۹ امتیاز</button>
-            </div>
-          </div>
-
-          <div class="toggles-grid">
-            <label class="toggle-item">
-              <input type="checkbox" id="opt-cards" checked />
-              <span>کارت‌های بازی (دوبل ۲×، پوچ‌سوز، فریب/جابه‌جایی)</span>
-            </label>
-            <label class="toggle-item">
-              <input type="checkbox" id="opt-takzarb" checked />
-              <span>تک‌گل (حدس مستقیم = ۲ امتیاز تو جیبته!)</span>
-            </label>
-            <label class="toggle-item">
-              <input type="checkbox" id="opt-shahgol" checked />
-              <span>شاه‌گل (امتیاز نهایی)</span>
-            </label>
-          </div>
-
-          <button type="button" id="btn-create-room" class="btn btn-teal btn-lg">
-            شروع و ساخت اتاق
-          </button>
-        </section>
-
-        <!-- Join Room Tab -->
-        <section id="tab-join" class="tab-panel">
-          <div class="setting-group">
-            <label class="field-label" for="input-code">کد ۴ حرفی اتاق</label>
-            <input id="input-code" type="text" maxlength="4" class="code-input" placeholder="G7K2" autocomplete="off" />
-          </div>
-          <button type="button" id="btn-join-room" class="btn btn-teal btn-lg">
-            ادامه و ورود به اتاق
-          </button>
-        </section>
+        <button type="button" id="btn-login-continue" class="btn btn-teal btn-lg">
+          ادامه
+        </button>
 
         <div class="connection-pill online" id="home-conn-status">● آماده (بدون نیاز به سرور — P2P)</div>
       </div>
     </div>
   </main>
 
-  <!-- ==================== ROOM SHELL (LOBBY + APK GAME TABLE) ==================== -->
+  <!-- ==================== 2. MAIN SCREEN WITH SPOTLIGHT (Main screen.png) ==================== -->
+  <section id="view-main" class="view">
+    <div class="main-spotlight" aria-hidden="true"></div>
+
+    <div class="main-profile-corner" id="btn-edit-profile" title="تغییر نام و آواتار">
+      <div class="name-bubble" id="main-profile-name">بازیکن</div>
+      <div class="corner-avatar-wrap"><img id="main-profile-avatar" src="./assets/avatar-3.png" alt="" /></div>
+    </div>
+
+    <div class="main-center-stack">
+      <img src="./assets/throne-logo.png" alt="گل یا پوچ" class="main-throne-hero" />
+      <button type="button" id="btn-main-start" class="btn btn-teal main-start-btn">شروع</button>
+    </div>
+
+    <div class="main-bottom-left">
+      <button type="button" id="btn-open-join-modal" class="btn btn-kraft">ورود با کد اتاق</button>
+      <button type="button" id="btn-open-help" class="btn btn-kraft">راهنما</button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CHOOSE MODE SCREEN (Choose Mode.png) ==================== -->
+  <section id="view-mode" class="view">
+    <button type="button" id="btn-mode-back" class="back-comic-btn" title="بازگشت">↩</button>
+    <h2 class="mode-title">حالت بازی رو انتخاب کن!</h2>
+
+    <div class="mode-cards-row">
+      <button type="button" class="mode-comic-card" data-create-mode="1v1">
+        <img src="./assets/mode-1v1.png" alt="یک به یک" />
+        <div class="mode-comic-label">یک به یک</div>
+      </button>
+      <button type="button" class="mode-comic-card" data-create-mode="2v2">
+        <img src="./assets/mode-1v1.png" alt="دو به دو" style="filter:hue-rotate(-14deg);" />
+        <div class="mode-comic-label">دو به دو</div>
+      </button>
+      <button type="button" class="mode-comic-card" data-create-mode="3v3">
+        <img src="./assets/mode-3v3.png" alt="سه به سه" style="filter:saturate(1.4);" />
+        <div class="mode-comic-label">سه به سه</div>
+      </button>
+    </div>
+
+    <div class="mode-options-strip paper-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span style="font-weight:900;font-size:0.9rem;">سقف امتیاز برد:</span>
+        <div class="segmented" id="score-select" style="min-width:250px;">
+          <button type="button" class="seg-btn" data-score="5">۵ امتیاز</button>
+          <button type="button" class="seg-btn" data-score="7">۷ امتیاز</button>
+          <button type="button" class="seg-btn active" data-score="9">۹ امتیاز</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <label class="toggle-item" style="flex:1;min-width:170px;">
+          <input type="checkbox" id="opt-cards" checked />
+          <span>کارت‌های بازی فعال</span>
+        </label>
+        <label class="toggle-item" style="flex:1;min-width:170px;">
+          <input type="checkbox" id="opt-takzarb" checked />
+          <span>تک‌گل (۲ امتیاز)</span>
+        </label>
+        <label class="toggle-item" style="flex:1;min-width:170px;">
+          <input type="checkbox" id="opt-shahgol" checked />
+          <span>شاه‌گل</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. ROOM SHELL (LOBBY + APK GAME TABLE) ==================== -->
   <div id="view-room" class="view room-layout">
     <header class="topbar paper-box">
       <div class="topbar-right">
@@ -115,15 +123,9 @@
       </div>
 
       <div class="topbar-left">
-        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-teal">
-          🎙️ چت صوتی
-        </button>
-        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-cream hidden">
-          🔊 میکروفون
-        </button>
-        <button type="button" id="btn-sfx-toggle" class="btn btn-sm btn-cream" title="صدای بازی">
-          🔔
-        </button>
+        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-teal">🎙️ چت صوتی</button>
+        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-cream hidden">🔊 میکروفون</button>
+        <button type="button" id="btn-sfx-toggle" class="btn btn-sm btn-cream" title="صدای بازی">🔔</button>
         <button type="button" id="btn-mobile-chat" class="btn btn-sm btn-kraft mobile-only">
           💬 <span id="unread-badge" class="badge hidden">0</span>
         </button>
@@ -137,7 +139,7 @@
 
     <div class="workspace">
       <section class="stage">
-        <!-- ===== LOBBY PANEL ===== -->
+        <!-- LOBBY -->
         <div id="panel-lobby" class="lobby-panel comic-panel">
           <div class="lobby-head">
             <h2>لابی اتاق بازی</h2>
@@ -167,19 +169,22 @@
           <div class="lobby-rules-summary" id="lobby-rules-summary"></div>
 
           <div class="lobby-actions">
-            <button type="button" id="btn-start-game" class="btn btn-teal btn-lg hidden">
-              شروع بازی 🎲
-            </button>
+            <button type="button" id="btn-start-game" class="btn btn-teal btn-lg hidden">شروع بازی 🎲</button>
             <p id="lobby-wait-msg" class="wait-msg">منتظر شروع بازی توسط میزبان...</p>
           </div>
         </div>
 
-        <!-- ===== AUTHENTIC APK GAME TABLE ===== -->
+        <!-- AUTHENTIC APK GAME TABLE -->
         <div id="panel-game" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="game-table" id="game-table">
             <div id="select-dimmer" class="select-dimmer hidden"></div>
 
-            <!-- Top Curved Wave (Opponent Corner) -->
+            <!-- Center Played Card Popup (show_card_play.png) -->
+            <div id="played-card-popup" class="played-card-popup hidden">
+              <img id="played-card-img" src="./assets/card-farib.png" alt="کارت بازی‌شده" />
+            </div>
+
+            <!-- Top Curved Wave -->
             <div class="table-top-wave">
               <div class="corner-badge" id="opponent-badge">
                 <div class="corner-avatar-wrap"><img id="opp-avatar" src="./assets/avatar-4.png" alt="حریف" /></div>
@@ -190,10 +195,10 @@
               </div>
             </div>
 
-            <!-- Top Hands Container (used when opponent holds the Gol!) -->
+            <!-- Top Hands (when opponent holds the Gol) -->
             <div id="hands-top" class="hands-stage"></div>
 
-            <!-- Center Dashed Line + Score Box + Status Pill -->
+            <!-- Center Dashed Line + Left Score + Center Status -->
             <div class="table-mid-band">
               <div class="score-dashed-box" title="امتیاز یاقوت - فیروزه">
                 <span class="score-a-val" id="score-a">0</span>
@@ -203,25 +208,28 @@
                 <span class="shahgol-mini hidden" id="mult-pill">⚡ ۲×</span>
               </div>
 
-              <div class="center-status-pill">
+              <div class="center-status-pill" id="center-status-pill">
                 <div class="center-round-title">راند <span id="round-num">1</span> از <span id="target-score-num">9</span></div>
                 <div class="center-status-sub" id="status-banner">در حال آماده‌سازی...</div>
               </div>
             </div>
 
-            <!-- Action Bar (گُل / پوچ or مشت‌ها آماده!) -->
+            <!-- Action Bar (گُل / پوچ or گل رو قایم کن!) -->
             <div id="action-bar" class="action-bar"></div>
 
-            <!-- Bottom Hands Container (used when YOUR team holds the Gol!) -->
+            <!-- Bottom Hands (when YOUR team holds the Gol) -->
             <div id="hands-bottom" class="hands-stage from-bottom"></div>
 
-            <!-- Tilted Kraft Paper Note: تعداد پوچز -->
+            <!-- REAL COMIC CARDS DOCKED ON THE RIGHT SIDE OF THE TABLE! -->
+            <div id="table-cards-dock" class="table-cards-dock"></div>
+
+            <!-- Tilted Kraft Note: تعداد پوچز -->
             <div class="pooch-note" id="pooch-note">
               <div class="pooch-note-title">تعداد پوچز</div>
               <div class="pooch-dots" id="pooch-dots"></div>
             </div>
 
-            <!-- Bottom Curved Sage Wave (Your Avatar + Big Center Mic) -->
+            <!-- Bottom Curved Sage Wave -->
             <div class="table-bottom-wave">
               <div class="corner-badge">
                 <div class="corner-avatar-wrap"><img id="me-avatar" src="./assets/avatar-3.png" alt="شما" /></div>
@@ -233,29 +241,10 @@
               <div style="width:90px;text-align:left;font-size:0.78rem;font-weight:900;" id="role-pill"></div>
             </div>
           </div>
-
-          <!-- Comic Special Cards Bar -->
-          <div id="cards-bar" class="cards-bar paper-box">
-            <span style="font-weight:900;font-size:0.88rem;">🃏 کارت‌های تیم شما:</span>
-            <div class="cards-buttons">
-              <button type="button" class="card-btn" data-card="double" id="card-double">
-                <span>⚡ دوبل ۲×</span>
-                <span class="card-qty" id="qty-double">1</span>
-              </button>
-              <button type="button" class="card-btn" data-card="burnPooch" id="card-burnPooch">
-                <span>🔥 پوچ‌سوز</span>
-                <span class="card-qty" id="qty-burnPooch">1</span>
-              </button>
-              <button type="button" class="card-btn" data-card="swapHand" id="card-swapHand">
-                <span>🔀 فریب (جابه‌جایی)</span>
-                <span class="card-qty" id="qty-swapHand">1</span>
-              </button>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- ===== SIDEBAR CHAT ===== -->
+      <!-- SIDEBAR CHAT -->
       <aside id="chat-drawer" class="chat-panel paper-box">
         <div class="chat-header">
           <div class="chat-scope-tabs">
@@ -284,7 +273,51 @@
     </div>
   </div>
 
-  <!-- ==================== TORN PAPER RESULT BANNER (MATCHES APK) ==================== -->
+  <!-- ==================== JOIN BY CODE MODAL ==================== -->
+  <div id="join-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal" style="max-width:420px;">
+      <h2 style="font-weight:900;margin-bottom:10px;">ورود به اتاق دوستان</h2>
+      <p class="modal-desc">کد ۴ حرفی اتاقی که دوستت ساخته را وارد کن:</p>
+      <div class="setting-group">
+        <input id="input-code" type="text" maxlength="4" class="code-input" placeholder="G7K2" autocomplete="off" />
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" id="btn-join-room" class="btn btn-teal btn-lg">ورود به اتاق</button>
+        <button type="button" id="btn-close-join" class="btn btn-cream">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HELP MODAL ==================== -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal" style="max-width:480px;text-align:right;">
+      <h2 style="font-weight:900;text-align:center;margin-bottom:10px;">راهنمای گل یا پوچ</h2>
+      <ul style="padding-right:18px;font-weight:700;font-size:0.9rem;display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+        <li><strong>تیم گل‌دار:</strong> گل را در یکی از دست‌های باز قایم می‌کند و «قایم کردم» را می‌زند.</li>
+        <li><strong>تیم جوینده:</strong> روی هر مشت کلیک می‌کند و می‌گوید <strong>گُل</strong> یا <strong>پوچ</strong>.</li>
+        <li><strong>تک‌گل:</strong> اگر همان اول بدون پوچ گرفتن مستقیم گل را بزنی، ۲ امتیاز می‌گیری!</li>
+        <li><strong>کارت‌های کنار میز:</strong> روی هر کارت کنار میز بزن تا توضیحاتش را ببینی و در لحظه مناسب بازی کنی!</li>
+      </ul>
+      <button type="button" id="btn-close-help" class="btn btn-teal btn-lg">فهمیدم!</button>
+    </div>
+  </div>
+
+  <!-- ==================== CARD INSPECT & PLAY OVERLAY (Card info/farib.png) ==================== -->
+  <div id="card-inspect-modal" class="card-inspect-backdrop hidden">
+    <div class="card-inspect-ribbon">
+      <div>
+        <div id="inspect-title" class="card-inspect-title">کارت فریب</div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="btn-play-inspected-card" class="btn btn-kraft">بازی کردن کارت!</button>
+          <button type="button" id="btn-close-inspect" class="btn btn-cream btn-sm">برگشت</button>
+        </div>
+      </div>
+      <img id="inspect-img" src="./assets/card-farib.png" alt="" class="card-inspect-img" />
+      <div id="inspect-desc" class="card-inspect-desc"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TORN PAPER RESULT BANNER ==================== -->
   <div id="result-modal" class="modal-backdrop hidden">
     <div class="torn-banner-modal">
       <img id="modal-mascot" src="./assets/mascot-win.png" alt="" class="result-mascot-img" />

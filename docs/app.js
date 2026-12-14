@@ -2,19 +2,50 @@
   let meId = null;
   let room = null;
   let selectedAvatar = '3';
-  let selectedMode = '2v2';
   let selectedTargetScore = 9;
   let chatScope = 'all';
   let selectedGuessHand = null;
   let unreadChat = 0;
   let lastPhase = null;
   let lastEventKey = '';
+  let inspectedCardKey = null;
+  let pendingInviteCode = null;
+  let cardPopupTimer = null;
 
   const $ = (id) => document.getElementById(id);
+
+  const CARD_CATALOG = {
+    burnPooch: {
+      title: 'کارت جفت پوچ',
+      img: './assets/card-joft-pooch.png',
+      desc: 'با جفت پوچ یک دست پوچِ حریف به‌صورت خودکار باز می‌شود تا راحت‌تر گل را پیدا کنی!',
+    },
+    double_guesser: {
+      title: 'کارت سپر بلا (دوبل ۲×)',
+      img: './assets/card-separ.png',
+      desc: 'امتیاز این راند را ۲ برابر می‌کند! قبل از اولین حدس بزن و امتیاز دوبل بگیر.',
+    },
+    double_holder: {
+      title: 'کارت خنثی‌ساز (دوبل ۲×)',
+      img: './assets/card-khonsa.png',
+      desc: 'امتیاز این راند را ۲ برابر می‌کند! اگر حریف اشتباه حدس بزند ۲ امتیاز مال شماست.',
+    },
+    swapHand: {
+      title: 'کارت فریب',
+      img: './assets/card-farib.png',
+      desc: 'تیم مخفی‌کننده می‌تونه گل رو بین دست‌های باقی‌مونده جابه‌جا کنه!',
+    },
+  };
 
   function avatarSrc(id) {
     const n = ['1', '2', '3', '4', '5'].includes(String(id)) ? String(id) : '3';
     return `./assets/avatar-${n}.png`;
+  }
+
+  function showView(viewId) {
+    ['view-home', 'view-main', 'view-mode', 'view-room'].forEach((id) => {
+      $(id).classList.toggle('active', id === viewId);
+    });
   }
 
   function showToast(text, isError = false) {
@@ -34,16 +65,20 @@
     setTimeout(() => el.remove(), 2300);
   }
 
+  function showPlayedCardPopup(imgSrc) {
+    const box = $('played-card-popup');
+    $('played-card-img').src = imgSrc;
+    box.classList.remove('hidden');
+    if (cardPopupTimer) clearTimeout(cardPopupTimer);
+    cardPopupTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
-  }
-
-  function send(payload) {
-    window.P2P.send(payload);
   }
 
   function normalizeCode(str) {
@@ -57,27 +92,30 @@
       .slice(0, 4);
   }
 
-  function setHomeBusy(busy) {
-    const createBtn = $('btn-create-room');
+  function setBusy(busy) {
     const joinBtn = $('btn-join-room');
-    if (createBtn) {
-      createBtn.disabled = busy;
-      createBtn.textContent = busy ? 'در حال ساخت اتاق...' : 'شروع و ساخت اتاق';
-    }
     if (joinBtn) {
       joinBtn.disabled = busy;
-      joinBtn.textContent = busy ? 'در حال اتصال به اتاق...' : 'ادامه و ورود به اتاق';
+      joinBtn.textContent = busy ? 'در حال اتصال...' : 'ورود به اتاق';
     }
+    document.querySelectorAll('[data-create-mode]').forEach((b) => {
+      b.disabled = busy;
+    });
+  }
+
+  function send(payload) {
+    window.P2P.send(payload);
   }
 
   function handleMessage(msg) {
     if (msg.type === 'error') {
-      setHomeBusy(false);
+      setBusy(false);
       showToast(msg.message, true);
       return;
     }
     if (msg.type === 'state') {
-      setHomeBusy(false);
+      setBusy(false);
+      $('join-modal').classList.add('hidden');
       meId = msg.me;
       room = msg.room;
       renderAll();
@@ -121,8 +159,7 @@
     const me = getMe();
     if (!me) return;
 
-    $('view-home').classList.remove('active');
-    $('view-room').classList.add('active');
+    showView('view-room');
 
     const desiredUrl = `${location.pathname}?room=${room.code}`;
     if (location.search !== `?room=${room.code}`) {
@@ -138,8 +175,15 @@
       if (evKey !== lastEventKey) {
         lastEventKey = evKey;
         if (room.lastEvent.kind === 'pooch_ok') window.SFX.pooch();
-        if (['card_double', 'card_burn', 'card_swap'].includes(room.lastEvent.kind)) {
+        if (room.lastEvent.kind === 'card_double') {
           window.SFX.card();
+          showPlayedCardPopup('./assets/card-separ.png');
+        } else if (room.lastEvent.kind === 'card_burn') {
+          window.SFX.card();
+          showPlayedCardPopup('./assets/card-joft-pooch.png');
+        } else if (room.lastEvent.kind === 'card_swap') {
+          window.SFX.card();
+          showPlayedCardPopup('./assets/card-farib.png');
         }
       }
     }
@@ -214,7 +258,7 @@
     const chips = [
       `حالت ${modeLabel(room.settings.mode)}`,
       `سقف ${room.settings.targetScore} امتیاز`,
-      room.settings.enableCards ? '🃏 کارت‌های ویژه' : 'بدون کارت',
+      room.settings.enableCards ? '🃏 کارت‌های بازی روشن' : 'بدون کارت',
       room.settings.enableTakzarb ? '🎯 تک‌گل ۲ امتیازی' : 'تک‌گل خاموش',
       room.settings.enableShahGol ? '👑 شاه‌گل' : 'شاه‌گل خاموش',
     ];
@@ -238,7 +282,6 @@
   }
 
   function renderGame(me) {
-    // Corner avatars & names
     $('me-avatar').src = avatarSrc(me.avatar);
     $('me-name').textContent = me.name;
     const opp = room.players.find((p) => p.team !== me.team);
@@ -247,7 +290,6 @@
       $('opp-name').textContent = opp.name;
     }
 
-    // Scoreboard & badges
     $('score-a').textContent = room.scores.A;
     $('score-b').textContent = room.scores.B;
     $('round-num').textContent = room.round;
@@ -259,16 +301,11 @@
     const iAmGuessing = me.team === room.guessingTeam;
     $('role-pill').textContent = iAmHiding ? '✊ گل‌دار' : '👀 جوینده';
 
-    // Status Banner
     let banner = room.lastEvent ? room.lastEvent.text : '';
     if (room.phase === 'HIDING') {
-      banner = iAmHiding
-        ? 'یکی از مشت‌ها را برای مخفی کردن گل انتخاب کن!'
-        : `${teamLabel(room.golTeam)} در حال مخفی کردن گل است...`;
+      banner = iAmHiding ? 'گل رو تو یکی از دست‌ها قایم کن!' : `${teamLabel(room.golTeam)} در حال قایم کردن گل است...`;
     } else if (room.phase === 'SWAPPING') {
-      banner = iAmHiding
-        ? 'کارت فریب! دست جدید گل را انتخاب و تایید کن'
-        : `${teamLabel(room.golTeam)} در حال جابه‌جایی مخفی گل است...`;
+      banner = iAmHiding ? 'دوباره گل رو قایم کن!' : `${teamLabel(room.golTeam)} کارت فریب زد!`;
     } else if (room.phase === 'GUESSING') {
       banner = iAmGuessing
         ? room.poochCount === 0 && room.settings.enableTakzarb
@@ -278,7 +315,7 @@
     }
     $('status-banner').textContent = banner;
 
-    // Hands placement (EXACT APK: opponent hands come from TOP, your hands come from BOTTOM!)
+    // Hands rendering (Opponent TOP / Holder BOTTOM)
     const hidingPlayers = room.players.filter((p) => p.team === room.golTeam);
     const sleeveColor = room.golTeam === 'A' ? '#b93b3b' : '#3b7a6c';
     const handsHtml = hidingPlayers
@@ -302,7 +339,6 @@
       topBox.innerHTML = handsHtml;
     }
 
-    // Bind hand clicks
     const activeContainer = iAmHiding ? bottomBox : topBox;
     activeContainer.querySelectorAll('.hand-slot').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -319,16 +355,22 @@
       });
     });
 
-    // Dimmer overlay when a hand is selected (EXACT APK!)
+    // Dimmer & Action Bar
     const showSelectDim = room.phase === 'GUESSING' && iAmGuessing && !!selectedGuessHand;
+    const isHidingPrompt = (room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding;
     $('select-dimmer').classList.toggle('hidden', !showSelectDim);
 
-    // Action Bar
     const actionBar = $('action-bar');
-    if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
-      actionBar.innerHTML = `<button type="button" id="btn-confirm-hide" class="btn btn-teal" ${
-        room.golHolder ? '' : 'disabled'
-      }>✊ مشت‌ها آماده! (قفل گل)</button>`;
+    if (isHidingPrompt) {
+      const promptText = room.phase === 'SWAPPING' ? 'دوباره گل رو قایم کن!' : 'گل رو قایم کن!';
+      actionBar.innerHTML = `
+        <div class="hide-prompt-box">
+          <div class="hide-prompt-title">${promptText}</div>
+          <button type="button" id="btn-confirm-hide" class="btn btn-teal" style="min-width:190px;" ${
+            room.golHolder ? '' : 'disabled'
+          }>قایم کردم</button>
+        </div>
+      `;
       $('btn-confirm-hide').onclick = () => {
         window.SFX.click();
         send({ type: 'confirm_hide' });
@@ -364,31 +406,74 @@
     }
     $('pooch-dots').innerHTML = dotsHtml.join('');
 
-    // Special Cards Bar
-    const cardsBar = $('cards-bar');
-    if (!room.settings.enableCards) {
-      cardsBar.classList.add('hidden');
-    } else {
-      cardsBar.classList.remove('hidden');
-      const myCards = room.cards[me.team] || { double: 0, burnPooch: 0, swapHand: 0 };
-      $('qty-double').textContent = myCards.double;
-      $('qty-burnPooch').textContent = myCards.burnPooch;
-      $('qty-swapHand').textContent = myCards.swapHand;
+    // REAL COMIC CARDS DOCKED ON RIGHT EDGE OF TABLE!
+    renderDockedCards(me, iAmHiding, iAmGuessing, hidingPlayers.length * 2 - room.openedHands.length);
 
-      const closedCount = hidingPlayers.length * 2 - room.openedHands.length;
-      $('card-double').disabled =
-        myCards.double <= 0 || room.doubleUsedThisRound || room.poochCount > 0 || (room.phase !== 'HIDING' && room.phase !== 'GUESSING');
-      $('card-burnPooch').disabled =
-        myCards.burnPooch <= 0 || room.phase !== 'GUESSING' || !iAmGuessing || closedCount <= 2;
-      $('card-swapHand').disabled =
-        myCards.swapHand <= 0 || room.swapUsedThisRound || room.phase !== 'GUESSING' || !iAmHiding || room.poochCount < 1 || closedCount < 2;
+    syncMicButtons();
+    renderResultModal(me);
+  }
+
+  function renderDockedCards(me, iAmHiding, iAmGuessing, closedCount) {
+    const dock = $('table-cards-dock');
+    if (!room.settings.enableCards) {
+      dock.innerHTML = '';
+      return;
     }
 
-    // Sync table mic button state
-    syncMicButtons();
+    const myCards = room.cards[me.team] || { double: 0, burnPooch: 0, swapHand: 0 };
+    const canDouble =
+      myCards.double > 0 &&
+      !room.doubleUsedThisRound &&
+      room.poochCount === 0 &&
+      (room.phase === 'HIDING' || room.phase === 'GUESSING');
 
-    // Result modal
-    renderResultModal(me);
+    const canBurn = myCards.burnPooch > 0 && room.phase === 'GUESSING' && iAmGuessing && closedCount > 2;
+    const canSwap =
+      myCards.swapHand > 0 &&
+      !room.swapUsedThisRound &&
+      room.phase === 'GUESSING' &&
+      iAmHiding &&
+      room.poochCount >= 1 &&
+      closedCount >= 2;
+
+    // Show the 2 role-appropriate comic cards stacked vertically on the right edge (EXACT APK!)
+    const cardsToShow = iAmHiding
+      ? [
+          { action: 'double', infoKey: 'double_holder', qty: myCards.double, enabled: canDouble },
+          { action: 'swapHand', infoKey: 'swapHand', qty: myCards.swapHand, enabled: canSwap },
+        ]
+      : [
+          { action: 'burnPooch', infoKey: 'burnPooch', qty: myCards.burnPooch, enabled: canBurn },
+          { action: 'double', infoKey: 'double_guesser', qty: myCards.double, enabled: canDouble },
+        ];
+
+    dock.innerHTML = cardsToShow
+      .map((c) => {
+        const meta = CARD_CATALOG[c.infoKey];
+        return `<button type="button" class="dock-card-btn" data-action="${c.action}" data-info="${c.infoKey}" data-enabled="${c.enabled ? '1' : '0'}" ${
+          c.qty <= 0 ? 'disabled' : ''
+        } title="${meta.title}">
+          <img src="${meta.img}" alt="${meta.title}" />
+          <span class="dock-card-qty">${c.qty}</span>
+        </button>`;
+      })
+      .join('');
+
+    dock.querySelectorAll('.dock-card-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const info = CARD_CATALOG[btn.dataset.info];
+        const isPlayable = btn.dataset.enabled === '1';
+        inspectedCardKey = action;
+        $('inspect-title').textContent = info.title;
+        $('inspect-img').src = info.img;
+        $('inspect-desc').textContent = info.desc;
+        const playBtn = $('btn-play-inspected-card');
+        playBtn.disabled = !isPlayable;
+        playBtn.textContent = isPlayable ? 'بازی کردن کارت!' : 'الان قابل بازی نیست';
+        $('card-inspect-modal').classList.remove('hidden');
+      });
+    });
   }
 
   function renderHandSlot(player, hand, iAmHiding, iAmGuessing, sleeveColor) {
@@ -409,12 +494,15 @@
     } else if (isOpened) {
       svg = window.HandsArt.openPooch(sleeveColor);
       cls += ' opened-pooch';
+    } else if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
+      // EXACT APK (card play(Farib).png): Open palms during Hiding, selected palm holds Gol + white sticker outline!
+      disabled = false;
+      svg = isGol ? window.HandsArt.openGol(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
+      if (isGol) cls += ' selected-hand';
     } else {
       const showSecretGol = iAmHiding && isGol;
       svg = window.HandsArt.fist(sleeveColor, showSecretGol);
-      if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
-        disabled = false;
-      } else if (room.phase === 'GUESSING' && iAmGuessing) {
+      if (room.phase === 'GUESSING' && iAmGuessing) {
         disabled = false;
         if (isSelectedGuess) cls += ' selected-hand';
       }
@@ -541,31 +629,60 @@
     }
   }
 
+  function syncMainProfile() {
+    const name = $('input-name').value.trim() || 'بازیکن';
+    $('main-profile-name').textContent = name;
+    $('main-profile-avatar').src = avatarSrc(selectedAvatar);
+  }
+
   function initUI() {
+    // 1. Login Avatar Picker
     $('avatar-picker').querySelectorAll('.avatar-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
         $('avatar-picker').querySelectorAll('.avatar-opt').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
         selectedAvatar = btn.dataset.avatar;
+        localStorage.setItem('gyp_avatar', selectedAvatar);
       });
     });
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        $(`tab-${btn.dataset.tab}`).classList.add('active');
-      });
+    // Login -> Main Screen (or auto-join if invite link!)
+    $('btn-login-continue').addEventListener('click', () => {
+      const name = $('input-name').value.trim();
+      if (!name) {
+        showToast('لطفاً ابتدا نام خود را وارد کنید.', true);
+        $('input-name').focus();
+        return;
+      }
+      localStorage.setItem('gyp_name', name);
+      localStorage.setItem('gyp_avatar', selectedAvatar);
+      syncMainProfile();
+
+      if (pendingInviteCode) {
+        $('input-code').value = pendingInviteCode;
+        showView('view-main');
+        $('join-modal').classList.remove('hidden');
+        setBusy(true);
+        send({ type: 'join_room', name, avatar: selectedAvatar, code: pendingInviteCode });
+        pendingInviteCode = null;
+      } else {
+        showView('view-main');
+      }
     });
 
-    $('mode-select').querySelectorAll('.seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        $('mode-select').querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedMode = btn.dataset.mode;
-      });
+    // 2. Main Screen navigation
+    $('btn-edit-profile').addEventListener('click', () => showView('view-home'));
+    $('btn-main-start').addEventListener('click', () => showView('view-mode'));
+    $('btn-open-join-modal').addEventListener('click', () => {
+      $('join-modal').classList.remove('hidden');
+      $('input-code').focus();
     });
+    $('btn-close-join').addEventListener('click', () => $('join-modal').classList.add('hidden'));
+    $('btn-open-help').addEventListener('click', () => $('help-modal').classList.remove('hidden'));
+    $('btn-close-help').addEventListener('click', () => $('help-modal').classList.add('hidden'));
+
+    // 3. Choose Mode Screen
+    $('btn-mode-back').addEventListener('click', () => showView('view-main'));
 
     $('score-select').querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -575,48 +692,49 @@
       });
     });
 
-    $('btn-create-room').addEventListener('click', () => {
-      const name = $('input-name').value.trim();
-      if (!name) {
-        showToast('لطفاً ابتدا نام خود را وارد کنید.', true);
-        $('input-name').focus();
-        return;
-      }
-      localStorage.setItem('gyp_name', name);
-      setHomeBusy(true);
-      send({
-        type: 'create_room',
-        name,
-        avatar: selectedAvatar,
-        settings: {
-          mode: selectedMode,
-          targetScore: selectedTargetScore,
-          enableCards: $('opt-cards').checked,
-          enableTakzarb: $('opt-takzarb').checked,
-          enableShahGol: $('opt-shahgol').checked,
-        },
+    document.querySelectorAll('[data-create-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
+        setBusy(true);
+        send({
+          type: 'create_room',
+          name,
+          avatar: selectedAvatar,
+          settings: {
+            mode: btn.dataset.createMode,
+            targetScore: selectedTargetScore,
+            enableCards: $('opt-cards').checked,
+            enableTakzarb: $('opt-takzarb').checked,
+            enableShahGol: $('opt-shahgol').checked,
+          },
+        });
       });
     });
 
+    // Join Room Modal
     $('btn-join-room').addEventListener('click', () => {
-      const name = $('input-name').value.trim();
+      const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
       const code = normalizeCode($('input-code').value);
       $('input-code').value = code;
-      if (!name) {
-        showToast('لطفاً ابتدا نام خود را وارد کنید.', true);
-        $('input-name').focus();
-        return;
-      }
       if (code.length < 4) {
         showToast('کد ۴ حرفی اتاق را وارد کنید.', true);
         $('input-code').focus();
         return;
       }
-      localStorage.setItem('gyp_name', name);
-      setHomeBusy(true);
+      setBusy(true);
       send({ type: 'join_room', name, avatar: selectedAvatar, code });
     });
 
+    // Card Inspect Overlay
+    $('btn-close-inspect').addEventListener('click', () => $('card-inspect-modal').classList.add('hidden'));
+    $('btn-play-inspected-card').addEventListener('click', () => {
+      if (inspectedCardKey) {
+        send({ type: 'use_card', card: inspectedCardKey });
+      }
+      $('card-inspect-modal').classList.add('hidden');
+    });
+
+    // Lobby & Game controls
     document.querySelectorAll('[data-switch-team]').forEach((btn) => {
       btn.addEventListener('click', () => {
         window.SFX.click();
@@ -640,10 +758,6 @@
       }
     });
 
-    document.querySelectorAll('.card-btn').forEach((btn) => {
-      btn.addEventListener('click', () => send({ type: 'use_card', card: btn.dataset.card }));
-    });
-
     $('btn-next-round').addEventListener('click', () => {
       window.SFX.click();
       send({ type: 'next_round' });
@@ -654,6 +768,7 @@
       send({ type: 'play_again' });
     });
 
+    // Chat & Reactions
     document.querySelectorAll('.scope-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.scope-btn').forEach((b) => b.classList.remove('active'));
@@ -696,9 +811,8 @@
       syncMicButtons();
     });
     $('table-mic-btn').addEventListener('click', () => {
-      if (!window.P2P.voiceActive) {
-        toggleVoiceFlow();
-      } else {
+      if (!window.P2P.voiceActive) toggleVoiceFlow();
+      else {
         window.P2P.toggleMute();
         syncMicButtons();
       }
@@ -709,14 +823,28 @@
       if (room && getMe()) renderGame(getMe());
     });
 
+    // Restore saved profile & handle ?room=XXXX invite param
     const savedName = localStorage.getItem('gyp_name');
+    const savedAv = localStorage.getItem('gyp_avatar');
     if (savedName) $('input-name').value = savedName;
+    if (savedAv && ['1', '2', '3', '4', '5'].includes(savedAv)) {
+      selectedAvatar = savedAv;
+      $('avatar-picker').querySelectorAll('.avatar-opt').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.avatar === savedAv);
+      });
+    }
 
     const params = new URLSearchParams(location.search);
-    const inviteCode = params.get('room');
-    if (inviteCode) {
-      $('input-code').value = inviteCode.toUpperCase().slice(0, 4);
-      document.querySelector('[data-tab="join"]').click();
+    const inviteCode = normalizeCode(params.get('room'));
+    if (inviteCode.length === 4) {
+      pendingInviteCode = inviteCode;
+      $('input-code').value = inviteCode;
+      if (savedName) {
+        // Returning player with invite link -> jump straight to Main & open Join!
+        syncMainProfile();
+        showView('view-main');
+        $('join-modal').classList.remove('hidden');
+      }
     }
   }
 
