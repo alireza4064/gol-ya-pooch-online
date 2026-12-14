@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>گل یا پوچ آنلاین | بازی تیمی و دونفره با چت صوتی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container"></div>
+  <div id="floating-reactions" class="floating-reactions"></div>
+
+  <!-- ==================== HOME / LANDING VIEW ==================== -->
+  <main id="view-home" class="view active">
+    <div class="home-card glass">
+      <div class="brand-header">
+        <div class="gol-emblem">
+          <span class="gol-pearl"></span>
+        </div>
+        <h1>گل یا پوچ آنلاین</h1>
+        <p class="subtitle">بازی اصیل ایرانی — دونفره و تیمی با چت صوتی زنده</p>
+      </div>
+
+      <div class="profile-row">
+        <label class="field-label" for="input-name">نام شما</label>
+        <input id="input-name" type="text" maxlength="20" placeholder="مثلاً: علیرضا" autocomplete="off" />
+        <div class="avatar-picker" id="avatar-picker">
+          <button type="button" class="avatar-opt selected" data-avatar="🦁">🦁</button>
+          <button type="button" class="avatar-opt" data-avatar="🦅">🦅</button>
+          <button type="button" class="avatar-opt" data-avatar="🐯">🐯</button>
+          <button type="button" class="avatar-opt" data-avatar="🦊">🦊</button>
+          <button type="button" class="avatar-opt" data-avatar="🐺">🐺</button>
+          <button type="button" class="avatar-opt" data-avatar="👑">👑</button>
+          <button type="button" class="avatar-opt" data-avatar="🎭">🎭</button>
+          <button type="button" class="avatar-opt" data-avatar="🔥">🔥</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="create">ساخت اتاق جدید</button>
+        <button type="button" class="tab-btn" data-tab="join">ورود به اتاق</button>
+      </div>
+
+      <!-- Create Tab -->
+      <section id="tab-create" class="tab-panel active">
+        <div class="setting-group">
+          <span class="field-label">حالت بازی</span>
+          <div class="segmented" id="mode-select">
+            <button type="button" class="seg-btn" data-mode="1v1">۱ به ۱</button>
+            <button type="button" class="seg-btn active" data-mode="2v2">۲ به ۲</button>
+            <button type="button" class="seg-btn" data-mode="3v3">۳ به ۳</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="field-label">سقف امتیاز برد</span>
+          <div class="segmented" id="score-select">
+            <button type="button" class="seg-btn" data-score="5">۵ امتیاز</button>
+            <button type="button" class="seg-btn" data-score="7">۷ امتیاز</button>
+            <button type="button" class="seg-btn active" data-score="9">۹ امتیاز</button>
+          </div>
+        </div>
+
+        <div class="toggles-grid">
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-cards" checked />
+            <span>کارت‌های ویژه (دوبل، پوچ‌سوز، جابه‌جایی)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-takzarb" checked />
+            <span>قانون تک‌ضرب (حدس مستقیم = ۲ امتیاز)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-shahgol" checked />
+            <span>قانون شاه‌گل (امتیاز آخر)</span>
+          </label>
+        </div>
+
+        <button type="button" id="btn-create-room" class="btn btn-gold btn-lg">
+          ساخت اتاق و دریافت لینک دعوت
+        </button>
+      </section>
+
+      <!-- Join Tab -->
+      <section id="tab-join" class="tab-panel">
+        <div class="setting-group">
+          <label class="field-label" for="input-code">کد ۴ حرفی اتاق</label>
+          <input id="input-code" type="text" maxlength="4" class="code-input" placeholder="مثلاً: G7K2" autocomplete="off" />
+        </div>
+        <button type="button" id="btn-join-room" class="btn btn-gold btn-lg">
+          ورود به اتاق
+        </button>
+      </section>
+
+      <div class="connection-pill online" id="home-conn-status">● آماده (بدون نیاز به سرور — P2P)</div>
+    </div>
+  </main>
+
+  <!-- ==================== ROOM SHELL (LOBBY + GAME) ==================== -->
+  <div id="view-room" class="view room-layout">
+    <header class="topbar glass">
+      <div class="topbar-right">
+        <div class="room-code-box" id="btn-copy-invite" title="کپی لینک دعوت">
+          <span class="muted-label">کد اتاق:</span>
+          <strong id="room-code-text">----</strong>
+          <span class="copy-chip">📋 کپی لینک</span>
+        </div>
+        <span class="mode-badge" id="room-mode-badge">۲ به ۲</span>
+      </div>
+
+      <div class="topbar-left">
+        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-voice">
+          🎙️ ورود به چت صوتی
+        </button>
+        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-ghost hidden" title="قطع/وصل میکروفون">
+          🔊 میکروفون
+        </button>
+        <button type="button" id="btn-sfx-toggle" class="btn btn-sm btn-ghost" title="صدای افکت‌های بازی">
+          🔔
+        </button>
+        <button type="button" id="btn-mobile-chat" class="btn btn-sm btn-ghost mobile-only">
+          💬 <span id="unread-badge" class="badge hidden">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="voice-strip" class="voice-strip glass hidden">
+      <span class="voice-strip-label">🎙️ افراد داخل چت صوتی:</span>
+      <div id="voice-peers-list" class="voice-peers-list"></div>
+    </div>
+
+    <div class="workspace">
+      <section class="stage">
+        <div id="panel-lobby" class="lobby-panel glass">
+          <div class="lobby-head">
+            <h2>لابی اتاق بازی</h2>
+            <p id="lobby-subtitle">بازیکنان تیم خود را انتخاب کنند تا میزبان بازی را شروع کند.</p>
+          </div>
+
+          <div class="teams-grid">
+            <div class="team-card team-a">
+              <div class="team-card-header">
+                <h3>🔴 تیم یاقوت</h3>
+                <span id="lobby-count-a" class="count-pill">0/2</span>
+              </div>
+              <ul id="lobby-list-a" class="player-list"></ul>
+              <button type="button" class="btn btn-outline-a" data-switch-team="A">عضویت در تیم یاقوت</button>
+            </div>
+
+            <div class="team-card team-b">
+              <div class="team-card-header">
+                <h3>🟢 تیم فیروزه</h3>
+                <span id="lobby-count-b" class="count-pill">0/2</span>
+              </div>
+              <ul id="lobby-list-b" class="player-list"></ul>
+              <button type="button" class="btn btn-outline-b" data-switch-team="B">عضویت در تیم فیروزه</button>
+            </div>
+          </div>
+
+          <div class="lobby-rules-summary" id="lobby-rules-summary"></div>
+
+          <div class="lobby-actions">
+            <button type="button" id="btn-start-game" class="btn btn-gold btn-lg hidden">
+              شروع بازی 🎲
+            </button>
+            <p id="lobby-wait-msg" class="wait-msg">منتظر شروع بازی توسط میزبان...</p>
+          </div>
+        </div>
+
+        <div id="panel-game" class="game-panel hidden">
+          <div class="scoreboard glass">
+            <div class="score-team score-a" id="score-box-a">
+              <div class="score-title">
+                <span>🔴 تیم یاقوت</span>
+                <span class="shahgol-tag hidden" id="shahgol-a">👑 شاه‌گل</span>
+              </div>
+              <div class="score-num" id="score-a">0</div>
+            </div>
+
+            <div class="score-center">
+              <div class="round-pill">راند <span id="round-num">1</span></div>
+              <div class="target-pill">تا <span id="target-score-num">9</span> امتیاز</div>
+              <div class="mult-pill hidden" id="mult-pill">⚡ دوبل ۲×</div>
+            </div>
+
+            <div class="score-team score-b" id="score-box-b">
+              <div class="score-title">
+                <span>🟢 تیم فیروزه</span>
+                <span class="shahgol-tag hidden" id="shahgol-b">👑 شاه‌گل</span>
+              </div>
+              <div class="score-num" id="score-b">0</div>
+            </div>
+          </div>
+
+          <div class="status-banner glass" id="status-banner">در حال آماده‌سازی راند...</div>
+
+          <div class="arena glass">
+            <div class="arena-header">
+              <span id="arena-title">دست‌های تیم گل‌دار</span>
+              <span id="arena-hint" class="arena-hint"></span>
+            </div>
+            <div id="hands-grid" class="hands-grid"></div>
+            <div id="action-bar" class="action-bar"></div>
+          </div>
+
+          <div id="cards-bar" class="cards-bar glass">
+            <span class="cards-label">کارت‌های تیم شما:</span>
+            <div class="cards-buttons">
+              <button type="button" class="card-btn" data-card="double" id="card-double">
+                <span class="card-icon">⚡</span>
+                <span class="card-name">دوبل ۲×</span>
+                <span class="card-qty" id="qty-double">1</span>
+              </button>
+              <button type="button" class="card-btn" data-card="burnPooch" id="card-burnPooch">
+                <span class="card-icon">🔥</span>
+                <span class="card-name">پوچ‌سوز</span>
+                <span class="card-qty" id="qty-burnPooch">1</span>
+              </button>
+              <button type="button" class="card-btn" data-card="swapHand" id="card-swapHand">
+                <span class="card-icon">🔀</span>
+                <span class="card-name">جابه‌جایی</span>
+                <span class="card-qty" id="qty-swapHand">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="chat-drawer" class="chat-panel glass">
+        <div class="chat-header">
+          <div class="chat-scope-tabs">
+            <button type="button" class="scope-btn active" data-scope="all">💬 چت عمومی</button>
+            <button type="button" class="scope-btn" data-scope="team">🔒 چت تیمی</button>
+          </div>
+          <button type="button" id="btn-close-chat" class="btn-icon mobile-only">✕</button>
+        </div>
+
+        <div class="reactions-bar">
+          <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+          <button type="button" class="react-btn" data-emoji="😂">😂</button>
+          <button type="button" class="react-btn" data-emoji="👀">👀</button>
+          <button type="button" class="react-btn" data-emoji="👏">👏</button>
+          <button type="button" class="react-btn" data-emoji="😈">😈</button>
+          <button type="button" class="react-btn" data-emoji="🤲">🤲</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" maxlength="220" placeholder="پیام بنویسید..." autocomplete="off" />
+          <button type="submit" class="btn btn-gold btn-sm">ارسال</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <div id="result-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div id="modal-badge" class="modal-badge">✨ نتیجه راند</div>
+      <h2 id="modal-title">گل پیدا شد!</h2>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div id="modal-stats" class="modal-stats hidden"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-next-round" class="btn btn-gold btn-lg">راند بعدی ▶</button>
+        <button type="button" id="btn-play-again" class="btn btn-gold btn-lg hidden">بازی جدید 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="remote-audios" style="display:none;"></div>
+
+  <script src="./sfx.js"></script>
+  <script src="./p2p-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
