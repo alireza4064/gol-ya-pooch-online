@@ -1,0 +1,16 @@
+{
+  "name": "gol-ya-pooch-online",
+  "version": "1.0.0",
+  "description": "بازی آنلاین گل یا پوچ (۱ به ۱، ۲ به ۲، ۳ به ۳) با قوانین کامل، چت متنی و چت صوتی زنده",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
