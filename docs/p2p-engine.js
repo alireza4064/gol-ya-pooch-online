@@ -9,6 +9,7 @@
   const TOPIC_PREFIX = 'gyp-alireza4064/v2';
 
   const ICE_SERVERS = [
+    { urls: 'stun:stun.cloudflare.com:3478' },
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'stun:stun.relay.metered.ca:80' },
@@ -18,7 +19,17 @@
       credential: 'uWdWNmkhvyqTWKjY',
     },
     {
+      urls: 'turn:global.relay.metered.ca:443',
+      username: 'e8dd65c92f88c27929546212',
+      credential: 'uWdWNmkhvyqTWKjY',
+    },
+    {
       urls: 'turn:global.relay.metered.ca:443?transport=tcp',
+      username: 'e8dd65c92f88c27929546212',
+      credential: 'uWdWNmkhvyqTWKjY',
+    },
+    {
+      urls: 'turns:global.relay.metered.ca:443?transport=tcp',
       username: 'e8dd65c92f88c27929546212',
       credential: 'uWdWNmkhvyqTWKjY',
     },
@@ -66,13 +77,16 @@
       this.localData = null;
       this.speakingTimer = null;
       this.speakingMap = new Map();
+      this.peerConnState = new Map(); // peerId -> 'connecting'|'connected'|'failed'
       this.onSpeakingChange = null;
+      this.onAudioBlocked = null;
     }
 
-    init({ onMessage, onStatus, onSpeakingChange }) {
+    init({ onMessage, onStatus, onSpeakingChange, onAudioBlocked }) {
       this.onMessage = onMessage;
       this.onStatus = onStatus;
       this.onSpeakingChange = onSpeakingChange;
+      this.onAudioBlocked = onAudioBlocked;
       if (this.onStatus) this.onStatus(true, '● آماده (اتصال سریع موبایل و دسکتاپ)');
     }
 
@@ -841,6 +855,17 @@
       }
     }
 
+    resumeAllAudio() {
+      this._ensureAudioCtx();
+      for (const entry of this.voicePeers.values()) {
+        if (entry.audioEl && entry.audioEl.srcObject) {
+          entry.audioEl.muted = false;
+          entry.audioEl.volume = 1.0;
+          entry.audioEl.play().catch(() => {});
+        }
+      }
+    }
+
     removeVoicePeer(peerId) {
       const entry = this.voicePeers.get(peerId);
       if (!entry) return;
@@ -848,21 +873,33 @@
       if (entry.audioEl && entry.audioEl.parentNode) entry.audioEl.parentNode.removeChild(entry.audioEl);
       this.voicePeers.delete(peerId);
       this.speakingMap.delete(peerId);
+      this.peerConnState.delete(peerId);
+      if (this.onSpeakingChange) this.onSpeakingChange(this.speakingMap);
     }
 
     _ensureVoicePeer(peerId) {
       if (this.voicePeers.has(peerId)) return this.voicePeers.get(peerId);
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
       const audioEl = document.createElement('audio');
       audioEl.autoplay = true;
       audioEl.playsInline = true;
+      audioEl.setAttribute('playsinline', '');
       audioEl.muted = false;
       audioEl.volume = 1.0;
       const container = document.getElementById('remote-audios');
       if (container) container.appendChild(audioEl);
 
-      const entry = { pc, audioEl, analyser: null, dataArray: null };
+      const entry = {
+        pc,
+        audioEl,
+        analyser: null,
+        dataArray: null,
+        pendingIce: [],
+        remoteReady: false,
+      };
       this.voicePeers.set(peerId, entry);
+      this.peerConnState.set(peerId, 'connecting');
+      if (this.onSpeakingChange) this.onSpeakingChange(this.speakingMap);
 
       if (this.localStream) {
         this.localStream.getTracks().forEach((t) => pc.addTrack(t, this.localStream));
@@ -870,32 +907,57 @@
 
       pc.onicecandidate = (e) => {
         if (e.candidate) {
-          this.send({ type: 'webrtc_ice', toId: peerId, data: e.candidate });
+          this.send({ type: 'webrtc_ice', toId: peerId, data: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate });
         }
       };
 
       pc.ontrack = (e) => {
-        const [remoteStream] = e.streams;
-        if (!remoteStream || audioEl.srcObject === remoteStream) return;
-        audioEl.srcObject = remoteStream;
-        audioEl.play().catch(() => {});
-        this._attachRemoteAnalyser(entry, remoteStream);
+        const remoteStream = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+        if (!remoteStream) return;
+        if (audioEl.srcObject !== remoteStream) {
+          audioEl.srcObject = remoteStream;
+          this._attachRemoteAnalyser(entry, remoteStream);
+        }
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            if (this.onAudioBlocked) this.onAudioBlocked();
+          });
+        }
       };
 
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-          this.removeVoicePeer(peerId);
+      pc.oniceconnectionstatechange = () => {
+        const st = pc.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          this.peerConnState.set(peerId, 'connected');
+          this.resumeAllAudio();
+        } else if (st === 'failed') {
+          this.peerConnState.set(peerId, 'failed');
+        } else if (st === 'disconnected' || st === 'closed') {
+          this.peerConnState.set(peerId, 'failed');
+        } else {
+          this.peerConnState.set(peerId, 'connecting');
         }
+        if (this.onSpeakingChange) this.onSpeakingChange(this.speakingMap);
       };
 
       return entry;
     }
 
+    async _flushPendingIce(entry) {
+      while (entry.pendingIce.length > 0) {
+        const cand = entry.pendingIce.shift();
+        try {
+          await entry.pc.addIceCandidate(new RTCIceCandidate(cand));
+        } catch {}
+      }
+    }
+
     async _createVoiceOffer(peerId) {
       const entry = this._ensureVoicePeer(peerId);
-      const offer = await entry.pc.createOffer();
+      const offer = await entry.pc.createOffer({ offerToReceiveAudio: true });
       await entry.pc.setLocalDescription(offer);
-      this.send({ type: 'webrtc_offer', toId: peerId, data: offer });
+      this.send({ type: 'webrtc_offer', toId: peerId, data: { type: offer.type, sdp: offer.sdp } });
     }
 
     async _handleWebRTCSignal(msg) {
@@ -904,16 +966,26 @@
       if (type === 'webrtc_offer') {
         const entry = this._ensureVoicePeer(fromId);
         await entry.pc.setRemoteDescription(new RTCSessionDescription(data));
+        entry.remoteReady = true;
+        await this._flushPendingIce(entry);
         const answer = await entry.pc.createAnswer();
         await entry.pc.setLocalDescription(answer);
-        this.send({ type: 'webrtc_answer', toId: fromId, data: answer });
+        this.send({ type: 'webrtc_answer', toId: fromId, data: { type: answer.type, sdp: answer.sdp } });
       } else if (type === 'webrtc_answer') {
         const entry = this.voicePeers.get(fromId);
-        if (entry) await entry.pc.setRemoteDescription(new RTCSessionDescription(data));
+        if (entry) {
+          await entry.pc.setRemoteDescription(new RTCSessionDescription(data));
+          entry.remoteReady = true;
+          await this._flushPendingIce(entry);
+        }
       } else if (type === 'webrtc_ice') {
-        const entry = this.voicePeers.get(fromId);
-        if (entry && data) {
-          try { await entry.pc.addIceCandidate(new RTCIceCandidate(data)); } catch {}
+        const entry = this._ensureVoicePeer(fromId);
+        if (data) {
+          if (entry.remoteReady) {
+            try { await entry.pc.addIceCandidate(new RTCIceCandidate(data)); } catch {}
+          } else {
+            entry.pendingIce.push(data);
+          }
         }
       }
     }

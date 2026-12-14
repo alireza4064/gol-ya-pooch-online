@@ -223,9 +223,16 @@
       .map((p) => {
         const spKey = p.id === meId ? 'me' : p.id;
         const speaking = window.P2P.speakingMap.get(spKey);
+        let connBadge = '';
+        if (p.id !== meId && window.P2P.voiceActive) {
+          const st = window.P2P.peerConnState.get(p.id);
+          if (st === 'connected') connBadge = ' ✅';
+          else if (st === 'failed') connBadge = ' ⚠️';
+          else connBadge = ' ⏳';
+        }
         return `<span class="voice-pill ${speaking ? 'speaking' : ''}">
           <img src="${avatarSrc(p.avatar)}" alt="" />
-          ${escapeHtml(p.name)} ${p.muted ? '🔇' : '🎙️'}
+          ${escapeHtml(p.name)} ${p.muted ? '🔇' : '🎙️'}${connBadge}
         </span>`;
       })
       .join('');
@@ -823,6 +830,19 @@
       if (room && getMe()) renderGame(getMe());
     });
 
+    $('btn-unlock-audio').addEventListener('click', () => {
+      window.P2P.resumeAllAudio();
+      $('btn-unlock-audio').classList.add('hidden');
+      showToast('پخش صدا فعال شد! 🔊');
+    });
+
+    // Also opportunistically unlock remote audio on any tap inside the room (iOS/Android Safari)
+    document.addEventListener('pointerdown', () => {
+      if (window.P2P && window.P2P.voiceActive) {
+        window.P2P.resumeAllAudio();
+      }
+    });
+
     // Restore saved profile & handle ?room=XXXX invite param
     const savedName = localStorage.getItem('gyp_name');
     const savedAv = localStorage.getItem('gyp_avatar');
@@ -857,6 +877,10 @@
     },
     onSpeakingChange: () => {
       if (room) renderVoiceStrip();
+    },
+    onAudioBlocked: () => {
+      $('btn-unlock-audio').classList.remove('hidden');
+      showToast('برای شنیدن صدای بقیه روی «🔊 فعال‌سازی پخش صدا» بزنید.');
     },
   });
 
