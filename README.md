@@ -1,3 +1,13 @@
+---
+title: Gol ya Pooch Online
+emoji: 🟡
+colorFrom: green
+colorTo: yellow
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🟡 گل یا پوچ آنلاین (Gol ya Pooch Online)
 
 نسخه وب و چندنفره بازی اصیل ایرانی **گل یا پوچ** — قابل اجرا روی موبایل و دسکتاپ بدون نیاز به نصب اپلیکیشن.
