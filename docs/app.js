@@ -1061,5 +1061,49 @@
     },
   });
 
+  function runLoadingScreen() {
+    const screenEl = $('loading-screen');
+    const barFill = $('loading-bar-fill');
+    const tipEl = $('loading-tip-text');
+    if (!screenEl || !barFill) return;
+
+    const tips = [
+      'بازی گل یا پوچ بسیار عالی و زیباست.',
+      'حواست به دست حریف باشه، شاید بلوف می‌زنه!',
+      'با کارت‌های فریب و سپر بازی رو برگردون!',
+      'چت صوتی رو روشن کن تا کل‌کل واقعی بشه!',
+    ];
+    if (tipEl) {
+      tipEl.textContent = tips[0];
+    }
+
+    let progress = 8;
+    let finished = false;
+    const startTime = Date.now();
+    const minDuration = 2100;
+    const maxDuration = 3400;
+
+    const tick = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const docReady = document.readyState === 'complete';
+      const target = docReady ? 100 : 84;
+      const step = docReady ? 6 + Math.random() * 7 : 3 + Math.random() * 4;
+      progress = Math.min(target, progress + step);
+      barFill.style.width = `${Math.round(progress)}%`;
+
+      if ((elapsed >= minDuration && progress >= 99) || elapsed >= maxDuration) {
+        if (finished) return;
+        finished = true;
+        clearInterval(tick);
+        barFill.style.width = '100%';
+        setTimeout(() => {
+          screenEl.classList.add('fade-out');
+          setTimeout(() => screenEl.remove(), 500);
+        }, 220);
+      }
+    }, 95);
+  }
+
+  runLoadingScreen();
   initUI();
 })();

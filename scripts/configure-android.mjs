@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const manifestPath = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+const buildGradlePath = path.join(root, 'android', 'app', 'build.gradle');
 const mainActivityPath = path.join(
   root,
   'android',
@@ -16,7 +17,7 @@ const mainActivityPath = path.join(
   'MainActivity.java'
 );
 
-// 1. Patch AndroidManifest.xml with audio/network/vibrate permissions + deep links
+// 1. Patch AndroidManifest.xml: permissions, forced sensorLandscape, Note 9 / Android 9-10 compatibility, deep links
 if (fs.existsSync(manifestPath)) {
   let manifest = fs.readFileSync(manifestPath, 'utf8');
 
@@ -34,6 +35,22 @@ if (fs.existsSync(manifestPath)) {
     manifest = manifest.replace(
       '</manifest>',
       `    ${missingPerms.join('\n    ')}\n</manifest>`
+    );
+  }
+
+  // Ensure application attributes for broad Android 9/10+ compatibility
+  if (!manifest.includes('android:usesCleartextTraffic=')) {
+    manifest = manifest.replace(
+      '<application',
+      '<application\n        android:usesCleartextTraffic="true"\n        android:extractNativeLibs="true"'
+    );
+  }
+
+  // Lock MainActivity to sensorLandscape
+  if (!manifest.includes('android:screenOrientation=')) {
+    manifest = manifest.replace(
+      'android:name=".MainActivity"',
+      'android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"'
     );
   }
 
@@ -57,17 +74,50 @@ if (fs.existsSync(manifestPath)) {
   }
 
   fs.writeFileSync(manifestPath, manifest, 'utf8');
-  console.log('Patched AndroidManifest.xml');
+  console.log('Patched AndroidManifest.xml (sensorLandscape + permissions + deep links)');
 } else {
   console.error('AndroidManifest.xml not found at:', manifestPath);
   process.exit(1);
 }
 
-// 2. Patch MainActivity.java: keep screen on & allow WebView audio playback without extra gesture
+// 2. Patch android/app/build.gradle: enable signed Release APK with v1 + v2 signing (fixes Note 9 / Android 9-10 install)
+if (fs.existsSync(buildGradlePath)) {
+  let gradle = fs.readFileSync(buildGradlePath, 'utf8');
+
+  if (!gradle.includes('signingConfigs')) {
+    const replacement = `    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword System.getenv("KEYSTORE_PASS") ?: "golyapooch1234"
+            keyAlias System.getenv("KEY_ALIAS") ?: "golyapooch"
+            keyPassword System.getenv("KEY_PASS") ?: "golyapooch1234"
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            shrinkResources false`;
+
+    const updated = gradle.replace(/buildTypes\s*\{\s*release\s*\{/, replacement);
+    if (updated === gradle) {
+      console.error('Could not find buildTypes { release { } in android/app/build.gradle');
+      process.exit(1);
+    }
+    fs.writeFileSync(buildGradlePath, updated, 'utf8');
+    console.log('Patched android/app/build.gradle (v1 + v2 release signing)');
+  }
+}
+
+// 3. Patch MainActivity.java: immersive sticky landscape fullscreen, keep screen on, WebView audio autoplay
 if (fs.existsSync(mainActivityPath)) {
   const mainActivitySource = `package com.golyapooch.online;
 
+import android.content.pm.ActivityInfo;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
@@ -76,7 +126,14 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+        enableImmersiveFullscreen();
     }
 
     @Override
@@ -87,13 +144,33 @@ public class MainActivity extends BridgeActivity {
             settings.setMediaPlaybackRequiresUserGesture(false);
         }
     }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            enableImmersiveFullscreen();
+        }
+    }
+
+    private void enableImmersiveFullscreen() {
+        View decorView = getWindow().getDecorView();
+        decorView.setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+        );
+    }
 }
 `;
   fs.writeFileSync(mainActivityPath, mainActivitySource, 'utf8');
-  console.log('Patched MainActivity.java');
+  console.log('Patched MainActivity.java (sensorLandscape + immersive sticky fullscreen)');
 }
 
-// 3. Stage icon & splash source for @capacitor/assets
+// 4. Stage icon & splash source for @capacitor/assets
 const logoSrc = path.join(root, 'docs', 'assets', 'throne-logo.png');
 const resourcesDir = path.join(root, 'resources');
 if (fs.existsSync(logoSrc)) {

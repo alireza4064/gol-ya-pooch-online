@@ -1776,3 +1776,194 @@ input[type="text"]:focus {
   .main-bottom-left { position: fixed; bottom: 12px; left: 14px; flex-direction: column; margin: 0; }
 }
 
+/* ==================== ANIMATED COMIC HANDS LOADING SCREEN ==================== */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #d8ccb8;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.loading-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-sunburst {
+  position: absolute;
+  width: 240vmax;
+  height: 240vmax;
+  left: 64%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    #d8ccb8 0deg 10deg,
+    #9f8978 10deg 20deg
+  );
+  animation: loadingSunburstSpin 36s linear infinite;
+  opacity: 0.92;
+}
+.loading-sunburst::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(216,204,184,0.12) 0%, rgba(72,48,32,0.28) 70%);
+}
+
+.loading-hands-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.load-hand {
+  transform-box: fill-box;
+  will-change: transform;
+}
+.load-hand-tl {
+  transform-origin: 10% 25%;
+  animation: handReachTL 1.9s ease-in-out infinite alternate;
+}
+.load-hand-ml {
+  transform-origin: 15% 65%;
+  animation: handSnakeML 2.3s ease-in-out infinite alternate;
+}
+.load-hand-tr {
+  transform-origin: 85% 20%;
+  animation: fistShakeTR 1.15s ease-in-out infinite;
+}
+.load-hand-bc {
+  transform-origin: 50% 90%;
+  animation: handBobBC 2.1s ease-in-out infinite alternate;
+}
+.load-hand-br {
+  transform-origin: 75% 90%;
+  animation: handTiltBR 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes loadingSunburstSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes handReachTL {
+  0% { transform: translate(-18px, -8px) rotate(-3.5deg); }
+  100% { transform: translate(20px, 8px) rotate(3deg); }
+}
+@keyframes handSnakeML {
+  0% { transform: translate(-16px, 10px) rotate(4deg); }
+  100% { transform: translate(22px, -10px) rotate(-3.5deg); }
+}
+@keyframes fistShakeTR {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  20% { transform: translate(-10px, 10px) rotate(-5deg) scale(1.03); }
+  45% { transform: translate(8px, -6px) rotate(4deg) scale(0.99); }
+  70% { transform: translate(-12px, 12px) rotate(-4deg) scale(1.04); }
+  85% { transform: translate(5px, -4px) rotate(3deg) scale(1); }
+}
+@keyframes handBobBC {
+  0% { transform: translate(-6px, 18px) rotate(-3deg); }
+  100% { transform: translate(12px, -14px) rotate(4deg); }
+}
+@keyframes handTiltBR {
+  0% { transform: translate(12px, 14px) rotate(4deg); }
+  100% { transform: translate(-14px, -12px) rotate(-4.5deg); }
+}
+
+.loading-bottom-ui {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px clamp(16px, 4.5vh, 34px);
+}
+
+.loading-tip-scroll {
+  position: relative;
+  background: linear-gradient(180deg, #efca99 0%, #e4b67c 100%);
+  color: #18120c;
+  font-weight: 900;
+  font-size: clamp(0.95rem, 2.3vw, 1.45rem);
+  padding: 10px 36px;
+  border: 3.5px solid #18120c;
+  border-radius: 6px 14px 8px 12px / 10px 6px 12px 8px;
+  box-shadow: 0 5px 0 rgba(24, 18, 12, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  text-align: center;
+  max-width: min(86vw, 680px);
+}
+.loading-tip-scroll::before,
+.loading-tip-scroll::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 78%;
+  transform: translateY(-50%);
+  background: #cfa067;
+  border: 3px solid #18120c;
+  border-radius: 4px;
+}
+.loading-tip-scroll::before { right: -14px; transform: translateY(-50%) skewY(-6deg); }
+.loading-tip-scroll::after { left: -14px; transform: translateY(-50%) skewY(6deg); }
+
+.loading-bar-frame {
+  width: min(88vw, 980px);
+  background: #ffffff;
+  padding: 5px;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(24, 18, 12, 0.35);
+}
+.loading-bar-track {
+  position: relative;
+  width: 100%;
+  height: clamp(24px, 4.6vh, 34px);
+  background: #ebd2b5;
+  border: 3.5px solid #18120c;
+  border-radius: 9px;
+  overflow: visible;
+}
+.loading-bar-fill {
+  position: relative;
+  height: 100%;
+  min-width: 34px;
+  max-width: 100%;
+  background: linear-gradient(180deg, #d11717 0%, #a50a0a 100%);
+  border-radius: 5px 0 0 5px;
+  transition: width 0.14s linear;
+}
+.loading-bar-fist {
+  position: absolute;
+  right: -24px;
+  top: 50%;
+  width: clamp(44px, 7.5vh, 60px);
+  height: auto;
+  transform: translateY(-52%);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  animation: loadingFistPump 0.45s ease-in-out infinite alternate;
+}
+@keyframes loadingFistPump {
+  0% { transform: translateY(-52%) rotate(-5deg) scale(1); }
+  100% { transform: translateY(-56%) rotate(5deg) scale(1.06); }
+}
+
+/* Native Android app forced landscape polish */
+.in-android body,
+.in-android #view-home,
+.in-android #view-main,
+.in-android #view-mode,
+.in-android .room-layout {
+  min-height: 100dvh;
+}
+
+

@@ -17,10 +17,12 @@
   async function initStatusBar() {
     try {
       if (Plugins.StatusBar) {
-        await Plugins.StatusBar.setBackgroundColor({ color: '#f6ecd7' });
-        await Plugins.StatusBar.setStyle({ style: 'LIGHT' });
+        await Plugins.StatusBar.hide();
       }
     } catch {}
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
   }
 
   async function haptic(kind = 'light') {
