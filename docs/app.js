@@ -893,9 +893,16 @@
       send({ type: 'start_game' });
     });
 
+    function getInviteUrl(roomCode) {
+      if (window.TGApp && window.TGApp.buildPublicInviteUrl) {
+        return window.TGApp.buildPublicInviteUrl(roomCode);
+      }
+      return `${location.origin}${location.pathname}?room=${roomCode}`;
+    }
+
     $('btn-invite-tg').addEventListener('click', () => {
       if (!room) return;
-      const inviteUrl = `${location.origin}${location.pathname}?room=${room.code}`;
+      const inviteUrl = getInviteUrl(room.code);
       if (window.TGApp) {
         window.TGApp.haptic('light');
         window.TGApp.shareInvite(room.code, inviteUrl);
@@ -915,8 +922,8 @@
 
     $('btn-copy-invite').addEventListener('click', async () => {
       if (!room) return;
-      const inviteUrl = `${location.origin}${location.pathname}?room=${room.code}`;
-      if (window.TGApp && window.TGApp.isTelegram) {
+      const inviteUrl = getInviteUrl(room.code);
+      if (window.TGApp && (window.TGApp.isTelegram || window.TGApp.isAndroidApp)) {
         window.TGApp.haptic('light');
         if (window.TGApp.shareInvite(room.code, inviteUrl)) return;
       }

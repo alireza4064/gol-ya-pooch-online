@@ -1,0 +1,84 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'scripts/configure-android.mjs'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Capacitor Android project
+        run: npx cap add android
+
+      - name: Configure Android manifest, permissions, and MainActivity
+        run: node scripts/configure-android.mjs
+
+      - name: Generate Android icons and splash screen
+        run: |
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor '#f6ecd7' \
+            --iconBackgroundColorDark '#f6ecd7' \
+            --splashBackgroundColor '#f6ecd7' \
+            --splashBackgroundColorDark '#f6ecd7' || true
+
+      - name: Sync web assets to Android
+        run: npx cap sync android
+
+      - name: Build Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk gol-ya-pooch.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gol-ya-pooch-android-apk
+          path: gol-ya-pooch.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release (android-latest)
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: android-latest
+          name: گل یا پوچ آنلاین — نسخه اندروید (APK)
+          body: |
+            نسخه اندروید **گل یا پوچ آنلاین** ساخته‌شده از آخرین کد پوشه `docs/` با Capacitor.
+
+            - دانلود مستقیم فایل `gol-ya-pooch.apk` و نصب روی گوشی اندروید
+            - دارای دسترسی میکروفون برای چت صوتی، فول‌اسکرین، لرزش (Haptics)، دکمه Back و اشتراک‌گذاری نیتیو لینک دعوت
+          files: gol-ya-pooch.apk
+          make_latest: true

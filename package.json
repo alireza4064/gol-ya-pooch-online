@@ -4,7 +4,10 @@
   "description": "بازی آنلاین گل یا پوچ (۱ به ۱، ۲ به ۲، ۳ به ۳) با قوانین کامل، چت متنی و چت صوتی زنده",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "android:init": "npx cap add android",
+    "android:configure": "node scripts/configure-android.mjs",
+    "android:sync": "npx cap sync android"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -12,5 +15,15 @@
   "dependencies": {
     "express": "^4.21.2",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.1",
+    "@capacitor/share": "^6.0.1",
+    "@capacitor/status-bar": "^6.0.1"
   }
 }
