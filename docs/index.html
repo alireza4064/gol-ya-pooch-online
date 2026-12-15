@@ -12,73 +12,9 @@
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
 </head>
 <body>
-  <!-- ==================== ANIMATED COMIC HANDS LOADING SCREEN ==================== -->
+  <!-- ==================== ANIMATED COMIC HANDS LOADING SCREEN (SplachScreen.png 1:1) ==================== -->
   <div id="loading-screen" class="loading-screen" aria-label="در حال بارگذاری">
-    <div class="loading-sunburst" aria-hidden="true"></div>
-    <svg class="loading-hands-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <!-- Far-right decorative teal table rim -->
-      <path d="M1280,0 L1215,0 C1145,140 1130,360 1175,560 C1195,635 1225,685 1255,720 L1280,720 Z" fill="#3a635d" stroke="#18120c" stroke-width="7" />
-      <path d="M1280,55 C1225,175 1215,375 1245,545 C1255,605 1268,645 1280,675" fill="none" stroke="#18120c" stroke-width="5" stroke-dasharray="16 14" stroke-linecap="round" />
-
-      <!-- Subtle radial shadow behind the central fist -->
-      <ellipse cx="835" cy="310" rx="140" ry="125" fill="rgba(40,22,12,0.18)" />
-
-      <!-- HAND 1: Top-Left Reddish-Brick Sleeve reaching right -->
-      <g class="load-hand load-hand-tl">
-        <path d="M-40,-20 C60,120 190,235 495,215 L505,125 C280,140 185,65 110,-25 Z" fill="#a2433f" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <path d="M30,10 C125,115 245,175 470,170" fill="none" stroke="#18120c" stroke-width="5" stroke-dasharray="18 12" stroke-linecap="round" />
-        <!-- Dark cuff -->
-        <path d="M485,82 L552,85 L548,242 L478,238 Z" fill="#6b2523" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Reaching open hand -->
-        <path d="M550,115 C595,110 645,122 695,128 C735,132 768,130 785,138 C792,145 775,160 735,162 C700,164 670,166 655,172 C682,182 715,192 732,205 C738,215 722,226 692,216 C665,208 645,198 632,202 C652,224 674,244 682,258 C682,272 664,274 645,254 C625,234 606,216 592,215 C596,236 602,254 592,262 C580,266 568,248 552,224 Z" fill="#d9c0a3" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" />
-      </g>
-
-      <!-- HAND 2: Mid-Left Curvy Plum Sleeve snaking in -->
-      <g class="load-hand load-hand-ml">
-        <path d="M-30,145 C115,140 165,250 185,375 C195,430 140,475 80,455 C15,435 -25,405 -30,360 Z" fill="#a2433f" stroke="#18120c" stroke-width="7" />
-        <path d="M-25,525 C25,450 90,340 185,320 C275,300 325,355 415,345 L425,430 C320,455 275,395 210,415 C145,435 125,555 85,685 L-30,685 Z" fill="#7c525c" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <path d="M10,595 C75,470 130,365 215,362 C290,360 325,398 402,388" fill="none" stroke="#18120c" stroke-width="5" stroke-dasharray="16 12" stroke-linecap="round" />
-        <!-- Cuff -->
-        <path d="M402,320 L466,302 L495,428 L430,446 Z" fill="#6b404c" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Splayed fingers hand -->
-        <path d="M472,330 C515,302 565,288 608,284 C622,286 620,300 592,312 C568,322 548,332 545,338 C582,328 625,320 650,322 C660,328 654,342 620,348 C590,354 562,360 556,365 C592,364 632,364 650,372 C656,382 644,394 610,390 C578,386 552,384 548,388 C576,398 604,410 612,422 C614,434 598,438 570,425 C538,410 510,402 486,408 Z" fill="#d9c0a3" stroke="#18120c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
-      </g>
-
-      <!-- HAND 3: Top-Right Clenched Comic Fist with Ochre Cuff (Star Motion!) -->
-      <g class="load-hand load-hand-tr">
-        <!-- Upper arm -->
-        <path d="M975,-25 L1120,-25 L1065,125 L940,85 Z" fill="#d48c46" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Folded ochre cuff -->
-        <path d="M910,38 C965,30 1045,60 1090,108 L1045,182 C995,148 935,122 878,120 Z" fill="#c58b55" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Clenched comic fist -->
-        <path d="M905,122 C945,128 998,155 1022,188 L968,290 C950,322 925,338 898,324 L858,302 L836,272 L812,288 C786,282 772,262 786,232 L812,182 C795,165 802,135 832,132 L862,155 L888,125 Z" fill="#d9c0a3" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Angry/tense zigzag knuckles & motion lines -->
-        <path d="M848,236 L866,222 L878,246 L898,228 L912,252 L932,238" fill="none" stroke="#18120c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M895,186 L915,154 M918,196 L944,168 M876,178 L884,150" fill="none" stroke="#18120c" stroke-width="5.5" stroke-linecap="round" />
-        <!-- Comic shake ticks around fist -->
-        <path d="M765,245 C758,265 762,285 774,298 M750,258 C746,272 748,284 755,292 M1038,205 C1048,218 1048,232 1040,244" fill="none" stroke="#18120c" stroke-width="4.5" stroke-linecap="round" />
-      </g>
-
-      <!-- HAND 4: Bottom-Center Teal Sleeve reaching up -->
-      <g class="load-hand load-hand-bc">
-        <path d="M445,740 L565,535 L680,585 L585,740 Z" fill="#2e4d47" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <path d="M510,735 L605,575" fill="none" stroke="#18120c" stroke-width="5" stroke-dasharray="16 12" stroke-linecap="round" />
-        <!-- Hand reaching up-right -->
-        <path d="M582,542 C618,492 678,435 735,418 C758,412 768,426 742,445 C715,465 695,482 695,490 C725,478 758,472 770,482 C776,494 756,508 725,515 C695,522 668,538 648,572 Z" fill="#d9c0a3" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round" />
-      </g>
-
-      <!-- HAND 5: Bottom-Right Teal Sleeve pointing up-left -->
-      <g class="load-hand load-hand-br">
-        <path d="M925,740 L945,585 L1125,580 L1145,740 Z" fill="#2e4d47" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Dark cuff -->
-        <path d="M910,598 C965,555 1075,542 1145,568 L1158,640 C1082,612 982,622 922,658 Z" fill="#223b36" stroke="#18120c" stroke-width="7" stroke-linejoin="round" />
-        <!-- Pointing / gesturing hand -->
-        <path d="M948,582 C922,528 898,482 868,452 C852,436 862,418 886,428 C912,440 936,466 955,495 C972,448 996,385 1018,342 C1032,315 1054,322 1046,358 C1038,395 1028,438 1030,468 C1052,445 1076,442 1082,462 C1088,482 1076,522 1068,568 Z" fill="#d9c0a3" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" />
-        <path d="M1006,465 L1022,402 M1036,496 L1048,452" fill="none" stroke="#18120c" stroke-width="5" stroke-linecap="round" />
-      </g>
-    </svg>
-
-    <!-- Floating Parchment Scroll Tip + Crimson Fist Progress Bar -->
+    <img src="./assets/apk/splash-bg.jpg" alt="" class="loading-exact-bg" aria-hidden="true" />
     <div class="loading-bottom-ui">
       <div class="loading-tip-scroll">
         <span id="loading-tip-text">بازی گل یا پوچ بسیار عالی و زیباست.</span>
@@ -152,27 +88,23 @@
     </div>
   </section>
 
-  <!-- ==================== 3. CHOOSE MODE SCREEN (Choose Mode.png) ==================== -->
+  <!-- ==================== 3. CHOOSE MODE SCREEN (Choose Mode.png 1:1) ==================== -->
   <section id="view-mode" class="view">
-    <button type="button" id="btn-mode-back" class="back-comic-btn" title="بازگشت">↩</button>
+    <button type="button" id="btn-mode-back" class="back-comic-btn img-back-btn" title="بازگشت">
+      <img src="./assets/apk/btn-back.png" alt="بازگشت" />
+    </button>
     <h2 class="mode-title">حالت بازی رو انتخاب کن!</h2>
 
-    <div class="mode-cards-row">
-      <button type="button" class="mode-comic-card" data-create-mode="1v1">
-        <img src="./assets/mode-1v1.png" alt="یک به یک" />
-        <div class="mode-comic-label">یک به یک</div>
+    <div class="mode-cards-row exact-two-modes">
+      <button type="button" class="mode-comic-card exact-mode-card" data-create-mode="1v1">
+        <img src="./assets/apk/mode-1v1-card.jpg" alt="یک به یک" />
       </button>
-      <button type="button" class="mode-comic-card" data-create-mode="2v2">
-        <img src="./assets/mode-1v1.png" alt="دو به دو" style="filter:hue-rotate(-14deg);" />
-        <div class="mode-comic-label">دو به دو</div>
-      </button>
-      <button type="button" class="mode-comic-card" data-create-mode="3v3">
-        <img src="./assets/mode-3v3.png" alt="سه به سه" style="filter:saturate(1.4);" />
-        <div class="mode-comic-label">سه به سه</div>
+      <button type="button" class="mode-comic-card exact-mode-card" data-create-mode="3v3">
+        <img src="./assets/apk/mode-3v3-card.jpg" alt="سه به سه" />
       </button>
     </div>
 
-    <div class="mode-options-strip paper-box">
+    <div class="mode-options-strip paper-box hidden-on-android">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <span style="font-weight:900;font-size:0.9rem;">سقف امتیاز برد:</span>
         <div class="segmented" id="score-select" style="min-width:250px;">
@@ -228,11 +160,14 @@
 
     <div class="workspace">
       <section class="stage">
-        <!-- LOBBY -->
+        <!-- LOBBY (with Search For Competitor peering eyes header!) -->
         <div id="panel-lobby" class="lobby-panel comic-panel">
+          <div class="search-eyes-banner">
+            <img src="./assets/apk/search-eyes-top.jpg" alt="" class="search-eyes-img" />
+          </div>
           <div class="lobby-head">
-            <h2>لابی اتاق بازی</h2>
-            <p>دوستانت را دعوت کن و تیم خودت را انتخاب کن!</p>
+            <h2>در انتظار پیدا کردن حریف...</h2>
+            <p>کد اتاق را برای دوستت بفرست و تیم خودت را انتخاب کن!</p>
           </div>
 
           <div class="invite-banner-row">
@@ -412,6 +347,14 @@
       </div>
       <img id="inspect-img" src="./assets/card-farib.png" alt="" class="card-inspect-img" />
       <div id="inspect-desc" class="card-inspect-desc"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOW ROLE BANNER (Show role.png 1:1) ==================== -->
+  <div id="role-intro-banner" class="role-intro-backdrop hidden">
+    <div class="role-intro-strip">
+      <h2 id="role-intro-title">حدس زننده!</h2>
+      <p id="role-intro-sub">گل دست حریفه، ببین می‌تونی ردش رو بزنی.</p>
     </div>
   </div>
 

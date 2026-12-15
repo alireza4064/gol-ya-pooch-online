@@ -225,7 +225,10 @@
       selectedGuessHand = null;
       if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
       if (room.phase === 'HIDING' || room.phase === 'GUESSING' || room.phase === 'SWAPPING') {
-        startTurnTimer(60);
+        startTurnTimer(room.phase === 'HIDING' ? 10 : 60);
+      }
+      if (room.phase === 'HIDING' && (lastPhase === 'LOBBY' || lastPhase === 'ROUND_RESULT' || !lastPhase)) {
+        showRoleIntroBanner(me.team === room.holdingTeam);
       }
       if ((room.phase === 'ROUND_RESULT' || room.phase === 'GAME_OVER') && room.roundResult) {
         if (room.roundResult.isTakzarb) {
@@ -243,15 +246,30 @@
     }
 
     if (room.phase === 'LOBBY') {
+      document.body.classList.remove('in-gameplay');
       $('panel-lobby').classList.remove('hidden');
       $('panel-game').classList.add('hidden');
       $('result-modal').classList.add('hidden');
       renderLobby(me);
     } else {
+      document.body.classList.add('in-gameplay');
       $('panel-lobby').classList.add('hidden');
       $('panel-game').classList.remove('hidden');
       renderGame(me);
     }
+  }
+
+  let roleIntroTimer = null;
+  function showRoleIntroBanner(isHolder) {
+    const el = $('role-intro-banner');
+    if (!el) return;
+    $('role-intro-title').textContent = isHolder ? 'مخفی کننده!' : 'حدس زننده!';
+    $('role-intro-sub').textContent = isHolder
+      ? 'گل دست توئه، خوب قایمش کن که از دستت در نره.'
+      : 'گل دست حریفه، ببین می‌تونی ردش رو بزنی.';
+    el.classList.remove('hidden');
+    if (roleIntroTimer) clearTimeout(roleIntroTimer);
+    roleIntroTimer = setTimeout(() => el.classList.add('hidden'), 2200);
   }
 
   function renderVoiceStrip(speakingOnly = false) {
@@ -444,8 +462,8 @@
       };
     } else if (showSelectDim) {
       actionBar.innerHTML = `
-        <button type="button" id="btn-guess-gol" class="btn-apk-gol">گُل</button>
-        <button type="button" id="btn-guess-pooch" class="btn-apk-pooch">پوچ</button>
+        <button type="button" id="btn-guess-gol" class="btn-apk-img"><img src="./assets/apk/btn-gol.png" alt="گُل" /></button>
+        <button type="button" id="btn-guess-pooch" class="btn-apk-img"><img src="./assets/apk/btn-pooch.png" alt="پوچ" /></button>
         <button type="button" id="btn-cancel-pick" class="btn btn-cream btn-sm">انصراف</button>
       `;
       $('btn-guess-gol').onclick = () => {
@@ -494,8 +512,8 @@
     const actionBar = $('action-bar');
     if (showSelectDim) {
       actionBar.innerHTML = `
-        <button type="button" id="btn-guess-gol" class="btn-apk-gol">گُل</button>
-        <button type="button" id="btn-guess-pooch" class="btn-apk-pooch">پوچ</button>
+        <button type="button" id="btn-guess-gol" class="btn-apk-img"><img src="./assets/apk/btn-gol.png" alt="گُل" /></button>
+        <button type="button" id="btn-guess-pooch" class="btn-apk-img"><img src="./assets/apk/btn-pooch.png" alt="پوچ" /></button>
         <button type="button" id="btn-cancel-pick" class="btn btn-cream btn-sm">انصراف</button>
       `;
       $('btn-guess-gol').onclick = () => {
@@ -666,7 +684,7 @@
       return;
     }
 
-    modal.classList.remove('hidden');
+    modal.classList.remove('hidden', 'match-over-win', 'match-over-lose');
     const res = room.roundResult || {};
     const isOver = room.phase === 'GAME_OVER';
     const didIWin = (isOver ? room.winnerTeam : res.winnerTeam) === me.team;
@@ -676,17 +694,17 @@
     title.className = 'result-headline ' + (didIWin ? 'win' : 'lose');
 
     if (isOver) {
+      modal.classList.add(didIWin ? 'match-over-win' : 'match-over-lose');
       mascot.src = didIWin ? './assets/mascot-win.png' : './assets/mascot-lose.png';
-      title.textContent = didIWin ? 'بُردی! دمت گرم 🏆' : 'باختی! دفعه بعد...';
-      $('modal-desc').textContent = res.reason || '';
+      title.textContent = didIWin ? 'بُرد!' : 'باخت';
+      const myScore = me.team === 'A' ? room.scores.A : room.scores.B;
+      const oppScore = me.team === 'A' ? room.scores.B : room.scores.A;
+      $('modal-desc').textContent = `${toFaNum(oppScore)} - ${toFaNum(myScore)} نتیجه`;
       const statsEl = $('modal-stats');
-      statsEl.classList.remove('hidden');
-      statsEl.innerHTML = `
-        <div>نتیجه نهایی: یاقوت ${room.scores.A} — فیروزه ${room.scores.B}</div>
-        <div>تعداد راندها: ${room.stats.roundsPlayed} | تک‌گل‌ها: ${room.stats.takzarbCount.A + room.stats.takzarbCount.B}</div>
-      `;
+      statsEl.classList.add('hidden');
       $('btn-next-round').classList.add('hidden');
-      $('btn-play-again').classList.toggle('hidden', me.id !== room.hostId);
+      $('btn-play-again').textContent = 'صفحه اصلی';
+      $('btn-play-again').classList.remove('hidden');
     } else {
       if (res.isTakzarb && didIWin) {
         mascot.src = './assets/mascot-takgol.png';

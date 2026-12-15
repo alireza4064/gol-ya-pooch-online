@@ -1957,7 +1957,7 @@ input[type="text"]:focus {
   100% { transform: translateY(-56%) rotate(5deg) scale(1.06); }
 }
 
-/* Native Android app forced landscape polish */
+/* Native Android app forced landscape & 1:1 exact APK visual polish */
 .in-android body,
 .in-android #view-home,
 .in-android #view-main,
@@ -1965,5 +1965,230 @@ input[type="text"]:focus {
 .in-android .room-layout {
   min-height: 100dvh;
 }
+.in-android #home-conn-status,
+.in-android .hidden-on-android {
+  display: none !important;
+}
+.in-android body.in-gameplay .topbar {
+  display: none !important;
+}
+.in-android body.in-gameplay .room-layout {
+  padding: 0;
+  gap: 0;
+}
+.in-android body.in-gameplay .game-table {
+  height: 100dvh;
+  min-height: 100dvh;
+  border-radius: 0;
+}
+
+/* Exact SplachScreen.png background with subtle living comic motion */
+.loading-exact-bg {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  object-position: center;
+  animation: splashArtMotion 2.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes splashArtMotion {
+  0% { transform: scale(1.01) translate(-0.6%, -0.4%) rotate(-0.4deg); }
+  50% { transform: scale(1.035) translate(0.5%, 0.4%) rotate(0.4deg); }
+  100% { transform: scale(1.02) translate(-0.3%, 0.6%) rotate(-0.2deg); }
+}
+
+/* Exact Choose Mode 1:1 cards & comic red back button */
+.img-back-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 62px;
+  height: 62px;
+  transition: transform 0.16s ease;
+}
+.img-back-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.img-back-btn:active {
+  transform: scale(0.9) rotate(-8deg);
+}
+
+.exact-two-modes {
+  gap: clamp(18px, 4vw, 44px);
+}
+.exact-mode-card {
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: clamp(160px, 26vw, 270px);
+  overflow: visible;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.exact-mode-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  filter: drop-shadow(0 6px 0 rgba(24, 18, 12, 0.25));
+}
+.exact-mode-card:hover,
+.exact-mode-card:active {
+  transform: translateY(-6px) scale(1.04) rotate(-1deg);
+}
+
+/* Search For Competitor peering red eyes header in Lobby */
+.search-eyes-banner {
+  width: 100%;
+  max-height: 120px;
+  overflow: hidden;
+  border-radius: 10px 10px 4px 4px;
+  border: 3px solid #18120c;
+  margin-bottom: 10px;
+  background: #613936;
+}
+.search-eyes-img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  animation: eyesPeerMotion 3.2s ease-in-out infinite alternate;
+}
+@keyframes eyesPeerMotion {
+  0% { transform: scale(1.03) translateX(-1.5%); }
+  50% { transform: scale(1.05) translateX(1.5%); }
+  100% { transform: scale(1.03) translateX(-0.5%); }
+}
+
+/* Exact hand-drawn Gol & Pooch calligraphy buttons */
+.btn-apk-img {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: clamp(118px, 16vw, 178px);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: btnPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.btn-apk-img img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.4));
+}
+.btn-apk-img:active {
+  transform: scale(0.92);
+}
+@keyframes btnPopIn {
+  from { opacity: 0; transform: scale(0.75) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Show Role full-width torn cream strip (Show role.png 1:1) */
+.role-intro-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(20, 14, 10, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeInFast 0.2s ease;
+}
+.role-intro-backdrop.hidden {
+  display: none;
+}
+.role-intro-strip {
+  width: 100%;
+  background: linear-gradient(90deg, #e7dac2 0%, #f8f0dc 18%, #f8f0dc 82%, #e7dac2 100%);
+  border-top: 4px solid #18120c;
+  border-bottom: 4px solid #18120c;
+  padding: clamp(22px, 5vh, 46px) 24px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  animation: roleStripSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.role-intro-strip h2 {
+  font-size: clamp(1.8rem, 4.8vw, 3rem);
+  font-weight: 900;
+  color: #3a342e;
+  margin-bottom: 8px;
+}
+.role-intro-strip p {
+  font-size: clamp(1rem, 2.3vw, 1.45rem);
+  font-weight: 800;
+  color: #7c7267;
+}
+@keyframes roleStripSlide {
+  from { transform: scaleY(0.2); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes fadeInFast {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Full-screen 1:1 Match Win & Match Lose Throne Pages */
+#result-modal.match-over-win,
+#result-modal.match-over-lose {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#result-modal.match-over-win {
+  background-image: url('./assets/apk/match-win-bg.jpg');
+}
+#result-modal.match-over-lose {
+  background-image: url('./assets/apk/match-lose-bg.jpg');
+}
+#result-modal.match-over-win .torn-banner-modal,
+#result-modal.match-over-lose .torn-banner-modal {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: clamp(18px, 6vh, 42px);
+}
+#result-modal.match-over-win #modal-mascot,
+#result-modal.match-over-lose #modal-mascot,
+#result-modal.match-over-win #modal-title,
+#result-modal.match-over-lose #modal-title,
+#result-modal.match-over-win #modal-desc,
+#result-modal.match-over-lose #modal-desc {
+  display: none;
+}
+
+/* Subtle lively comic motions on Throne Hero & Table Hands */
+.main-throne-hero {
+  animation: throneFloat 3s ease-in-out infinite alternate;
+}
+@keyframes throneFloat {
+  0% { transform: translateY(0px) rotate(-0.8deg); }
+  100% { transform: translateY(-7px) rotate(0.8deg); }
+}
+.hand-slot:not(:disabled) .comic-hand-svg {
+  animation: handIdleWiggle 2.2s ease-in-out infinite alternate;
+}
+.hand-slot:nth-child(even):not(:disabled) .comic-hand-svg {
+  animation-delay: 0.45s;
+}
+@keyframes handIdleWiggle {
+  0% { transform: translateY(0px) rotate(-1.5deg); }
+  100% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
 
 
