@@ -168,12 +168,13 @@
       </div>
 
       <div class="topbar-left">
-        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-teal">🎙️ چت صوتی</button>
-        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-cream hidden">🔊 میکروفون</button>
+        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-teal">🎙️ صوت</button>
+        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-cream hidden">🔊</button>
         <button type="button" id="btn-sfx-toggle" class="btn btn-sm btn-cream" title="صدای بازی">🔔</button>
         <button type="button" id="btn-mobile-chat" class="btn btn-sm btn-kraft mobile-only">
           💬 <span id="unread-badge" class="badge hidden">0</span>
         </button>
+        <button type="button" id="btn-leave-room" class="btn btn-sm btn-red" title="خروج از بازی">↩ خروج</button>
       </div>
     </header>
 
@@ -254,6 +255,9 @@
                   <div class="name-bubble" id="opp-name">تیم حریف</div>
                 </div>
               </div>
+              <button type="button" id="btn-table-exit" class="table-exit-btn" title="بازگشت / خروج از بازی">
+                <img src="./assets/apk/btn-back.png" alt="خروج" />
+              </button>
             </div>
 
             <!-- Top Hands (when opponent holds the Gol) -->

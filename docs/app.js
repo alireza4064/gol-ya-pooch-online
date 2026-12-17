@@ -640,7 +640,11 @@
       actionBar.innerHTML = '';
     }
 
-    // Tilted "تعداد پوچز" note
+    // Tilted "تعداد پوچز" note (show only during GUESSING so Hiding screen stays clean!)
+    const poochNoteEl = $('pooch-note');
+    if (poochNoteEl) {
+      poochNoteEl.classList.toggle('hidden', room.phase !== 'GUESSING');
+    }
     const maxPooch = Math.max(1, hidingPlayers.length * 2 - 1);
     const dotsHtml = [];
     for (let i = 0; i < maxPooch; i++) {
@@ -745,12 +749,17 @@
           { action: 'double', infoKey: 'double_guesser', qty: myCards.double || 0, enabled: canDouble },
         ];
 
-    dock.innerHTML = cardsToShow
+    // Only show cards that can ACTUALLY be played right now (hide unplayable / empty cards!)
+    const playableCards = cardsToShow.filter((c) => c.qty > 0 && c.enabled);
+    if (playableCards.length === 0) {
+      dock.innerHTML = '';
+      return;
+    }
+
+    dock.innerHTML = playableCards
       .map((c) => {
         const meta = CARD_CATALOG[c.infoKey];
-        return `<button type="button" class="dock-card-btn" data-action="${c.action}" data-info="${c.infoKey}" data-enabled="${c.enabled ? '1' : '0'}" ${
-          c.qty <= 0 ? 'disabled' : ''
-        } title="${meta.title}">
+        return `<button type="button" class="dock-card-btn" data-action="${c.action}" data-info="${c.infoKey}" data-enabled="1" title="${meta.title}">
           <img src="${meta.img}" alt="${meta.title}" />
           <span class="dock-card-qty">${c.qty}</span>
         </button>`;
@@ -1181,9 +1190,34 @@
       send({ type: 'next_round' });
     });
 
+    // Leave / Exit Room cleanly (from Topbar, Game Table, or Game Over)
+    function leaveCurrentRoom(skipConfirm = false) {
+      if (!skipConfirm && room && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER') {
+        if (!window.confirm('از بازی فعلی خارج می‌شوی؟')) return;
+      }
+      if (turnTimerInterval) {
+        clearInterval(turnTimerInterval);
+        turnTimerInterval = null;
+      }
+      if (window.P2P && window.P2P.leaveRoom) window.P2P.leaveRoom();
+      room = null;
+      lastPhase = null;
+      lastWasMyTurn = false;
+      selectedGuessHand = null;
+      document.body.classList.remove('in-gameplay', 'shahgol-mode');
+      $('result-modal').classList.add('hidden');
+      $('role-intro-banner').classList.add('hidden');
+      if ($('defuse-overlay')) $('defuse-overlay').classList.add('hidden');
+      if (window.TGApp) window.TGApp.setClosingGuard(false);
+      showView('view-main');
+    }
+
+    if ($('btn-leave-room')) $('btn-leave-room').addEventListener('click', () => leaveCurrentRoom(false));
+    if ($('btn-table-exit')) $('btn-table-exit').addEventListener('click', () => leaveCurrentRoom(false));
+
     $('btn-play-again').addEventListener('click', () => {
       window.SFX.click();
-      send({ type: 'play_again' });
+      leaveCurrentRoom(true);
     });
 
     // Chat & Reactions

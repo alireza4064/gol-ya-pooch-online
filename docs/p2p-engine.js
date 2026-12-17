@@ -231,6 +231,21 @@
     // ============================================================
     // PUBLIC SEND API
     // ============================================================
+    leaveRoom() {
+      this._clearHostTimers();
+      if (this.voiceActive) {
+        try { this.leaveVoice(); } catch {}
+      }
+      if (!this.isHost && this.client && this.client.connected && this.roomCode) {
+        try {
+          this._publish(this._topicToHost(this.roomCode), { type: 'leave_room', _from: this.myId });
+        } catch {}
+      }
+      this.room = null;
+      this.roomCode = null;
+      this.isHost = false;
+    }
+
     async send(msg) {
       if (msg.type === 'create_room') {
         await this._startAsHost(msg);

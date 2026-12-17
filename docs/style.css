@@ -1982,14 +1982,22 @@ input[type="text"]:focus {
   border-radius: 0;
 }
 
-/* Exact SplachScreen.png background with subtle living comic motion */
+/* Exact SplachScreen.png hands-only top art over warm sunburst (zero baked text/bar!) */
+.loading-screen {
+  background:
+    radial-gradient(circle at 60% 42%, rgba(235, 218, 190, 0.2) 0%, rgba(65, 42, 28, 0.38) 100%),
+    repeating-conic-gradient(from 0deg at 62% 38%, #d8ccb8 0deg 12deg, #9f8978 12deg 24deg);
+}
 .loading-exact-bg {
   position: absolute;
-  inset: -2%;
-  width: 104%;
-  height: 104%;
+  top: 0;
+  left: -1%;
+  width: 102%;
+  height: 68%;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   animation: splashArtMotion 2.6s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -2951,6 +2959,206 @@ body.shahgol-mode .center-status-pill {
   width: 100%;
   justify-content: center;
 }
+
+/* Table Back / Exit Button */
+.table-exit-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.table-exit-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.table-exit-btn:active {
+  transform: scale(0.9) rotate(-8deg);
+}
+.table-cards-dock:empty {
+  display: none !important;
+  padding: 0 !important;
+}
+.pooch-note.hidden {
+  display: none !important;
+}
+
+/* ==================== COMPLETE ZERO-OVERLAP TELEGRAM PORTRAIT OVERHAUL ==================== */
+@media (orientation: portrait) {
+  /* Splash screen: crisp hands-only card above live scroll & fist bar */
+  .loading-exact-bg {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(94vw, 440px);
+    height: auto;
+    aspect-ratio: 1280 / 465;
+    -webkit-mask-image: none;
+    mask-image: none;
+    border: 3.5px solid #18120c;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(24, 18, 12, 0.35);
+  }
+
+  /* Main screen: clean non-overlapping vertical stack + wrapped bottom buttons */
+  #view-main {
+    padding: 72px 14px 20px;
+    gap: 12px;
+  }
+  .main-bottom-left {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+    margin: 8px auto 0;
+  }
+  .main-bottom-left .btn {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    flex: 1 1 auto;
+    min-width: 108px;
+  }
+
+  /* Topbar: neat single/compact row with Exit button */
+  .topbar {
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .topbar-left .btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  /* Lobby: clean scrollable card */
+  .lobby-panel {
+    max-height: calc(100dvh - 78px);
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .search-eyes-banner {
+    max-height: 70px;
+    margin-bottom: 6px;
+  }
+  .search-eyes-img {
+    height: 66px;
+  }
+
+  /* Game table: ZERO absolute overlap between score box, timer, mic, cards & hands! */
+  .game-table {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100dvh - 74px);
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    gap: 4px;
+  }
+  .table-top-wave {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 6px 10px;
+  }
+  .table-mid-band {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px !important;
+    position: relative;
+  }
+  .score-dashed-box {
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    top: auto !important;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    font-size: 0.95rem;
+  }
+  .center-status-pill {
+    position: static !important;
+    min-width: 0 !important;
+    flex: 1;
+    max-width: 220px;
+    margin: 0 auto;
+    padding: 5px 10px;
+  }
+  .timer-digits {
+    font-size: 1.25rem;
+  }
+  .timer-label {
+    font-size: 0.72rem;
+  }
+  .turn-callout {
+    margin: 2px 10px;
+    padding: 5px 12px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+  .action-bar {
+    min-height: 36px;
+    padding: 4px 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hide-prompt-box {
+    padding: 6px 12px;
+    gap: 6px;
+  }
+  .hide-prompt-title {
+    font-size: 0.92rem;
+  }
+  .table-cards-dock {
+    position: static !important;
+    transform: none !important;
+    flex-direction: row !important;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 8px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .dock-card-btn {
+    width: 56px;
+  }
+  .table-bottom-wave {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    padding: 6px 10px;
+  }
+  .table-mic-btn {
+    margin-top: 0 !important;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+  }
+  #role-pill {
+    width: auto !important;
+    font-size: 0.72rem !important;
+  }
+}
+
 
 
 
