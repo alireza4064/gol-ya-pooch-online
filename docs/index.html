@@ -116,6 +116,15 @@
       </button>
     </div>
 
+    <div class="mode-quick-bar">
+      <button type="button" id="btn-play-vs-bot" class="btn btn-kraft btn-sm">🤖 تمرین با ربات</button>
+      <button type="button" class="btn btn-cream btn-sm" data-create-mode="tournament">🏆 تورنمنت ۴ نفره</button>
+      <label class="blitz-pill">
+        <input type="checkbox" id="opt-blitz" />
+        <span>⚡ حالت سرعتی (Blitz)</span>
+      </label>
+    </div>
+
     <div class="mode-options-strip paper-box hidden-on-android">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <span style="font-weight:900;font-size:0.9rem;">سقف امتیاز برد:</span>
@@ -256,6 +265,15 @@
               <div class="center-status-pill" id="center-status-pill">
                 <div class="timer-digits" id="turn-timer">۰۰:۵۹</div>
                 <div class="timer-label" id="status-banner">زمان باقی مانده</div>
+              </div>
+            </div>
+
+            <!-- Turn Attention Callout + Reactive Defuser Window -->
+            <div id="turn-callout" class="turn-callout hidden"></div>
+            <div id="defuse-overlay" class="defuse-overlay hidden">
+              <div class="defuse-card-box">
+                <div id="defuse-msg" class="defuse-msg">حریف کارت بازی کرد!</div>
+                <button type="button" id="btn-defuse-now" class="btn btn-red btn-lg defuse-pulse-btn">💣 خنثی کن! (<span id="defuse-sec">۵</span>)</button>
               </div>
             </div>
 

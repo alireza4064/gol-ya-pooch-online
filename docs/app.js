@@ -14,6 +14,8 @@
   let turnSecondsLeft = 60;
   let turnTimerInterval = null;
   let lastVoiceSignature = '';
+  let lastWasMyTurn = false;
+  let lastDizzyNonce = 0;
 
   const $ = (id) => document.getElementById(id);
 
@@ -22,18 +24,26 @@
     return String(val).replace(/[0-9]/g, (d) => fa[Number(d)]);
   }
 
-  function startTurnTimer(seconds = 60) {
+  function syncTurnTimerFromDeadline() {
     if (turnTimerInterval) clearInterval(turnTimerInterval);
-    turnSecondsLeft = seconds;
-    renderTimerDigits();
-    turnTimerInterval = setInterval(() => {
-      if (!room || (room.phase !== 'HIDING' && room.phase !== 'GUESSING' && room.phase !== 'SWAPPING')) {
-        clearInterval(turnTimerInterval);
+    const update = () => {
+      if (!room || !room.turnDeadline || (room.phase !== 'HIDING' && room.phase !== 'GUESSING' && room.phase !== 'SWAPPING')) {
+        if (turnTimerInterval) clearInterval(turnTimerInterval);
+        turnTimerInterval = null;
         return;
       }
-      if (turnSecondsLeft > 0) turnSecondsLeft -= 1;
-      renderTimerDigits();
-    }, 1000);
+      const nextSec = Math.max(0, Math.ceil((room.turnDeadline - Date.now()) / 1000));
+      if (nextSec !== turnSecondsLeft) {
+        turnSecondsLeft = nextSec;
+        renderTimerDigits();
+        if (turnSecondsLeft > 0 && turnSecondsLeft <= 10) {
+          window.SFX.tick();
+          if (turnSecondsLeft <= 5 && window.TGApp) window.TGApp.haptic('light');
+        }
+      }
+    };
+    update();
+    turnTimerInterval = setInterval(update, 300);
   }
 
   function renderTimerDigits() {
@@ -49,7 +59,27 @@
     burnPooch: {
       title: 'کارت جفت پوچ',
       img: './assets/card-joft-pooch.png',
-      desc: 'با جفت پوچ یک دست پوچِ حریف به‌صورت خودکار باز می‌شود تا راحت‌تر گل را پیدا کنی!',
+      desc: 'یک دست پوچِ حریف به‌صورت خودکار باز می‌شود تا راحت‌تر گل را پیدا کنی!',
+    },
+    cutHand: {
+      title: 'کارت قطع دست',
+      img: './assets/card-joft-pooch.png',
+      desc: 'یک دست خالیِ حریف را از دور خارج (قطع) می‌کند و با دست استخوانی می‌سوزاند!',
+    },
+    eagleEye: {
+      title: 'کارت چشم عقاب',
+      img: './assets/card-separ.png',
+      desc: 'در بازی تیمی یک بازیکن حریف را لو می‌دهد که گل اصلاً پیش او نیست (در ۱v۱ یک پوچ لو می‌رود)!',
+    },
+    timeCut: {
+      title: 'کارت زمان',
+      img: './assets/apk/card-zaman.png',
+      desc: 'نوبت حریف باشد وقتش را نصف می‌کند! نوبت خودت باشد +۱۵ ثانیه به تایمرت اضافه می‌کند!',
+    },
+    dizzy: {
+      title: 'کارت سرگیجه',
+      img: './assets/apk/card-sargije.png',
+      desc: 'دست‌های تیم مخفی‌کننده را با چرخش سریع قاطی می‌کند تا حدس‌زننده گم بشود!',
     },
     double_guesser: {
       title: 'کارت سپر بلا (دوبل ۲×)',
@@ -57,14 +87,19 @@
       desc: 'امتیاز این راند را ۲ برابر می‌کند! قبل از اولین حدس بزن و امتیاز دوبل بگیر.',
     },
     double_holder: {
-      title: 'کارت خنثی‌ساز (دوبل ۲×)',
-      img: './assets/card-khonsa.png',
+      title: 'کارت دوبل ۲×',
+      img: './assets/card-separ.png',
       desc: 'امتیاز این راند را ۲ برابر می‌کند! اگر حریف اشتباه حدس بزند ۲ امتیاز مال شماست.',
     },
     swapHand: {
       title: 'کارت فریب',
       img: './assets/card-farib.png',
-      desc: 'تیم مخفی‌کننده می‌تونه گل رو بین دست‌های باقی‌مونده جابه‌جا کنه!',
+      desc: 'بعد از اینکه حریف حداقل یک پوچ گرفت، می‌توانید گل را مخفیانه بین دست‌های باقی‌مانده جابه‌جا کنید!',
+    },
+    defuse: {
+      title: 'کارت خنثی‌ساز',
+      img: './assets/card-khonsa.png',
+      desc: 'هر وقت حریف کارتی بازی کرد، ۵ ثانیه فرصت داری دکمه «خنثی کن!» را بزنی و کارتش را باطل کنی!',
     },
   };
 
@@ -217,18 +252,47 @@
         } else if (room.lastEvent.kind === 'card_swap') {
           window.SFX.card();
           showPlayedCardPopup('./assets/card-farib.png');
+        } else if (room.lastEvent.kind === 'card_time') {
+          window.SFX.card();
+          showPlayedCardPopup('./assets/apk/card-zaman.png');
+        } else if (room.lastEvent.kind === 'card_dizzy') {
+          window.SFX.card();
+          showPlayedCardPopup('./assets/apk/card-sargije.png');
+        } else if (room.lastEvent.kind === 'card_cut') {
+          window.SFX.card();
+          showPlayedCardPopup('./assets/card-joft-pooch.png');
+        } else if (room.lastEvent.kind === 'card_eagle') {
+          window.SFX.card();
+          showPlayedCardPopup('./assets/card-separ.png');
+        } else if (room.lastEvent.kind === 'card_defused') {
+          window.SFX.defuse();
+          showPlayedCardPopup('./assets/card-khonsa.png');
+        } else if (room.lastEvent.kind === 'bluff_wiggle') {
+          window.SFX.bluff();
         }
       }
     }
 
+    if (room.turnDeadline) {
+      syncTurnTimerFromDeadline();
+    }
+
+    document.body.classList.toggle('shahgol-mode', !!room.isShahGolRound && room.phase !== 'LOBBY');
+
+    const isMyTurnNow =
+      ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && me.team === room.golTeam) ||
+      (room.phase === 'GUESSING' && me.team === room.guessingTeam);
+    if (isMyTurnNow && !lastWasMyTurn) {
+      window.SFX.yourTurn();
+      if (window.TGApp) window.TGApp.haptic('medium');
+    }
+    lastWasMyTurn = isMyTurnNow;
+
     if (room.phase !== lastPhase) {
       selectedGuessHand = null;
       if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
-      if (room.phase === 'HIDING' || room.phase === 'GUESSING' || room.phase === 'SWAPPING') {
-        startTurnTimer(room.phase === 'HIDING' ? 10 : 60);
-      }
       if (room.phase === 'HIDING' && (lastPhase === 'LOBBY' || lastPhase === 'ROUND_RESULT' || !lastPhase)) {
-        showRoleIntroBanner(me.team === room.holdingTeam);
+        showRoleIntroBanner(me.team === room.golTeam);
       }
       if ((room.phase === 'ROUND_RESULT' || room.phase === 'GAME_OVER') && room.roundResult) {
         if (room.roundResult.isTakzarb) {
@@ -440,6 +504,62 @@
       });
     });
 
+    // Turn Attention Callout Banner (crystal clear cue so players NEVER miss their turn!)
+    const callout = $('turn-callout');
+    const gameTableEl = document.querySelector('.game-table');
+    const isMyTurn =
+      ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) ||
+      (room.phase === 'GUESSING' && iAmGuessing);
+    if (gameTableEl) gameTableEl.classList.toggle('your-turn-active', isMyTurn);
+
+    if (callout) {
+      if (room.phase === 'HIDING' && iAmHiding) {
+        callout.className = 'turn-callout your-turn';
+        callout.textContent = room.golHolder
+          ? '🟢 عالی! حالا دکمه «قایم کردم» رو بزن 👇'
+          : '🟢 نوبت توئه! روی یکی از دست‌های پایین بزن تا گل رو قایم کنی 👇';
+      } else if (room.phase === 'SWAPPING' && iAmHiding) {
+        callout.className = 'turn-callout your-turn';
+        callout.textContent = '🔀 کارت فریب! گل رو جابه‌جا کن و «قایم کردم» رو بزن 👇';
+      } else if (room.phase === 'GUESSING' && iAmGuessing) {
+        callout.className = 'turn-callout your-turn';
+        callout.textContent = selectedGuessHand
+          ? '🎯 حالا بگو «گُل» یا «پوچ»!'
+          : '🎯 نوبت توئه! روی یکی از مشت‌های بالا بزن تا حدس بزنی 👆';
+      } else if (room.phase === 'HIDING' || room.phase === 'SWAPPING') {
+        callout.className = 'turn-callout waiting-turn';
+        callout.textContent = '⏳ تیم حریف داره گل رو قایم می‌کنه...';
+      } else if (room.phase === 'GUESSING') {
+        callout.className = 'turn-callout waiting-turn';
+        callout.textContent = '👀 تیم حریف داره حدس می‌زنه — می‌تونی بلوف بزنی!';
+      } else {
+        callout.className = 'turn-callout hidden';
+      }
+    }
+
+    // Reactive 5-second Defuser Counter Overlay
+    const defuseEl = $('defuse-overlay');
+    if (defuseEl) {
+      const pc = room.pendingCard;
+      const canDefuse = pc && pc.byTeam !== me.team && room.cards[me.team] && room.cards[me.team].defuse > 0;
+      if (canDefuse) {
+        const rem = Math.max(1, Math.ceil((pc.expiresAt - Date.now()) / 1000));
+        $('defuse-msg').textContent = `⚡ ${pc.byName} کارت بازی کرد!`;
+        $('defuse-sec').textContent = toFaNum(rem);
+        defuseEl.classList.remove('hidden');
+      } else {
+        defuseEl.classList.add('hidden');
+      }
+    }
+
+    // Dizzy Swirl animation when Sargije card is played
+    if (room.dizzyNonce && room.dizzyNonce !== lastDizzyNonce) {
+      lastDizzyNonce = room.dizzyNonce;
+      activeContainer.classList.remove('hands-dizzy');
+      void activeContainer.offsetWidth;
+      activeContainer.classList.add('hands-dizzy');
+    }
+
     // Dimmer & Action Bar
     const showSelectDim = room.phase === 'GUESSING' && iAmGuessing && !!selectedGuessHand;
     const isHidingPrompt = (room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding;
@@ -451,9 +571,9 @@
       actionBar.innerHTML = `
         <div class="hide-prompt-box">
           <div class="hide-prompt-title">${promptText}</div>
-          <button type="button" id="btn-confirm-hide" class="btn btn-teal" style="min-width:190px;" ${
+          <button type="button" id="btn-confirm-hide" class="btn btn-teal ${room.golHolder ? 'btn-pulse-ready' : ''}" style="min-width:190px;" ${
             room.golHolder ? '' : 'disabled'
-          }>قایم کردم</button>
+          }>قایم کردم ✓</button>
         </div>
       `;
       $('btn-confirm-hide').onclick = () => {
@@ -477,6 +597,18 @@
       $('btn-cancel-pick').onclick = () => {
         selectedGuessHand = null;
         renderGame(me);
+      };
+    } else if (room.phase === 'GUESSING' && iAmHiding) {
+      // Holder can trigger a cheeky bluff wiggle on a random closed hand!
+      actionBar.innerHTML = `
+        <button type="button" id="btn-bluff-wiggle" class="btn btn-kraft btn-sm">🎭 بلوف بزن (لرزش دست)</button>
+      `;
+      $('btn-bluff-wiggle').onclick = () => {
+        const myClosed = ['right', 'left'].filter((h) => !room.openedHands.includes(`${me.id}:${h}`));
+        if (myClosed.length > 0) {
+          const pick = myClosed[Math.floor(Math.random() * myClosed.length)];
+          send({ type: 'bluff_hand', playerId: me.id, hand: pick });
+        }
       };
     } else {
       actionBar.innerHTML = '';
@@ -540,15 +672,31 @@
       return;
     }
 
-    const myCards = room.cards[me.team] || { double: 0, burnPooch: 0, swapHand: 0 };
+    const myCards = room.cards[me.team] || {
+      double: 0,
+      burnPooch: 0,
+      swapHand: 0,
+      timeCut: 0,
+      dizzy: 0,
+      defuse: 0,
+      cutHand: 0,
+      eagleEye: 0,
+    };
+    const shahLocked = !!room.isShahGolRound || !!room.pendingCard;
     const canDouble =
+      !shahLocked &&
       myCards.double > 0 &&
       !room.doubleUsedThisRound &&
       room.poochCount === 0 &&
       (room.phase === 'HIDING' || room.phase === 'GUESSING');
 
-    const canBurn = myCards.burnPooch > 0 && room.phase === 'GUESSING' && iAmGuessing && closedCount > 2;
+    const canBurn = !shahLocked && myCards.burnPooch > 0 && room.phase === 'GUESSING' && iAmGuessing && closedCount > 2;
+    const canCut = !shahLocked && myCards.cutHand > 0 && room.phase === 'GUESSING' && iAmGuessing && closedCount > 2;
+    const canEagle = !shahLocked && myCards.eagleEye > 0 && room.phase === 'GUESSING' && iAmGuessing && closedCount >= 2;
+    const canTime = !shahLocked && myCards.timeCut > 0 && (room.phase === 'HIDING' || room.phase === 'GUESSING');
+    const canDizzy = !shahLocked && myCards.dizzy > 0 && room.phase === 'GUESSING' && iAmHiding && closedCount >= 2;
     const canSwap =
+      !shahLocked &&
       myCards.swapHand > 0 &&
       !room.swapUsedThisRound &&
       room.phase === 'GUESSING' &&
@@ -556,15 +704,19 @@
       room.poochCount >= 1 &&
       closedCount >= 2;
 
-    // Show the 2 role-appropriate comic cards stacked vertically on the right edge (EXACT APK!)
     const cardsToShow = iAmHiding
       ? [
-          { action: 'double', infoKey: 'double_holder', qty: myCards.double, enabled: canDouble },
-          { action: 'swapHand', infoKey: 'swapHand', qty: myCards.swapHand, enabled: canSwap },
+          { action: 'swapHand', infoKey: 'swapHand', qty: myCards.swapHand || 0, enabled: canSwap },
+          { action: 'dizzy', infoKey: 'dizzy', qty: myCards.dizzy || 0, enabled: canDizzy },
+          { action: 'timeCut', infoKey: 'timeCut', qty: myCards.timeCut || 0, enabled: canTime },
+          { action: 'double', infoKey: 'double_holder', qty: myCards.double || 0, enabled: canDouble },
         ]
       : [
-          { action: 'burnPooch', infoKey: 'burnPooch', qty: myCards.burnPooch, enabled: canBurn },
-          { action: 'double', infoKey: 'double_guesser', qty: myCards.double, enabled: canDouble },
+          { action: 'burnPooch', infoKey: 'burnPooch', qty: myCards.burnPooch || 0, enabled: canBurn },
+          { action: 'cutHand', infoKey: 'cutHand', qty: myCards.cutHand || 0, enabled: canCut },
+          { action: 'eagleEye', infoKey: 'eagleEye', qty: myCards.eagleEye || 0, enabled: canEagle },
+          { action: 'timeCut', infoKey: 'timeCut', qty: myCards.timeCut || 0, enabled: canTime },
+          { action: 'double', infoKey: 'double_guesser', qty: myCards.double || 0, enabled: canDouble },
         ];
 
     dock.innerHTML = cardsToShow
@@ -650,24 +802,31 @@
     let cls = 'hand-slot';
     let svg = '';
     let disabled = true;
+    const isCut = (room.cutHands || []).includes(key);
+    const isBluffing = room.bluffHand && room.bluffHand.key === key && Date.now() - room.bluffHand.ts < 2400;
+    const isEagleSafe = room.eagleSafePlayerId && room.eagleSafePlayerId === player.id && !iAmHiding;
 
-    if (isRevealed) {
+    if (isCut) {
+      svg = window.HandsArt.choppedBone ? window.HandsArt.choppedBone(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
+      cls += ' opened-pooch cut-bone-hand';
+    } else if (isRevealed) {
       svg = isGol ? window.HandsArt.openGol(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
       if (!isGol) cls += ' opened-pooch';
     } else if (isOpened) {
       svg = window.HandsArt.openPooch(sleeveColor);
       cls += ' opened-pooch';
     } else if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
-      // EXACT APK (card play(Farib).png): Open palms during Hiding, selected palm holds Gol + white sticker outline!
       disabled = false;
       svg = isGol ? window.HandsArt.openGol(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
-      if (isGol) cls += ' selected-hand';
+      cls += isGol ? ' selected-hand' : ' hand-attention-pulse';
     } else {
       const showSecretGol = iAmHiding && isGol;
       svg = window.HandsArt.fist(sleeveColor, showSecretGol);
+      if (isBluffing) cls += ' hand-bluff-wiggle';
+      if (isEagleSafe) cls += ' eagle-safe-hand';
       if (room.phase === 'GUESSING' && iAmGuessing) {
         disabled = false;
-        if (isSelectedGuess) cls += ' selected-hand';
+        cls += isSelectedGuess ? ' selected-hand' : ' hand-attention-pulse';
       }
     }
 
@@ -869,10 +1028,40 @@
             enableCards: $('opt-cards').checked,
             enableTakzarb: $('opt-takzarb').checked,
             enableShahGol: $('opt-shahgol').checked,
+            blitz: !!($('opt-blitz') && $('opt-blitz').checked),
+            vsBot: false,
           },
         });
       });
     });
+
+    if ($('btn-play-vs-bot')) {
+      $('btn-play-vs-bot').addEventListener('click', () => {
+        const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
+        window.SFX.click();
+        send({
+          type: 'create_room',
+          name,
+          avatar: selectedAvatar,
+          settings: {
+            mode: '1v1',
+            targetScore: selectedTargetScore,
+            enableCards: $('opt-cards').checked,
+            enableTakzarb: $('opt-takzarb').checked,
+            enableShahGol: $('opt-shahgol').checked,
+            blitz: !!($('opt-blitz') && $('opt-blitz').checked),
+            vsBot: true,
+          },
+        });
+      });
+    }
+
+    if ($('btn-defuse-now')) {
+      $('btn-defuse-now').addEventListener('click', () => {
+        window.SFX.defuse();
+        send({ type: 'defuse_card' });
+      });
+    }
 
     // Join Room Modal
     $('btn-join-room').addEventListener('click', () => {

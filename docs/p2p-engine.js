@@ -51,7 +51,7 @@
     return out;
   }
 
-  const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3 };
+  const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3, tournament: 2 };
 
   function genId() {
     return 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -65,7 +65,17 @@
   }
 
   function createInitialCards(enabled) {
-    return { double: enabled ? 1 : 0, burnPooch: enabled ? 1 : 0, swapHand: enabled ? 1 : 0 };
+    const n = enabled ? 1 : 0;
+    return {
+      double: n,
+      burnPooch: n,
+      swapHand: n,
+      timeCut: n,
+      dizzy: n,
+      defuse: n,
+      cutHand: n,
+      eagleEye: n,
+    };
   }
 
   function otherTeam(t) {
@@ -82,6 +92,10 @@
       this.onMessage = null;
       this.onStatus = null;
       this.joinTimer = null;
+      this.turnTimerHandle = null;
+      this.pendingCardTimer = null;
+      this.botTimerHandle = null;
+      this.botBluffHandle = null;
 
       // Guaranteed WSS G.711 Voice Chat (zero NAT/TURN/WebRTC failures!)
       this.voiceActive = false;
@@ -241,24 +255,32 @@
     // HOST MODE
     // ============================================================
     async _startAsHost(msg) {
-      if (this.onStatus) this.onStatus(false, 'در حال ساخت اتاق...');
+      const settings = msg.settings || {};
+      const vsBot = !!settings.vsBot;
+      const blitz = !!settings.blitz;
+      const mode = vsBot ? '1v1' : MODE_TEAM_SIZE[settings.mode] ? settings.mode : '2v2';
+      const targetScore = [3, 5, 7, 9, 11].includes(Number(settings.targetScore))
+        ? Number(settings.targetScore)
+        : mode === 'tournament'
+          ? 3
+          : 9;
+      const enableCards = settings.enableCards !== false;
+      const enableTakzarb = settings.enableTakzarb !== false;
+      const enableShahGol = settings.enableShahGol !== false;
+
+      if (!vsBot) {
+        if (this.onStatus) this.onStatus(false, 'در حال ساخت اتاق...');
+      }
       try {
-        const c = await this._connectBroker();
-        const code = genCode();
+        const code = vsBot ? 'BOT1' : genCode();
         this.roomCode = code;
         this.isHost = true;
 
-        c.subscribe(this._topicToHost(code));
-        c.subscribe(this._topicVoice(code));
-
-        const settings = msg.settings || {};
-        const mode = MODE_TEAM_SIZE[settings.mode] ? settings.mode : '2v2';
-        const targetScore = [5, 7, 9, 11].includes(Number(settings.targetScore))
-          ? Number(settings.targetScore)
-          : 9;
-        const enableCards = settings.enableCards !== false;
-        const enableTakzarb = settings.enableTakzarb !== false;
-        const enableShahGol = settings.enableShahGol !== false;
+        if (!vsBot) {
+          const c = await this._connectBroker();
+          c.subscribe(this._topicToHost(code));
+          c.subscribe(this._topicVoice(code));
+        }
 
         const hostPlayer = {
           id: this.myId,
@@ -267,7 +289,21 @@
           team: 'A',
           voiceActive: false,
           muted: false,
+          isBot: false,
         };
+
+        const players = [hostPlayer];
+        if (vsBot) {
+          players.push({
+            id: 'bot_ai_1',
+            name: 'ربات کل‌کل‌باز',
+            avatar: '4',
+            team: 'B',
+            voiceActive: false,
+            muted: false,
+            isBot: true,
+          });
+        }
 
         this.room = {
           code,
@@ -279,9 +315,11 @@
             enableCards,
             enableTakzarb,
             enableShahGol,
+            blitz,
+            vsBot,
           },
           phase: 'LOBBY',
-          players: [hostPlayer],
+          players,
           scores: { A: 0, B: 0 },
           cards: {
             A: createInitialCards(enableCards),
@@ -291,10 +329,18 @@
           golTeam: 'A',
           golHolder: null,
           openedHands: [],
+          cutHands: [],
           poochCount: 0,
           roundMultiplier: 1,
           doubleUsedThisRound: false,
           swapUsedThisRound: false,
+          dizzyNonce: 0,
+          eagleSafePlayerId: null,
+          bluffHand: null,
+          pendingCard: null,
+          turnDeadline: null,
+          turnDurationSec: 0,
+          tournament: null,
           lastEvent: null,
           roundResult: null,
           winnerTeam: null,
@@ -302,7 +348,11 @@
         };
 
         this._broadcastState();
-        this._broadcastSystemChat(`اتاق ${code} ساخته شد. لینک دعوت را برای دوستانتان بفرستید!`);
+        if (vsBot) {
+          this._handleHostAction(this.myId, { type: 'start_game' });
+        } else {
+          this._broadcastSystemChat(`اتاق ${code} ساخته شد. لینک دعوت را برای دوستانتان بفرستید!`);
+        }
       } catch {
         this._emitLocal({ type: 'error', message: 'اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.' });
         if (this.onStatus) this.onStatus(true, '● آماده (اتصال سریع موبایل و دسکتاپ)');
@@ -387,16 +437,144 @@
         guessingTeam: otherTeam(r.golTeam),
         golHolder: revealGol ? r.golHolder : null,
         openedHands: r.openedHands,
+        cutHands: r.cutHands || [],
         poochCount: r.poochCount,
         roundMultiplier: r.roundMultiplier,
         doubleUsedThisRound: r.doubleUsedThisRound,
         swapUsedThisRound: r.swapUsedThisRound,
+        dizzyNonce: r.dizzyNonce || 0,
+        eagleSafePlayerId: r.eagleSafePlayerId || null,
+        bluffHand: r.bluffHand || null,
+        pendingCard: r.pendingCard || null,
+        turnDeadline: r.turnDeadline || null,
+        turnDurationSec: r.turnDurationSec || 0,
+        tournament: r.tournament || null,
         shahGol: { A: this._isShahGol('A'), B: this._isShahGol('B') },
+        isShahGolRound: this._isShahGol('A') || this._isShahGol('B'),
         lastEvent: r.lastEvent,
         roundResult: r.roundResult,
         winnerTeam: r.winnerTeam,
         stats: r.stats,
       };
+    }
+
+    _clearHostTimers() {
+      if (this.turnTimerHandle) {
+        clearTimeout(this.turnTimerHandle);
+        this.turnTimerHandle = null;
+      }
+      if (this.pendingCardTimer) {
+        clearTimeout(this.pendingCardTimer);
+        this.pendingCardTimer = null;
+      }
+      if (this.botTimerHandle) {
+        clearTimeout(this.botTimerHandle);
+        this.botTimerHandle = null;
+      }
+      if (this.botBluffHandle) {
+        clearTimeout(this.botBluffHandle);
+        this.botBluffHandle = null;
+      }
+    }
+
+    _startTurnTimer(seconds) {
+      if (!this.isHost || !this.room) return;
+      if (this.turnTimerHandle) clearTimeout(this.turnTimerHandle);
+      const sec = Math.max(4, Math.round(seconds));
+      this.room.turnDurationSec = sec;
+      this.room.turnDeadline = Date.now() + sec * 1000;
+      this.turnTimerHandle = setTimeout(() => {
+        this.turnTimerHandle = null;
+        this._onTurnTimeout();
+      }, sec * 1000 + 250);
+    }
+
+    _onTurnTimeout() {
+      const r = this.room;
+      if (!r || !this.isHost) return;
+      if (r.pendingCard) return; // paused during 5s defuse window
+
+      if (r.phase === 'HIDING') {
+        const guessingTeam = otherTeam(r.golTeam);
+        const pts = 1 * r.roundMultiplier;
+        this._finishRound({
+          winnerTeam: guessingTeam,
+          points: pts,
+          reason: `⏰ وقت قایم کردن گل تمام شد! ${pts} امتیاز جریمه به ${guessingTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'} رسید!`,
+          isTakzarb: false,
+          nextGolTeam: guessingTeam,
+        });
+      } else if (r.phase === 'GUESSING') {
+        const pts = 1 * r.roundMultiplier;
+        this._finishRound({
+          winnerTeam: r.golTeam,
+          points: pts,
+          reason: `⏰ وقت حدس زدن تمام شد! ${pts} امتیاز به ${r.golTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'} رسید!`,
+          isTakzarb: false,
+          nextGolTeam: r.golTeam,
+        });
+      } else if (r.phase === 'SWAPPING') {
+        r.phase = 'GUESSING';
+        r.lastEvent = { kind: 'swap_done', text: '⏰ وقت جابه‌جایی تمام شد! نوبت حدس تیم جوینده است.' };
+        this._startTurnTimer(r.settings.blitz ? 15 : 45);
+        this._broadcastState();
+        this._scheduleBotTurn();
+      }
+    }
+
+    _scheduleBotTurn() {
+      const r = this.room;
+      if (!r || !r.settings.vsBot || !this.isHost) return;
+      if (this.botTimerHandle) clearTimeout(this.botTimerHandle);
+      if (this.botBluffHandle) clearTimeout(this.botBluffHandle);
+      const bot = r.players.find((p) => p.isBot);
+      if (!bot) return;
+
+      // Bot reactive Defuser if human played a card
+      if (r.pendingCard && r.pendingCard.byTeam !== bot.team && r.cards[bot.team].defuse > 0) {
+        if (Math.random() < 0.45) {
+          this.botTimerHandle = setTimeout(() => {
+            if (this.room && this.room.pendingCard) {
+              this._handleHostAction(bot.id, { type: 'defuse_card' });
+            }
+          }, 1400 + Math.random() * 1400);
+        }
+        return;
+      }
+
+      if (r.phase === 'HIDING' && r.golTeam === bot.team) {
+        const delay = r.settings.blitz ? 1100 : 1800 + Math.random() * 1100;
+        this.botTimerHandle = setTimeout(() => {
+          if (!this.room || this.room.phase !== 'HIDING' || this.room.golTeam !== bot.team) return;
+          const hand = Math.random() < 0.5 ? 'right' : 'left';
+          this._handleHostAction(bot.id, { type: 'select_gol', playerId: bot.id, hand });
+          setTimeout(() => {
+            if (this.room && this.room.phase === 'HIDING') {
+              this._handleHostAction(bot.id, { type: 'confirm_hide' });
+            }
+          }, 450);
+        }, delay);
+      } else if (r.phase === 'GUESSING' && r.golTeam === bot.team) {
+        // Bot occasionally sends a bluff wiggle on a fist!
+        this.botBluffHandle = setTimeout(() => {
+          if (!this.room || this.room.phase !== 'GUESSING' || this.room.golTeam !== bot.team) return;
+          if (Math.random() < 0.65) {
+            const hand = Math.random() < 0.5 ? 'right' : 'left';
+            this._handleHostAction(bot.id, { type: 'bluff_hand', playerId: bot.id, hand });
+          }
+        }, 2500 + Math.random() * 2500);
+      } else if (r.phase === 'GUESSING' && otherTeam(r.golTeam) === bot.team) {
+        const delay = r.settings.blitz ? 1500 : 2100 + Math.random() * 1500;
+        this.botTimerHandle = setTimeout(() => {
+          if (!this.room || this.room.phase !== 'GUESSING' || otherTeam(this.room.golTeam) !== bot.team) return;
+          const closed = this._getClosedHands(this.room.golTeam);
+          if (closed.length === 0) return;
+          const pick = closed[Math.floor(Math.random() * closed.length)];
+          const [pid, hand] = pick.split(':');
+          const callGol = closed.length <= 2 || Math.random() < 0.58;
+          this._handleHostAction(bot.id, { type: callGol ? 'guess_gol' : 'guess_pooch', playerId: pid, hand });
+        }, delay);
+      }
     }
 
     _broadcastState() {
@@ -470,21 +648,37 @@
 
     _startNewRound() {
       const r = this.room;
+      this._clearHostTimers();
       r.round += 1;
       r.phase = 'HIDING';
       r.golHolder = null;
       r.openedHands = [];
+      r.cutHands = [];
       r.poochCount = 0;
       r.roundMultiplier = 1;
       r.doubleUsedThisRound = false;
       r.swapUsedThisRound = false;
+      r.eagleSafePlayerId = null;
+      r.bluffHand = null;
+      r.pendingCard = null;
       r.roundResult = null;
-      r.lastEvent = { kind: 'round_start', text: `راند ${r.round} شروع شد — نوبت مخفی کردن گل!` };
+      const isShah = this._isShahGol('A') || this._isShahGol('B');
+      r.lastEvent = {
+        kind: isShah ? 'shahgol_start' : 'round_start',
+        text: isShah
+          ? `👑 شاه‌گل! کارت‌ها قفل شدند — نوبت مخفی کردن گل!`
+          : `راند ${r.round} شروع شد — نوبت مخفی کردن گل!`,
+      };
+      this._startTurnTimer(r.settings.blitz ? 6 : 15);
       this._broadcastState();
+      this._scheduleBotTurn();
     }
 
     _finishRound({ winnerTeam, points, reason, isTakzarb = false, nextGolTeam }) {
       const r = this.room;
+      this._clearHostTimers();
+      r.turnDeadline = null;
+      r.pendingCard = null;
       r.stats.roundsPlayed += 1;
       if (isTakzarb) r.stats.takzarbCount[winnerTeam] += 1;
 
@@ -514,6 +708,82 @@
         r.lastEvent = { kind: 'round_end', text: reason };
       }
       this._broadcastState();
+    }
+
+    _executeCardEffect(card, team, playerName) {
+      const r = this.room;
+      if (!r) return;
+
+      if (card === 'double') {
+        r.roundMultiplier = 2;
+        r.doubleUsedThisRound = true;
+        r.lastEvent = { kind: 'card_double', text: `⚡ ${playerName} کارت «دوبل ۲×» را فعال کرد! امتیاز این راند ۲ برابر شد!` };
+      } else if (card === 'burnPooch') {
+        const closed = this._getClosedHands(r.golTeam);
+        const golKey = `${r.golHolder.playerId}:${r.golHolder.hand}`;
+        const empties = closed.filter((k) => k !== golKey);
+        if (empties.length >= 1) {
+          const burnKey = empties[Math.floor(Math.random() * empties.length)];
+          r.openedHands.push(burnKey);
+          r.poochCount += 1;
+          r.lastEvent = { kind: 'card_burn', handKey: burnKey, text: `🔥 ${playerName} کارت «جفت پوچ» زد! یک دست پوچ باز شد.` };
+        }
+      } else if (card === 'cutHand') {
+        const closed = this._getClosedHands(r.golTeam);
+        const golKey = `${r.golHolder.playerId}:${r.golHolder.hand}`;
+        const empties = closed.filter((k) => k !== golKey);
+        if (empties.length >= 1) {
+          const cutKey = empties[Math.floor(Math.random() * empties.length)];
+          r.openedHands.push(cutKey);
+          if (!r.cutHands) r.cutHands = [];
+          r.cutHands.push(cutKey);
+          r.poochCount += 1;
+          r.lastEvent = { kind: 'card_cut', handKey: cutKey, text: `🦴 ${playerName} کارت «قطع دست» زد! یک دست حریف از دور خارج شد!` };
+        }
+      } else if (card === 'swapHand') {
+        r.swapUsedThisRound = true;
+        r.phase = 'SWAPPING';
+        r.lastEvent = { kind: 'card_swap', text: `🔀 ${playerName} کارت «فریب» زد! تیم گل‌دار در حال جابه‌جایی گل است...` };
+        this._startTurnTimer(r.settings.blitz ? 7 : 12);
+      } else if (card === 'timeCut') {
+        const activeTeam = r.phase === 'HIDING' || r.phase === 'SWAPPING' ? r.golTeam : otherTeam(r.golTeam);
+        const remSec = r.turnDeadline ? Math.max(4, Math.ceil((r.turnDeadline - Date.now()) / 1000)) : 20;
+        if (team === activeTeam) {
+          const nextSec = remSec + 15;
+          this._startTurnTimer(nextSec);
+          r.lastEvent = { kind: 'card_time', text: `⏱️ ${playerName} کارت «زمان» زد! +۱۵ ثانیه وقت اضافه گرفت!` };
+        } else {
+          const nextSec = Math.max(8, Math.floor(remSec / 2));
+          this._startTurnTimer(nextSec);
+          r.lastEvent = { kind: 'card_time', text: `⏱️ ${playerName} کارت «زمان» زد! وقت حریف نصف شد (${nextSec} ثانیه)!` };
+        }
+      } else if (card === 'dizzy') {
+        r.dizzyNonce = (r.dizzyNonce || 0) + 1;
+        r.lastEvent = { kind: 'card_dizzy', text: `🌀 ${playerName} کارت «سرگیجه» زد! دست‌ها قاطی شدند!` };
+      } else if (card === 'eagleEye') {
+        const holderPlayers = this._getTeamPlayers(r.golTeam);
+        const safePlayers = holderPlayers.filter((p) => !r.golHolder || p.id !== r.golHolder.playerId);
+        if (safePlayers.length > 0) {
+          const safeP = safePlayers[Math.floor(Math.random() * safePlayers.length)];
+          r.eagleSafePlayerId = safeP.id;
+          r.lastEvent = { kind: 'card_eagle', text: `🦅 چشم عقاب! گل قطعاً پیش «${safeP.name}» نیست!` };
+        } else {
+          // 1v1 fallback: burn one safe empty hand hint
+          const closed = this._getClosedHands(r.golTeam);
+          const golKey = `${r.golHolder.playerId}:${r.golHolder.hand}`;
+          const empties = closed.filter((k) => k !== golKey);
+          if (empties.length >= 1) {
+            const safeKey = empties[0];
+            r.openedHands.push(safeKey);
+            r.poochCount += 1;
+            r.lastEvent = { kind: 'card_eagle', text: `🦅 چشم عقاب! یک دست پوچ حریف لو رفت!` };
+          }
+        }
+      }
+
+      if (r.lastEvent) this._broadcastSystemChat(r.lastEvent.text);
+      this._broadcastState();
+      this._scheduleBotTurn();
     }
 
     _handleHostAction(senderId, msg) {
@@ -584,6 +854,22 @@
           kind: wasSwap ? 'swap_done' : 'fists_ready',
           text: wasSwap ? 'تیم گل‌دار گل را مخفیانه جابه‌جا کرد! دوباره حدس بزنید.' : 'مشت‌ها آماده شد! نوبت حدس تیم جوینده است.',
         };
+        this._startTurnTimer(r.settings.blitz ? 15 : 45);
+        this._broadcastState();
+        this._scheduleBotTurn();
+        return;
+      }
+
+      if (type === 'bluff_hand') {
+        if (r.phase !== 'GUESSING' || player.team !== r.golTeam) return;
+        const target = r.players.find((p) => p.id === msg.playerId && p.team === r.golTeam);
+        const hand = msg.hand === 'left' ? 'left' : 'right';
+        if (!target) return;
+        const key = `${target.id}:${hand}`;
+        if (r.openedHands.includes(key)) return;
+        if (r.bluffHand && Date.now() - r.bluffHand.ts < 2200) return;
+        r.bluffHand = { key, ts: Date.now() };
+        r.lastEvent = { kind: 'bluff_wiggle', handKey: key, text: '🎭 یکی از مشت‌ها مشکوک تکون خورد!' };
         this._broadcastState();
         return;
       }
@@ -632,6 +918,7 @@
           text: `پوچ بود! دست ${hand === 'right' ? 'راست' : 'چپ'} ${target.name} خالی درآمد.`,
         };
         this._broadcastState();
+        this._scheduleBotTurn();
         return;
       }
 
@@ -673,42 +960,105 @@
         return;
       }
 
+      if (type === 'defuse_card') {
+        if (!r.pendingCard) return;
+        const team = player.team;
+        if (team === r.pendingCard.byTeam) return;
+        if (!r.cards[team] || r.cards[team].defuse <= 0) return;
+
+        if (this.pendingCardTimer) {
+          clearTimeout(this.pendingCardTimer);
+          this.pendingCardTimer = null;
+        }
+        const cancelled = r.pendingCard;
+        r.cards[team].defuse -= 1;
+        r.pendingCard = null;
+        r.lastEvent = {
+          kind: 'card_defused',
+          card: cancelled.card,
+          text: `💣 ${player.name} کارت حریف را با «خنثی‌ساز» باطل کرد!`,
+        };
+        this._broadcastSystemChat(r.lastEvent.text);
+        if (r.turnDeadline) {
+          const rem = Math.max(5, Math.ceil((r.turnDeadline - Date.now()) / 1000));
+          this._startTurnTimer(rem);
+        }
+        this._broadcastState();
+        this._scheduleBotTurn();
+        return;
+      }
+
       if (type === 'use_card') {
         if (!r.settings.enableCards) return;
+        if (this._isShahGol('A') || this._isShahGol('B')) {
+          this._sendToPlayer(senderId, { type: 'error', message: '👑 در راند شاه‌گل کارت‌ها قفل هستند!' });
+          return;
+        }
+        if (r.pendingCard) return;
+
         const card = msg.card;
         const team = player.team;
         if (!r.cards[team] || r.cards[team][card] <= 0) return;
 
-        if (card === 'double') {
-          if ((r.phase !== 'HIDING' && r.phase !== 'GUESSING') || r.poochCount > 0 || r.doubleUsedThisRound) return;
-          r.cards[team].double -= 1;
-          r.roundMultiplier = 2;
-          r.doubleUsedThisRound = true;
-          r.lastEvent = { kind: 'card_double', text: `⚡ ${player.name} کارت «دوبل ۲×» را فعال کرد!` };
-          this._broadcastSystemChat(r.lastEvent.text);
+        // Validate card preconditions before spending
+        const canPlay = (() => {
+          if (card === 'double') {
+            return (r.phase === 'HIDING' || r.phase === 'GUESSING') && r.poochCount === 0 && !r.doubleUsedThisRound;
+          }
+          if (card === 'burnPooch' || card === 'cutHand') {
+            if (r.phase !== 'GUESSING' || team !== otherTeam(r.golTeam)) return false;
+            const closed = this._getClosedHands(r.golTeam);
+            const golKey = `${r.golHolder.playerId}:${r.golHolder.hand}`;
+            const empties = closed.filter((k) => k !== golKey);
+            return empties.length >= 1 && closed.length > 2;
+          }
+          if (card === 'swapHand') {
+            return r.phase === 'GUESSING' && team === r.golTeam && !r.swapUsedThisRound && r.poochCount >= 1 && this._getClosedHands(r.golTeam).length >= 2;
+          }
+          if (card === 'timeCut') {
+            return (r.phase === 'HIDING' || r.phase === 'GUESSING') && !!r.turnDeadline;
+          }
+          if (card === 'dizzy') {
+            return r.phase === 'GUESSING' && team === r.golTeam && this._getClosedHands(r.golTeam).length >= 2;
+          }
+          if (card === 'eagleEye') {
+            return r.phase === 'GUESSING' && team === otherTeam(r.golTeam) && this._getClosedHands(r.golTeam).length >= 2;
+          }
+          return false;
+        })();
+
+        if (!canPlay) return;
+
+        // Spend the card now
+        r.cards[team][card] -= 1;
+
+        const enemyTeam = otherTeam(team);
+        const enemyHasDefuse = r.cards[enemyTeam] && r.cards[enemyTeam].defuse > 0;
+
+        if (enemyHasDefuse) {
+          // 5-second reactive Defuser counter window!
+          r.pendingCard = {
+            card,
+            byTeam: team,
+            byName: player.name,
+            expiresAt: Date.now() + 5000,
+          };
+          r.lastEvent = {
+            kind: 'card_pending',
+            card,
+            text: `⚡ ${player.name} کارت بازی کرد! ۵ ثانیه فرصت برای «خنثی‌ساز»...`,
+          };
           this._broadcastState();
-        } else if (card === 'burnPooch') {
-          if (r.phase !== 'GUESSING' || team !== otherTeam(r.golTeam)) return;
-          const closed = this._getClosedHands(r.golTeam);
-          const golKey = `${r.golHolder.playerId}:${r.golHolder.hand}`;
-          const empties = closed.filter((k) => k !== golKey);
-          if (empties.length < 1 || closed.length <= 2) return;
-          const burnKey = empties[Math.floor(Math.random() * empties.length)];
-          r.cards[team].burnPooch -= 1;
-          r.openedHands.push(burnKey);
-          r.poochCount += 1;
-          r.lastEvent = { kind: 'card_burn', handKey: burnKey, text: `🔥 ${player.name} کارت «جفت پوچ» زد! یک دست پوچ باز شد.` };
-          this._broadcastSystemChat(r.lastEvent.text);
-          this._broadcastState();
-        } else if (card === 'swapHand') {
-          if (r.phase !== 'GUESSING' || team !== r.golTeam || r.swapUsedThisRound) return;
-          if (r.poochCount < 1 || this._getClosedHands(r.golTeam).length < 2) return;
-          r.cards[team].swapHand -= 1;
-          r.swapUsedThisRound = true;
-          r.phase = 'SWAPPING';
-          r.lastEvent = { kind: 'card_swap', text: `🔀 تیم گل‌دار کارت «فریب» زد!` };
-          this._broadcastSystemChat(r.lastEvent.text);
-          this._broadcastState();
+          this._scheduleBotTurn();
+          this.pendingCardTimer = setTimeout(() => {
+            this.pendingCardTimer = null;
+            if (!this.room || !this.room.pendingCard) return;
+            const pending = this.room.pendingCard;
+            this.room.pendingCard = null;
+            this._executeCardEffect(pending.card, pending.byTeam, pending.byName);
+          }, 5000);
+        } else {
+          this._executeCardEffect(card, team, player.name);
         }
         return;
       }

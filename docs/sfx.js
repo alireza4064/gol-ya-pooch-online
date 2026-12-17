@@ -66,5 +66,21 @@
       tone(680, 0.09, 'sine', 0.12, 0);
       tone(920, 0.15, 'sine', 0.14, 0.07);
     },
+    tick() {
+      tone(880, 0.045, 'square', 0.06, 0);
+    },
+    yourTurn() {
+      tone(587.33, 0.09, 'triangle', 0.13, 0);
+      tone(880, 0.14, 'triangle', 0.15, 0.09);
+    },
+    defuse() {
+      tone(780, 0.08, 'sawtooth', 0.11, 0);
+      tone(420, 0.14, 'sawtooth', 0.12, 0.08);
+      tone(290, 0.18, 'triangle', 0.11, 0.17);
+    },
+    bluff() {
+      tone(440, 0.06, 'sine', 0.08, 0);
+      tone(510, 0.07, 'sine', 0.08, 0.06);
+    },
   };
 })();

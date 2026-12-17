@@ -64,9 +64,26 @@
       </svg>`;
   }
 
+  function buildChoppedBoneSVG(sleeveColor = '#3b7a6c') {
+    return `
+      <svg class="comic-hand-svg" width="110" height="155" viewBox="0 0 110 155" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Rolled-up sleeve -->
+        <path d="M26 0 L84 0 L88 38 C80 44, 30 44, 22 38 Z" fill="${sleeveColor}" stroke="#231f20" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M22 24 C36 30, 74 30, 88 24 L92 42 C74 49, 36 49, 18 42 Z" fill="${sleeveColor}" stroke="#231f20" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Stump forearm -->
+        <path d="M35 42 L75 42 L76 82 L34 82 Z" fill="#f7be8c" stroke="#231f20" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Cartoon red cut cross-section -->
+        <ellipse cx="55" cy="82" rx="21" ry="7" fill="#c93636" stroke="#231f20" stroke-width="2.8"/>
+        <!-- Cartoon white bone sticking out -->
+        <path d="M49 82 L49 124 C42 124, 38 131, 43 136 C47 140, 53 137, 55 133 C57 137, 63 140, 67 136 C72 131, 68 124, 61 124 L61 82 Z"
+              fill="#fffdf7" stroke="#231f20" stroke-width="3" stroke-linejoin="round"/>
+      </svg>`;
+  }
+
   window.HandsArt = {
     fist: buildFistSVG,
     openPooch: (sleeve) => buildOpenHandSVG(sleeve, false),
     openGol: (sleeve) => buildOpenHandSVG(sleeve, true),
+    choppedBone: buildChoppedBoneSVG,
   };
 })();
