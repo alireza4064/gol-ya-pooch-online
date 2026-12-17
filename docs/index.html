@@ -88,19 +88,31 @@
     </div>
   </section>
 
-  <!-- ==================== 3. CHOOSE MODE SCREEN (Choose Mode.png 1:1) ==================== -->
+  <!-- ==================== 3. CHOOSE MODE SCREEN (1v1, 2v2, 3v3 Multiplayer) ==================== -->
   <section id="view-mode" class="view">
     <button type="button" id="btn-mode-back" class="back-comic-btn img-back-btn" title="بازگشت">
       <img src="./assets/apk/btn-back.png" alt="بازگشت" />
     </button>
     <h2 class="mode-title">حالت بازی رو انتخاب کن!</h2>
 
-    <div class="mode-cards-row exact-two-modes">
+    <div class="mode-cards-row exact-multi-modes">
       <button type="button" class="mode-comic-card exact-mode-card" data-create-mode="1v1">
         <img src="./assets/apk/mode-1v1-card.jpg" alt="یک به یک" />
+        <span class="mode-players-pill">۲ نفره</span>
       </button>
-      <button type="button" class="mode-comic-card exact-mode-card" data-create-mode="3v3">
-        <img src="./assets/apk/mode-3v3-card.jpg" alt="سه به سه" />
+      <button type="button" class="mode-comic-card styled-multi-card" data-create-mode="2v2">
+        <div class="multi-card-art">
+          <img src="./assets/mode-1v1.png" alt="دو به دو" style="filter:hue-rotate(-18deg) saturate(1.15);" />
+        </div>
+        <div class="mode-comic-label">دو به دو</div>
+        <span class="mode-players-pill">۴ نفره تیمی</span>
+      </button>
+      <button type="button" class="mode-comic-card styled-multi-card" data-create-mode="3v3">
+        <div class="multi-card-art">
+          <img src="./assets/mode-3v3.png" alt="سه به سه" style="filter:saturate(1.35) contrast(1.04);" />
+        </div>
+        <div class="mode-comic-label">سه به سه</div>
+        <span class="mode-players-pill">۶ نفره تیمی</span>
       </button>
     </div>
 

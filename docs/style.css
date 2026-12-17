@@ -2019,27 +2019,88 @@ input[type="text"]:focus {
   transform: scale(0.9) rotate(-8deg);
 }
 
-.exact-two-modes {
-  gap: clamp(18px, 4vw, 44px);
+.exact-multi-modes {
+  gap: clamp(12px, 3vw, 32px);
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: center;
+}
+.exact-mode-card,
+.styled-multi-card {
+  position: relative;
+  width: clamp(148px, 22vw, 232px);
+  overflow: visible;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .exact-mode-card {
   padding: 0 !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  width: clamp(160px, 26vw, 270px);
-  overflow: visible;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .exact-mode-card img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
   border-radius: 6px;
   filter: drop-shadow(0 6px 0 rgba(24, 18, 12, 0.25));
 }
+.styled-multi-card {
+  padding: 0 !important;
+  background: #f8eed9;
+  border: 3.5px solid #18120c !important;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 0 rgba(24, 18, 12, 0.25);
+}
+.styled-multi-card .multi-card-art {
+  flex: 1;
+  background: repeating-conic-gradient(from 0deg, #f3ce8d 0deg 15deg, #982b2a 15deg 30deg);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 3px solid #18120c;
+  min-height: 150px;
+}
+.styled-multi-card .multi-card-art img {
+  width: 88%;
+  height: auto;
+  max-height: 175px;
+  object-fit: contain;
+  display: block;
+}
+.styled-multi-card .mode-comic-label {
+  background: #f8eed9;
+  color: #2f2923;
+  font-weight: 900;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  padding: 10px 6px;
+  text-align: center;
+}
+.mode-players-pill {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2f6c62;
+  color: #fff6e5;
+  border: 2.5px solid #18120c;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(24, 18, 12, 0.25);
+  z-index: 3;
+}
 .exact-mode-card:hover,
-.exact-mode-card:active {
+.exact-mode-card:active,
+.styled-multi-card:hover,
+.styled-multi-card:active {
   transform: translateY(-6px) scale(1.04) rotate(-1deg);
 }
 
@@ -2189,6 +2250,263 @@ input[type="text"]:focus {
   0% { transform: translateY(0px) rotate(-1.5deg); }
   100% { transform: translateY(-4px) rotate(1.5deg); }
 }
+
+/* ==================== LANDSCAPE ANDROID MULTIPLAYER (1v1 / 2v2 / 3v3) POLISH ==================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .exact-multi-modes {
+    gap: 14px;
+  }
+  .exact-mode-card,
+  .styled-multi-card {
+    width: clamp(128px, 21vw, 185px);
+  }
+  .styled-multi-card .multi-card-art {
+    min-height: 118px;
+  }
+  .styled-multi-card .multi-card-art img {
+    max-height: 122px;
+  }
+  .styled-multi-card .mode-comic-label {
+    padding: 6px 4px;
+    font-size: 0.96rem;
+  }
+  .mode-title {
+    margin-top: 8px;
+    margin-bottom: 14px;
+    font-size: 1.3rem;
+  }
+  .search-eyes-banner {
+    max-height: 78px;
+    margin-bottom: 6px;
+  }
+  .search-eyes-img {
+    height: 74px;
+  }
+}
+
+/* ==================== TELEGRAM & MOBILE PORTRAIT MODE POLISH ==================== */
+@media (orientation: portrait) {
+  /* 1. Loading Screen: show full 16:9 hands art cleanly over warm sunburst without cropping sides! */
+  .loading-screen {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(235, 218, 190, 0.25) 0%, rgba(72, 48, 32, 0.35) 100%),
+      repeating-conic-gradient(from 0deg at 50% 42%, #d8ccb8 0deg 12deg, #a6907e 12deg 24deg);
+    justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 20px;
+  }
+  .loading-exact-bg {
+    position: relative;
+    inset: auto;
+    width: min(96vw, 460px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 4px solid #18120c;
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(24, 18, 12, 0.35);
+    animation: splashArtMotionPortrait 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes splashArtMotionPortrait {
+    0% { transform: translateY(0px) rotate(-0.8deg) scale(1); }
+    100% { transform: translateY(-6px) rotate(0.8deg) scale(1.02); }
+  }
+  .loading-bottom-ui {
+    padding: 0 6px;
+    gap: 14px;
+  }
+  .loading-tip-scroll {
+    font-size: 0.92rem;
+    padding: 9px 22px;
+    max-width: 90vw;
+  }
+  .loading-bar-frame {
+    width: 90vw;
+    padding: 4px;
+  }
+  .loading-bar-track {
+    height: 24px;
+  }
+  .loading-bar-fist {
+    width: 42px;
+    right: -20px;
+  }
+
+  /* 2. Login Screen in Portrait */
+  #view-home {
+    padding: 18px 12px;
+    justify-content: center;
+  }
+  .home-wrap {
+    width: 100%;
+    max-width: 410px;
+  }
+  .welcome-ribbon {
+    font-size: clamp(1rem, 4.6vw, 1.35rem);
+    padding: 10px 16px;
+  }
+  .home-card {
+    padding: 16px 14px;
+  }
+  .avatar-picker {
+    gap: 6px;
+    justify-content: center;
+  }
+  .avatar-opt {
+    width: clamp(50px, 14.5vw, 64px);
+    height: clamp(50px, 14.5vw, 64px);
+  }
+
+  /* 3. Main Screen in Portrait */
+  #view-main {
+    padding: 72px 14px 24px;
+    justify-content: space-between;
+  }
+  .main-profile-corner {
+    top: 12px;
+    right: 12px;
+  }
+  .main-throne-hero {
+    width: min(240px, 64vw);
+  }
+  .main-start-btn {
+    min-width: min(240px, 72vw);
+  }
+  .main-bottom-left {
+    width: 100%;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* 4. Choose Mode Screen (1v1, 2v2, 3v3) in Portrait */
+  #view-mode {
+    padding: 62px 14px 24px;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+  .img-back-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 48px;
+    height: 48px;
+    z-index: 20;
+  }
+  .mode-title {
+    margin-top: 8px;
+    margin-bottom: 18px;
+    font-size: 1.35rem;
+    text-align: center;
+  }
+  .exact-multi-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(136px, 175px));
+    gap: 18px 14px;
+    justify-content: center;
+    width: 100%;
+  }
+  .exact-multi-modes > :nth-child(3) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .exact-mode-card,
+  .styled-multi-card {
+    width: 100%;
+    max-width: 175px;
+    min-height: 196px;
+  }
+  .styled-multi-card .multi-card-art {
+    min-height: 132px;
+  }
+  .styled-multi-card .multi-card-art img {
+    max-height: 134px;
+  }
+  .mode-options-strip {
+    margin-top: 18px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  /* 5. Lobby in Portrait */
+  .search-eyes-banner {
+    max-height: 82px;
+    margin-bottom: 8px;
+  }
+  .search-eyes-img {
+    height: 78px;
+  }
+  .invite-banner-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .invite-banner-row .btn {
+    width: 100%;
+  }
+
+  /* 6. Game Table in Portrait (1v1, 2v2, AND 3v3 6-hand support!) */
+  .hands-stage {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 6px;
+    min-height: 92px;
+  }
+  .player-hand-pair {
+    gap: 2px;
+  }
+  .pair-hands-row {
+    gap: 3px;
+  }
+  .hand-slot {
+    width: clamp(44px, 13.8vw, 66px);
+  }
+  .hand-slot .comic-hand-svg {
+    min-height: 64px;
+  }
+  .btn-apk-img {
+    width: clamp(114px, 37vw, 152px);
+  }
+  .role-intro-strip {
+    padding: 20px 16px;
+  }
+  .role-intro-strip h2 {
+    font-size: 1.7rem;
+  }
+  .role-intro-strip p {
+    font-size: 0.96rem;
+  }
+  .card-inspect-img {
+    width: min(56vw, 210px);
+  }
+  .card-inspect-title {
+    font-size: 1.45rem;
+  }
+
+  /* 7. Match Win / Lose Screens in Portrait: prevent side cropping! */
+  #result-modal.match-over-win {
+    background-color: #2a231c;
+    background-size: contain;
+    background-position: center 42%;
+  }
+  #result-modal.match-over-lose {
+    background-color: #292929;
+    background-size: contain;
+    background-position: center 42%;
+  }
+  #result-modal.match-over-win #modal-title,
+  #result-modal.match-over-lose #modal-title,
+  #result-modal.match-over-win #modal-desc,
+  #result-modal.match-over-lose #modal-desc {
+    display: block;
+    background: rgba(24, 18, 12, 0.72);
+    color: #fff6e5;
+    padding: 6px 18px;
+    border-radius: 10px;
+    border: 2px solid #e7be89;
+    margin-bottom: 10px;
+  }
+}
+
 
 
 
