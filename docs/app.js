@@ -169,13 +169,20 @@
     });
   }
 
+  let pendingFriendToInvite = null;
+  let activeIncomingInvite = null;
+
   function send(payload) {
+    if (window.Social && (payload.type === 'create_room' || payload.type === 'join_room')) {
+      payload = { ...payload, handle: window.Social.getAccount().handle };
+    }
     window.P2P.send(payload);
   }
 
   function handleMessage(msg) {
     if (msg.type === 'error') {
       setBusy(false);
+      pendingFriendToInvite = null;
       showToast(msg.message, true);
       return;
     }
@@ -184,6 +191,12 @@
       $('join-modal').classList.add('hidden');
       meId = msg.me;
       room = msg.room;
+      if (pendingFriendToInvite && room && room.code && window.Social) {
+        const target = pendingFriendToInvite;
+        pendingFriendToInvite = null;
+        window.Social.sendLiveInvite(target.handle, { roomCode: room.code, mode: room.settings.mode });
+        showToast(`🎮 پیشنهاد بازی برای ${target.displayName || target.handle} ارسال شد! (کد: ${room.code})`);
+      }
       renderAll();
       return;
     }
@@ -305,6 +318,19 @@
           window.SFX.lose();
           if (window.TGApp) window.TGApp.haptic('error');
         }
+      }
+      if (room.phase === 'GAME_OVER' && window.Social) {
+        const myScore = me.team === 'A' ? room.scores.A : room.scores.B;
+        const oppScore = me.team === 'A' ? room.scores.B : room.scores.A;
+        window.Social.recordMatch({
+          roomCode: room.code,
+          mode: room.settings.vsBot ? 'vsBot' : room.settings.mode,
+          myTeam: me.team,
+          won: room.winnerTeam === me.team,
+          myScore,
+          oppScore,
+          players: room.players,
+        });
       }
       lastPhase = room.phase;
     }
@@ -978,6 +1004,14 @@
       }
       localStorage.setItem('gyp_name', name);
       localStorage.setItem('gyp_avatar', selectedAvatar);
+      if (window.Social) {
+        const handleInput = $('input-handle') ? $('input-handle').value.trim() : '';
+        window.Social.updateAccount({
+          displayName: name,
+          avatar: selectedAvatar,
+          handle: handleInput || undefined,
+        });
+      }
       syncMainProfile();
 
       if (pendingInviteCode) {
@@ -1311,6 +1345,267 @@
     }, 95);
   }
 
+  function formatHistoryDate(ts) {
+    try {
+      return new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+    } catch {
+      return '';
+    }
+  }
+
+  function renderSocialHub() {
+    if (!window.Social) return;
+    const acc = window.Social.getAccount();
+    if ($('social-my-handle')) $('social-my-handle').textContent = `@${acc.handle}`;
+    if ($('acc-display-name')) $('acc-display-name').value = acc.displayName || '';
+    if ($('acc-handle')) $('acc-handle').value = acc.handle || '';
+    if ($('acc-tg-user')) $('acc-tg-user').value = acc.tgUsername || '';
+
+    const stats = acc.stats || { played: 0, wins: 0, losses: 0 };
+    if ($('account-stats-grid')) {
+      $('account-stats-grid').innerHTML = `
+        <div class="stat-chip"><strong>${toFaNum(stats.played)}</strong><span>کل بازی‌ها</span></div>
+        <div class="stat-chip win"><strong>${toFaNum(stats.wins)}</strong><span>بُرد</span></div>
+        <div class="stat-chip lose"><strong>${toFaNum(stats.losses)}</strong><span>باخت</span></div>
+      `;
+    }
+
+    // Friends list
+    const friendsListEl = $('friends-list');
+    if (friendsListEl) {
+      const friends = window.Social.getFriends();
+      if (friends.length === 0) {
+        friendsListEl.innerHTML = `<div class="social-empty">هنوز دوستی اضافه نکردی! آیدی دوستت رو بالا بزن یا از «تاریخچه بازی‌ها» به لیست دوستانت اضافه‌اش کن.</div>`;
+      } else {
+        friendsListEl.innerHTML = friends
+          .map(
+            (f) => `
+          <div class="social-item">
+            <div class="social-item-user">
+              <div class="corner-avatar-wrap sm"><img src="${avatarSrc(f.avatar)}" alt="" /></div>
+              <div>
+                <div class="social-item-name">${escapeHtml(f.displayName)} <span class="presence-dot ${f.online ? 'on' : ''}">${f.online ? '🟢 آنلاین' : '⚪ آفلاین'}</span></div>
+                <div class="social-item-sub" dir="ltr">@${escapeHtml(f.handle)}</div>
+              </div>
+            </div>
+            <div class="social-item-actions">
+              <button type="button" class="btn btn-teal btn-sm" data-invite-friend="${escapeHtml(f.handle)}">🎮 دعوت</button>
+              <button type="button" class="btn btn-kraft btn-sm" data-tg-friend="${escapeHtml(f.handle)}" title="ارسال پیام در تلگرام">✈️</button>
+              <button type="button" class="btn btn-cream btn-sm" data-del-friend="${escapeHtml(f.handle)}" title="حذف">✕</button>
+            </div>
+          </div>`
+          )
+          .join('');
+
+        friendsListEl.querySelectorAll('[data-invite-friend]').forEach((btn) => {
+          btn.onclick = () => {
+            const handle = btn.dataset.inviteFriend;
+            const friend = friends.find((x) => x.handle === handle);
+            if (!friend) return;
+            window.SFX.click();
+            $('social-modal').classList.add('hidden');
+            if (room && room.code && !room.settings.vsBot) {
+              window.Social.sendLiveInvite(friend.handle, { roomCode: room.code, mode: room.settings.mode });
+              showToast(`🎮 دعوت زنده برای ${friend.displayName} ارسال شد! (اتاق ${room.code})`);
+            } else {
+              pendingFriendToInvite = friend;
+              const name = $('input-name').value.trim() || acc.displayName || 'بازیکن';
+              setBusy(true);
+              send({
+                type: 'create_room',
+                name,
+                avatar: selectedAvatar,
+                settings: {
+                  mode: '1v1',
+                  targetScore: selectedTargetScore,
+                  enableCards: $('opt-cards').checked,
+                  enableTakzarb: $('opt-takzarb').checked,
+                  enableShahGol: $('opt-shahgol').checked,
+                  blitz: !!($('opt-blitz') && $('opt-blitz').checked),
+                },
+              });
+            }
+          };
+        });
+
+        friendsListEl.querySelectorAll('[data-tg-friend]').forEach((btn) => {
+          btn.onclick = () => {
+            const handle = btn.dataset.tgFriend;
+            const friend = friends.find((x) => x.handle === handle);
+            if (!friend) return;
+            const code = room && room.code && !room.settings.vsBot ? room.code : '';
+            if (code) {
+              window.Social.openTelegramInvite(friend, code);
+            } else {
+              showToast('اول یک اتاق بساز (یا دکمه 🎮 دعوت رو بزن) بعد روی ✈️ بزن تا لینک اتاق در تلگرام ارسال بشه!');
+            }
+          };
+        });
+
+        friendsListEl.querySelectorAll('[data-del-friend]').forEach((btn) => {
+          btn.onclick = () => {
+            window.Social.removeFriend(btn.dataset.delFriend);
+            renderSocialHub();
+          };
+        });
+      }
+    }
+
+    // Match History list
+    const histEl = $('history-list');
+    if (histEl) {
+      const history = window.Social.getHistory();
+      if (history.length === 0) {
+        histEl.innerHTML = `<div class="social-empty">هنوز هیچ بازی تمام‌شده‌ای ثبت نشده! یک دست بازی کن تا تاریخچه‌ات اینجا ذخیره بشه.</div>`;
+      } else {
+        histEl.innerHTML = history
+          .map((m) => {
+            const otherPlayers = (m.players || []).filter((p) => !p.isBot && p.handle && p.handle !== acc.handle);
+            const chips = otherPlayers
+              .map(
+                (p) =>
+                  `<button type="button" class="history-player-chip" data-add-hist-handle="${escapeHtml(p.handle)}" data-add-hist-name="${escapeHtml(p.name)}" data-add-hist-avatar="${escapeHtml(p.avatar)}">
+                    ➕ ${escapeHtml(p.name)} (@${escapeHtml(p.handle)})
+                  </button>`
+              )
+              .join('');
+            return `
+            <div class="history-card ${m.won ? 'won' : 'lost'}">
+              <div class="history-top">
+                <span class="history-badge">${m.won ? '🏆 بُرد' : '💀 باخت'}</span>
+                <span class="history-score">${toFaNum(m.myScore)} - ${toFaNum(m.oppScore)}</span>
+                <span class="history-meta">${escapeHtml(m.mode)} • اتاق ${escapeHtml(m.roomCode)} • ${formatHistoryDate(m.ts)}</span>
+              </div>
+              ${chips ? `<div class="history-players">${chips}</div>` : ''}
+            </div>`;
+          })
+          .join('');
+
+        histEl.querySelectorAll('[data-add-hist-handle]').forEach((btn) => {
+          btn.onclick = () => {
+            const res = window.Social.addFriend({
+              handle: btn.dataset.addHistHandle,
+              displayName: btn.dataset.addHistName,
+              avatar: btn.dataset.addHistAvatar,
+            });
+            showToast(res.ok ? `✅ ${btn.dataset.addHistName} به لیست دوستان اضافه شد!` : res.error, !res.ok);
+            renderSocialHub();
+          };
+        });
+      }
+    }
+  }
+
+  function initSocialUI() {
+    if (!window.Social) return;
+    const acc = window.Social.getAccount();
+    if ($('input-handle') && acc.handle) $('input-handle').value = acc.handle;
+    if ($('input-name') && !($('input-name').value) && acc.displayName) $('input-name').value = acc.displayName;
+
+    window.Social.init({
+      onUpdate: () => {
+        if ($('social-modal') && !$('social-modal').classList.contains('hidden')) {
+          renderSocialHub();
+        }
+      },
+      onIncomingInvite: (inv) => {
+        activeIncomingInvite = inv;
+        $('inv-from-avatar').src = avatarSrc(inv.fromAvatar);
+        $('inv-from-name').textContent = inv.fromName || `@${inv.fromHandle}`;
+        $('inv-from-meta').textContent = `دعوتت کرده به بازی ${inv.mode || '۱v۱'} (اتاق ${inv.roomCode})`;
+        $('incoming-invite-modal').classList.remove('hidden');
+        window.SFX.yourTurn();
+        if (window.TGApp) window.TGApp.haptic('success');
+      },
+    });
+
+    const openSocial = (tab = 'friends') => {
+      renderSocialHub();
+      $('social-tabs').querySelectorAll('.social-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.socialTab === tab);
+      });
+      ['friends', 'history', 'account'].forEach((t) => {
+        $(`social-pane-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      $('social-modal').classList.remove('hidden');
+    };
+
+    if ($('btn-open-social')) $('btn-open-social').onclick = () => openSocial('friends');
+    if ($('btn-lobby-invite-friends')) $('btn-lobby-invite-friends').onclick = () => openSocial('friends');
+    if ($('btn-close-social')) $('btn-close-social').onclick = () => $('social-modal').classList.add('hidden');
+
+    if ($('social-tabs')) {
+      $('social-tabs').querySelectorAll('.social-tab').forEach((btn) => {
+        btn.onclick = () => openSocial(btn.dataset.socialTab);
+      });
+    }
+
+    if ($('btn-copy-my-handle')) {
+      $('btn-copy-my-handle').onclick = async () => {
+        const h = window.Social.getAccount().handle;
+        try {
+          await navigator.clipboard.writeText(h);
+          showToast(`آیدی @${h} کپی شد! برای دوستت بفرست.`);
+        } catch {
+          showToast(`آیدی تو: @${h}`);
+        }
+      };
+    }
+
+    if ($('form-add-friend')) {
+      $('form-add-friend').onsubmit = (e) => {
+        e.preventDefault();
+        const raw = $('input-friend-handle').value.trim();
+        const res = window.Social.addFriend({ handle: raw });
+        if (!res.ok) {
+          showToast(res.error, true);
+          return;
+        }
+        $('input-friend-handle').value = '';
+        showToast(`✅ @${res.friend.handle} به لیست دوستان اضافه شد!`);
+        renderSocialHub();
+      };
+    }
+
+    if ($('btn-save-account')) {
+      $('btn-save-account').onclick = () => {
+        const updated = window.Social.updateAccount({
+          displayName: $('acc-display-name').value.trim(),
+          handle: $('acc-handle').value.trim(),
+          tgUsername: $('acc-tg-user').value.trim(),
+        });
+        $('input-name').value = updated.displayName;
+        if ($('input-handle')) $('input-handle').value = updated.handle;
+        syncMainProfile();
+        renderSocialHub();
+        showToast('✅ اطلاعات حساب ذخیره شد!');
+      };
+    }
+
+    if ($('btn-accept-invite')) {
+      $('btn-accept-invite').onclick = () => {
+        if (!activeIncomingInvite) return;
+        const code = activeIncomingInvite.roomCode;
+        activeIncomingInvite = null;
+        $('incoming-invite-modal').classList.add('hidden');
+        const currentAcc = window.Social.getAccount();
+        const name = $('input-name').value.trim() || currentAcc.displayName || 'بازیکن';
+        showView('view-main');
+        setBusy(true);
+        showToast(`در حال ورود به اتاق ${code}...`);
+        send({ type: 'join_room', name, avatar: selectedAvatar, code });
+      };
+    }
+
+    if ($('btn-decline-invite')) {
+      $('btn-decline-invite').onclick = () => {
+        activeIncomingInvite = null;
+        $('incoming-invite-modal').classList.add('hidden');
+      };
+    }
+  }
+
   runLoadingScreen();
   initUI();
+  initSocialUI();
 })();

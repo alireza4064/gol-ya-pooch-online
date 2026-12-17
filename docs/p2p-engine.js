@@ -285,6 +285,7 @@
         const hostPlayer = {
           id: this.myId,
           name: String(msg.name || '').trim().slice(0, 20) || 'میزبان',
+          handle: String(msg.handle || '').trim().slice(0, 24),
           avatar: String(msg.avatar || '3').slice(0, 4),
           team: 'A',
           voiceActive: false,
@@ -424,11 +425,13 @@
         players: r.players.map((p) => ({
           id: p.id,
           name: p.name,
+          handle: p.handle || '',
           team: p.team,
           avatar: p.avatar,
           voiceActive: !!p.voiceActive,
           muted: !!p.muted,
           isHost: p.id === r.hostId,
+          isBot: !!p.isBot,
         })),
         scores: r.scores,
         cards: r.cards,
@@ -608,12 +611,14 @@
       }
 
       const name = String(data.name || '').trim().slice(0, 20) || `بازیکن ${r.players.length + 1}`;
+      const handle = String(data.handle || '').trim().slice(0, 24);
       const avatar = String(data.avatar || '4').slice(0, 4);
       const team = this._getTeamPlayers('A').length <= this._getTeamPlayers('B').length ? 'A' : 'B';
 
       r.players.push({
         id: senderId,
         name,
+        handle,
         avatar,
         team,
         voiceActive: false,
@@ -1156,6 +1161,7 @@
             type: 'join_room',
             _from: this.myId,
             name: msg.name,
+            handle: msg.handle || '',
             avatar: msg.avatar,
             code,
           });

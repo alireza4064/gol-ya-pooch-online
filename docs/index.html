@@ -57,6 +57,9 @@
         <div class="setting-group">
           <input id="input-name" type="text" maxlength="20" placeholder="نام مستعار شما (مثلاً: چغک بی‌سر زبون)" autocomplete="off" />
         </div>
+        <div class="setting-group">
+          <input id="input-handle" type="text" maxlength="20" dir="ltr" placeholder="@username (آیدی یکتای دوستی)" autocomplete="off" />
+        </div>
 
         <button type="button" id="btn-login-continue" class="btn btn-teal btn-lg">
           ادامه
@@ -83,6 +86,7 @@
     </div>
 
     <div class="main-bottom-left">
+      <button type="button" id="btn-open-social" class="btn btn-kraft">👥 دوستان و تاریخچه</button>
       <button type="button" id="btn-open-join-modal" class="btn btn-kraft">ورود با کد اتاق</button>
       <button type="button" id="btn-open-help" class="btn btn-kraft">راهنما</button>
     </div>
@@ -194,6 +198,9 @@
           <div class="invite-banner-row">
             <button type="button" id="btn-invite-tg" class="btn btn-teal invite-main-btn">
               ✈️ دعوت دوستان در تلگرام
+            </button>
+            <button type="button" id="btn-lobby-invite-friends" class="btn btn-kraft">
+              👥 دعوت از لیست دوستان
             </button>
             <button type="button" id="btn-copy-code-only" class="btn btn-cream">
               📋 کپی کد <strong id="lobby-code-pill" style="direction:ltr;margin-right:4px;">----</strong>
@@ -402,10 +409,83 @@
     </div>
   </div>
 
+  <!-- ==================== SOCIAL HUB MODAL (Friends / Match History / Account) ==================== -->
+  <div id="social-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal social-modal-card">
+      <div class="social-modal-head">
+        <h2>👥 پروفایل، دوستان و تاریخچه</h2>
+        <button type="button" id="btn-close-social" class="btn btn-cream btn-sm">✕ بستن</button>
+      </div>
+
+      <div class="social-my-id-bar">
+        <span>آیدی دوستی تو:</span>
+        <strong id="social-my-handle" dir="ltr">@player</strong>
+        <button type="button" id="btn-copy-my-handle" class="btn btn-teal btn-sm">📋 کپی آیدی</button>
+      </div>
+
+      <div class="social-tabs" id="social-tabs">
+        <button type="button" class="social-tab active" data-social-tab="friends">👥 دوستان</button>
+        <button type="button" class="social-tab" data-social-tab="history">📜 تاریخچه بازی‌ها</button>
+        <button type="button" class="social-tab" data-social-tab="account">👤 حساب من</button>
+      </div>
+
+      <!-- TAB 1: FRIENDS -->
+      <div id="social-pane-friends" class="social-pane">
+        <form id="form-add-friend" class="add-friend-row">
+          <input id="input-friend-handle" type="text" maxlength="20" dir="ltr" placeholder="آیدی دوستت (مثلاً ali_4064)" autocomplete="off" />
+          <button type="submit" class="btn btn-teal btn-sm">➕ افزودن</button>
+        </form>
+        <div id="friends-list" class="social-list"></div>
+      </div>
+
+      <!-- TAB 2: HISTORY -->
+      <div id="social-pane-history" class="social-pane hidden">
+        <div id="history-list" class="social-list"></div>
+      </div>
+
+      <!-- TAB 3: ACCOUNT -->
+      <div id="social-pane-account" class="social-pane hidden">
+        <div class="account-stats-grid" id="account-stats-grid"></div>
+        <div class="setting-group">
+          <label class="social-label">نام نمایشی:</label>
+          <input id="acc-display-name" type="text" maxlength="20" />
+        </div>
+        <div class="setting-group">
+          <label class="social-label">آیدی کاربری یکتا (انگلیسی/عدد):</label>
+          <input id="acc-handle" type="text" maxlength="20" dir="ltr" />
+        </div>
+        <div class="setting-group">
+          <label class="social-label">آیدی تلگرام (اختیاری برای دعوت مستقیم):</label>
+          <input id="acc-tg-user" type="text" maxlength="24" dir="ltr" placeholder="@username" />
+        </div>
+        <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE INCOMING GAME INVITE MODAL (Android + Telegram + Web) ==================== -->
+  <div id="incoming-invite-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal incoming-invite-card">
+      <div class="incoming-invite-badge">🎮 دعوت زنده به بازی!</div>
+      <div class="incoming-invite-sender">
+        <div class="corner-avatar-wrap"><img id="inv-from-avatar" src="./assets/avatar-3.png" alt="" /></div>
+        <div>
+          <div id="inv-from-name" class="incoming-invite-name">دوستت</div>
+          <div id="inv-from-meta" class="incoming-invite-meta">دعوتت کرده به بازی ۱v۱</div>
+        </div>
+      </div>
+      <div class="incoming-invite-actions">
+        <button type="button" id="btn-accept-invite" class="btn btn-teal btn-lg btn-pulse-ready">✅ قبول و ورود سریع</button>
+        <button type="button" id="btn-decline-invite" class="btn btn-red">❌ رد</button>
+      </div>
+    </div>
+  </div>
+
   <div id="remote-audios" style="position:fixed;width:0;height:0;opacity:0;pointer-events:none;"></div>
 
   <script src="./telegram.js"></script>
   <script src="./android.js"></script>
+  <script src="./social.js"></script>
   <script src="./sfx.js"></script>
   <script src="./hands-svg.js"></script>
   <script src="./p2p-engine.js"></script>

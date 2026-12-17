@@ -133,6 +133,16 @@
         else helpModal.classList.add('hidden');
         return;
       }
+      const socialModal = document.getElementById('social-modal');
+      if (socialModal && !socialModal.classList.contains('hidden')) {
+        socialModal.classList.add('hidden');
+        return;
+      }
+      const inviteModal = document.getElementById('incoming-invite-modal');
+      if (inviteModal && !inviteModal.classList.contains('hidden')) {
+        inviteModal.classList.add('hidden');
+        return;
+      }
       const viewMode = document.getElementById('view-mode');
       if (viewMode && viewMode.classList.contains('active')) {
         const btn = document.getElementById('btn-mode-back');
