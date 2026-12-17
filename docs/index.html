@@ -121,11 +121,19 @@
     </div>
 
     <div class="mode-quick-bar">
-      <button type="button" id="btn-play-vs-bot" class="btn btn-kraft btn-sm">🤖 تمرین با ربات</button>
+      <label class="blitz-pill bot-mode-pill">
+        <input type="checkbox" id="opt-vs-bot" />
+        <span>🤖 بازی با ربات (۱v۱ / ۲v۲ / ۳v۳)</span>
+      </label>
+      <div class="bot-diff-group" id="bot-diff-select">
+        <button type="button" class="bot-diff-btn active" data-bot-diff="easy">🟢 آسان</button>
+        <button type="button" class="bot-diff-btn" data-bot-diff="hard">🔥 حرفه‌ای</button>
+      </div>
+      <button type="button" id="btn-play-vs-bot" class="btn btn-kraft btn-sm">🤖 شروع سریع با ربات</button>
       <button type="button" class="btn btn-cream btn-sm" data-create-mode="tournament">🏆 تورنمنت ۴ نفره</button>
       <label class="blitz-pill">
         <input type="checkbox" id="opt-blitz" />
-        <span>⚡ حالت سرعتی (Blitz)</span>
+        <span>⚡ سرعتی (Blitz)</span>
       </label>
     </div>
 
@@ -229,6 +237,13 @@
           </div>
 
           <div class="lobby-rules-summary" id="lobby-rules-summary"></div>
+
+          <div id="lobby-bot-bar" class="lobby-bot-bar hidden">
+            <span class="lobby-bot-label">🤖 پر کردن جای خالی با ربات:</span>
+            <button type="button" id="btn-add-bot-easy" class="btn btn-cream btn-sm">🟢 + ربات آسان</button>
+            <button type="button" id="btn-add-bot-hard" class="btn btn-kraft btn-sm">🔥 + ربات حرفه‌ای</button>
+            <button type="button" id="btn-remove-bot" class="btn btn-red btn-sm hidden">✕ حذف ربات</button>
+          </div>
 
           <div class="lobby-actions">
             <button type="button" id="btn-start-game" class="btn btn-teal btn-lg hidden">شروع بازی 🎲</button>

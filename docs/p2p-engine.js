@@ -52,6 +52,13 @@
   }
 
   const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3, tournament: 2 };
+  const BOT_PROFILES = [
+    { name: 'ربات کل‌کل‌باز', avatar: '4' },
+    { name: 'ربات مرموز', avatar: '5' },
+    { name: 'ربات چغک', avatar: '2' },
+    { name: 'ربات شاه‌گل', avatar: '1' },
+    { name: 'ربات فریب‌کار', avatar: '3' },
+  ];
 
   function genId() {
     return 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -269,11 +276,30 @@
     // ============================================================
     // HOST MODE
     // ============================================================
+    _createBotPlayer(team, difficulty = 'easy', existingPlayers = []) {
+      const usedNames = new Set(existingPlayers.map((p) => p.name));
+      const prof = BOT_PROFILES.find((b) => !usedNames.has(b.name)) || BOT_PROFILES[existingPlayers.length % BOT_PROFILES.length];
+      const diff = difficulty === 'hard' ? 'hard' : 'easy';
+      return {
+        id: 'bot_' + Math.random().toString(36).slice(2, 8),
+        name: `${prof.name}${diff === 'hard' ? ' 🔥' : ''}`,
+        handle: '',
+        avatar: prof.avatar,
+        team,
+        voiceActive: false,
+        muted: false,
+        isBot: true,
+        botDifficulty: diff,
+      };
+    }
+
     async _startAsHost(msg) {
       const settings = msg.settings || {};
       const vsBot = !!settings.vsBot;
       const blitz = !!settings.blitz;
-      const mode = vsBot ? '1v1' : MODE_TEAM_SIZE[settings.mode] ? settings.mode : '2v2';
+      const botDifficulty = settings.botDifficulty === 'hard' ? 'hard' : 'easy';
+      const mode = MODE_TEAM_SIZE[settings.mode] ? settings.mode : vsBot ? '1v1' : '2v2';
+      const teamSize = MODE_TEAM_SIZE[mode];
       const targetScore = [3, 5, 7, 9, 11].includes(Number(settings.targetScore))
         ? Number(settings.targetScore)
         : mode === 'tournament'
@@ -287,7 +313,7 @@
         if (this.onStatus) this.onStatus(false, 'در حال ساخت اتاق...');
       }
       try {
-        const code = vsBot ? 'BOT1' : genCode();
+        const code = vsBot ? 'BOT' + Math.floor(1 + Math.random() * 9) : genCode();
         this.roomCode = code;
         this.isHost = true;
 
@@ -310,15 +336,14 @@
 
         const players = [hostPlayer];
         if (vsBot) {
-          players.push({
-            id: 'bot_ai_1',
-            name: 'ربات کل‌کل‌باز',
-            avatar: '4',
-            team: 'B',
-            voiceActive: false,
-            muted: false,
-            isBot: true,
-          });
+          // Fill Team A remaining seats with Bot teammates (for 2v2 / 3v3!)
+          for (let i = 1; i < teamSize; i++) {
+            players.push(this._createBotPlayer('A', botDifficulty, players));
+          }
+          // Fill Team B seats with Bot opponents
+          for (let i = 0; i < teamSize; i++) {
+            players.push(this._createBotPlayer('B', botDifficulty, players));
+          }
         }
 
         this.room = {
@@ -326,13 +351,14 @@
           hostId: hostPlayer.id,
           settings: {
             mode,
-            teamSize: MODE_TEAM_SIZE[mode],
+            teamSize,
             targetScore,
             enableCards,
             enableTakzarb,
             enableShahGol,
             blitz,
             vsBot,
+            botDifficulty,
           },
           phase: 'LOBBY',
           players,
@@ -542,55 +568,184 @@
 
     _scheduleBotTurn() {
       const r = this.room;
-      if (!r || !r.settings.vsBot || !this.isHost) return;
+      if (!r || !this.isHost) return;
       if (this.botTimerHandle) clearTimeout(this.botTimerHandle);
       if (this.botBluffHandle) clearTimeout(this.botBluffHandle);
-      const bot = r.players.find((p) => p.isBot);
-      if (!bot) return;
 
-      // Bot reactive Defuser if human played a card
-      if (r.pendingCard && r.pendingCard.byTeam !== bot.team && r.cards[bot.team].defuse > 0) {
-        if (Math.random() < 0.45) {
-          this.botTimerHandle = setTimeout(() => {
-            if (this.room && this.room.pendingCard) {
-              this._handleHostAction(bot.id, { type: 'defuse_card' });
-            }
-          }, 1400 + Math.random() * 1400);
+      const allBots = r.players.filter((p) => p.isBot);
+      if (allBots.length === 0) return;
+
+      const isBotOnlyTeam = (team) => {
+        const members = this._getTeamPlayers(team);
+        return members.length > 0 && members.every((p) => p.isBot);
+      };
+
+      const getTeamDifficulty = (team) => {
+        const members = this._getTeamPlayers(team);
+        return members.some((p) => p.botDifficulty === 'hard') || r.settings.botDifficulty === 'hard'
+          ? 'hard'
+          : 'easy';
+      };
+
+      // 1. Reactive Defuser if opposing team is bot-controlled
+      if (r.pendingCard) {
+        const enemyTeam = otherTeam(r.pendingCard.byTeam);
+        if (isBotOnlyTeam(enemyTeam) && r.cards[enemyTeam] && r.cards[enemyTeam].defuse > 0) {
+          const diff = getTeamDifficulty(enemyTeam);
+          const defuseChance = diff === 'hard' ? 0.78 : 0.22;
+          const actor = this._getTeamPlayers(enemyTeam)[0];
+          if (actor && Math.random() < defuseChance) {
+            this.botTimerHandle = setTimeout(() => {
+              if (this.room && this.room.pendingCard) {
+                this._handleHostAction(actor.id, { type: 'defuse_card' });
+              }
+            }, diff === 'hard' ? 900 + Math.random() * 900 : 1800 + Math.random() * 1400);
+          }
         }
         return;
       }
 
-      if (r.phase === 'HIDING' && r.golTeam === bot.team) {
-        const delay = r.settings.blitz ? 1100 : 1800 + Math.random() * 1100;
+      // 2. Bot-only Holding team hides (or swaps) the Gol
+      if ((r.phase === 'HIDING' || r.phase === 'SWAPPING') && isBotOnlyTeam(r.golTeam)) {
+        const teamBots = this._getTeamPlayers(r.golTeam);
+        const diff = getTeamDifficulty(r.golTeam);
+        const actor = teamBots[0];
+        const delay = r.settings.blitz
+          ? diff === 'hard' ? 850 : 1200
+          : diff === 'hard' ? 1100 + Math.random() * 800 : 1900 + Math.random() * 1200;
+
         this.botTimerHandle = setTimeout(() => {
-          if (!this.room || this.room.phase !== 'HIDING' || this.room.golTeam !== bot.team) return;
-          const hand = Math.random() < 0.5 ? 'right' : 'left';
-          this._handleHostAction(bot.id, { type: 'select_gol', playerId: bot.id, hand });
-          setTimeout(() => {
-            if (this.room && this.room.phase === 'HIDING') {
-              this._handleHostAction(bot.id, { type: 'confirm_hide' });
-            }
-          }, 450);
-        }, delay);
-      } else if (r.phase === 'GUESSING' && r.golTeam === bot.team) {
-        // Bot occasionally sends a bluff wiggle on a fist!
-        this.botBluffHandle = setTimeout(() => {
-          if (!this.room || this.room.phase !== 'GUESSING' || this.room.golTeam !== bot.team) return;
-          if (Math.random() < 0.65) {
-            const hand = Math.random() < 0.5 ? 'right' : 'left';
-            this._handleHostAction(bot.id, { type: 'bluff_hand', playerId: bot.id, hand });
+          if (!this.room || (this.room.phase !== 'HIDING' && this.room.phase !== 'SWAPPING') || this.room.golTeam !== actor.team) return;
+          const closed = this._getClosedHands(actor.team);
+          if (closed.length === 0) return;
+
+          // Hard bot avoids repeating the same hand back-to-back & may play Double 2x!
+          let candidates = closed;
+          if (diff === 'hard' && this._lastBotGolKey && closed.length > 1) {
+            candidates = closed.filter((k) => k !== this._lastBotGolKey);
           }
-        }, 2500 + Math.random() * 2500);
-      } else if (r.phase === 'GUESSING' && otherTeam(r.golTeam) === bot.team) {
-        const delay = r.settings.blitz ? 1500 : 2100 + Math.random() * 1500;
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          this._lastBotGolKey = pick;
+          const [pid, hand] = pick.split(':');
+
+          if (diff === 'hard' && this.room.phase === 'HIDING' && !this.room.isShahGolRound && this.room.cards[actor.team].double > 0 && Math.random() < 0.28) {
+            this._handleHostAction(actor.id, { type: 'use_card', card: 'double' });
+          }
+
+          this._handleHostAction(actor.id, { type: 'select_gol', playerId: pid, hand });
+          setTimeout(() => {
+            if (this.room && (this.room.phase === 'HIDING' || this.room.phase === 'SWAPPING')) {
+              this._handleHostAction(actor.id, { type: 'confirm_hide' });
+            }
+          }, 420);
+        }, delay);
+        return;
+      }
+
+      // 3. Bot-only Holding team bluffs or plays Dizzy / Farib / TimeCut during GUESSING
+      if (r.phase === 'GUESSING' && isBotOnlyTeam(r.golTeam)) {
+        const teamBots = this._getTeamPlayers(r.golTeam);
+        const diff = getTeamDifficulty(r.golTeam);
+        const actor = teamBots[0];
+        this.botBluffHandle = setTimeout(() => {
+          if (!this.room || this.room.phase !== 'GUESSING' || this.room.golTeam !== actor.team) return;
+          const closed = this._getClosedHands(actor.team);
+          if (closed.length < 2) return;
+
+          // Hard bot strategically uses Farib (swapHand), Sargije (dizzy), or TimeCut!
+          if (diff === 'hard' && !this.room.isShahGolRound && !this.room.pendingCard) {
+            const c = this.room.cards[actor.team];
+            if (c.swapHand > 0 && !this.room.swapUsedThisRound && this.room.poochCount >= 1 && Math.random() < 0.55) {
+              this._handleHostAction(actor.id, { type: 'use_card', card: 'swapHand' });
+              return;
+            }
+            if (c.dizzy > 0 && Math.random() < 0.35) {
+              this._handleHostAction(actor.id, { type: 'use_card', card: 'dizzy' });
+              return;
+            }
+            if (c.timeCut > 0 && Math.random() < 0.3) {
+              this._handleHostAction(actor.id, { type: 'use_card', card: 'timeCut' });
+              return;
+            }
+          }
+
+          // Bluff wiggle (Hard bot prefers bluffing a non-Gol hand to bait!)
+          const bluffChance = diff === 'hard' ? 0.8 : 0.35;
+          if (Math.random() < bluffChance) {
+            const golKey = this.room.golHolder ? `${this.room.golHolder.playerId}:${this.room.golHolder.hand}` : '';
+            const decoy = diff === 'hard' ? closed.filter((k) => k !== golKey) : closed;
+            const pick = (decoy.length ? decoy : closed)[Math.floor(Math.random() * (decoy.length || closed.length))];
+            const [pid, hand] = pick.split(':');
+            this._handleHostAction(actor.id, { type: 'bluff_hand', playerId: pid, hand });
+          }
+        }, diff === 'hard' ? 1700 + Math.random() * 1400 : 2800 + Math.random() * 2000);
+        return;
+      }
+
+      // 4. Bot-only Guessing team uses smart cards & guesses!
+      const guessingTeam = otherTeam(r.golTeam);
+      if (r.phase === 'GUESSING' && isBotOnlyTeam(guessingTeam)) {
+        const teamBots = this._getTeamPlayers(guessingTeam);
+        const diff = getTeamDifficulty(guessingTeam);
+        const actor = teamBots[0];
+        const delay = r.settings.blitz
+          ? diff === 'hard' ? 1100 : 1600
+          : diff === 'hard' ? 1400 + Math.random() * 1000 : 2200 + Math.random() * 1600;
+
         this.botTimerHandle = setTimeout(() => {
-          if (!this.room || this.room.phase !== 'GUESSING' || otherTeam(this.room.golTeam) !== bot.team) return;
+          if (!this.room || this.room.phase !== 'GUESSING' || otherTeam(this.room.golTeam) !== actor.team) return;
           const closed = this._getClosedHands(this.room.golTeam);
           if (closed.length === 0) return;
-          const pick = closed[Math.floor(Math.random() * closed.length)];
+
+          // Hard bot strategically plays BurnPooch, CutHand, or EagleEye first!
+          if (!this.room.isShahGolRound && !this.room.pendingCard) {
+            const c = this.room.cards[actor.team];
+            const cardChance = diff === 'hard' ? 0.52 : 0.14;
+            if (Math.random() < cardChance) {
+              if (c.cutHand > 0 && closed.length > 2) {
+                this._handleHostAction(actor.id, { type: 'use_card', card: 'cutHand' });
+                return;
+              }
+              if (c.burnPooch > 0 && closed.length > 2) {
+                this._handleHostAction(actor.id, { type: 'use_card', card: 'burnPooch' });
+                return;
+              }
+              if (c.eagleEye > 0 && closed.length >= 2) {
+                this._handleHostAction(actor.id, { type: 'use_card', card: 'eagleEye' });
+                return;
+              }
+            }
+          }
+
+          // Filter out Eagle-Eye safe player if known!
+          let pool = closed;
+          if (this.room.eagleSafePlayerId) {
+            const filtered = closed.filter((k) => !k.startsWith(this.room.eagleSafePlayerId + ':'));
+            if (filtered.length > 0) pool = filtered;
+          }
+
+          // Hard bot is smarter: narrows down with Pooch when many hands remain, and has a sharper intuition on Gol!
+          const golKey = this.room.golHolder ? `${this.room.golHolder.playerId}:${this.room.golHolder.hand}` : '';
+          let pick = pool[Math.floor(Math.random() * pool.length)];
+          let callGol = pool.length <= 2 || Math.random() < 0.55;
+
+          if (diff === 'hard') {
+            if (pool.length >= 4 && Math.random() < 0.72) {
+              // Prefer picking a safe Pooch to eliminate hands safely
+              const empties = pool.filter((k) => k !== golKey);
+              pick = empties.length && Math.random() < 0.7 ? empties[Math.floor(Math.random() * empties.length)] : pick;
+              callGol = false;
+            } else {
+              // Go for the Gol with sharp intuition
+              callGol = true;
+              if (golKey && pool.includes(golKey) && Math.random() < 0.38) {
+                pick = golKey;
+              }
+            }
+          }
+
           const [pid, hand] = pick.split(':');
-          const callGol = closed.length <= 2 || Math.random() < 0.58;
-          this._handleHostAction(bot.id, { type: callGol ? 'guess_gol' : 'guess_pooch', playerId: pid, hand });
+          this._handleHostAction(actor.id, { type: callGol ? 'guess_gol' : 'guess_pooch', playerId: pid, hand });
         }, delay);
       }
     }
@@ -824,6 +979,40 @@
         }
         player.team = target;
         this._broadcastState();
+        return;
+      }
+
+      if (type === 'add_bot') {
+        if (r.phase !== 'LOBBY' || player.id !== r.hostId) return;
+        const diff = msg.difficulty === 'hard' ? 'hard' : 'easy';
+        let targetTeam = msg.team === 'A' || msg.team === 'B' ? msg.team : null;
+        if (!targetTeam) {
+          const aCount = this._getTeamPlayers('A').length;
+          const bCount = this._getTeamPlayers('B').length;
+          targetTeam = bCount <= aCount ? 'B' : 'A';
+        }
+        if (this._getTeamPlayers(targetTeam).length >= r.settings.teamSize) {
+          const alt = otherTeam(targetTeam);
+          if (this._getTeamPlayers(alt).length >= r.settings.teamSize) {
+            this._sendToPlayer(senderId, { type: 'error', message: 'ظرفیت اتاق تکمیل است!' });
+            return;
+          }
+          targetTeam = alt;
+        }
+        const bot = this._createBotPlayer(targetTeam, diff, r.players);
+        r.players.push(bot);
+        this._broadcastState();
+        this._broadcastSystemChat(`🤖 ${bot.name} (${diff === 'hard' ? 'حرفه‌ای' : 'آسان'}) به ${targetTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'} اضافه شد.`);
+        return;
+      }
+
+      if (type === 'remove_bot') {
+        if (r.phase !== 'LOBBY' || player.id !== r.hostId) return;
+        const idx = r.players.findIndex((p) => p.isBot && (!msg.botId || p.id === msg.botId));
+        if (idx === -1) return;
+        const removed = r.players.splice(idx, 1)[0];
+        this._broadcastState();
+        this._broadcastSystemChat(`🤖 ${removed.name} از اتاق حذف شد.`);
         return;
       }
 

@@ -3,6 +3,7 @@
   let room = null;
   let selectedAvatar = '3';
   let selectedTargetScore = 9;
+  let selectedBotDifficulty = 'easy';
   let chatScope = 'all';
   let selectedGuessHand = null;
   let unreadChat = 0;
@@ -443,6 +444,17 @@
 
     const isHost = me.id === room.hostId;
     const canStart = teamA.length > 0 && teamA.length === teamB.length;
+    const botBar = $('lobby-bot-bar');
+    if (botBar) {
+      const isHost = me.id === room.hostId;
+      botBar.classList.toggle('hidden', !isHost);
+      const hasBots = room.players.some((p) => p.isBot);
+      const isFull = room.players.length >= room.settings.teamSize * 2;
+      if ($('btn-add-bot-easy')) $('btn-add-bot-easy').disabled = isFull;
+      if ($('btn-add-bot-hard')) $('btn-add-bot-hard').disabled = isFull;
+      if ($('btn-remove-bot')) $('btn-remove-bot').classList.toggle('hidden', !hasBots);
+    }
+
     const startBtn = $('btn-start-game');
     const waitMsg = $('lobby-wait-msg');
 
@@ -1057,22 +1069,36 @@
       });
     });
 
+    if ($('bot-diff-select')) {
+      $('bot-diff-select').querySelectorAll('[data-bot-diff]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('bot-diff-select').querySelectorAll('[data-bot-diff]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedBotDifficulty = btn.dataset.botDiff === 'hard' ? 'hard' : 'easy';
+          window.SFX.click();
+        });
+      });
+    }
+
     document.querySelectorAll('[data-create-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
+        const mode = btn.dataset.createMode;
+        const vsBot = mode !== 'tournament' && !!($('opt-vs-bot') && $('opt-vs-bot').checked);
         setBusy(true);
         send({
           type: 'create_room',
           name,
           avatar: selectedAvatar,
           settings: {
-            mode: btn.dataset.createMode,
+            mode,
             targetScore: selectedTargetScore,
             enableCards: $('opt-cards').checked,
             enableTakzarb: $('opt-takzarb').checked,
             enableShahGol: $('opt-shahgol').checked,
             blitz: !!($('opt-blitz') && $('opt-blitz').checked),
-            vsBot: false,
+            vsBot,
+            botDifficulty: selectedBotDifficulty,
           },
         });
       });
@@ -1094,8 +1120,28 @@
             enableShahGol: $('opt-shahgol').checked,
             blitz: !!($('opt-blitz') && $('opt-blitz').checked),
             vsBot: true,
+            botDifficulty: selectedBotDifficulty,
           },
         });
+      });
+    }
+
+    if ($('btn-add-bot-easy')) {
+      $('btn-add-bot-easy').addEventListener('click', () => {
+        window.SFX.click();
+        send({ type: 'add_bot', difficulty: 'easy' });
+      });
+    }
+    if ($('btn-add-bot-hard')) {
+      $('btn-add-bot-hard').addEventListener('click', () => {
+        window.SFX.click();
+        send({ type: 'add_bot', difficulty: 'hard' });
+      });
+    }
+    if ($('btn-remove-bot')) {
+      $('btn-remove-bot').addEventListener('click', () => {
+        window.SFX.click();
+        send({ type: 'remove_bot' });
       });
     }
 

@@ -3159,6 +3159,58 @@ body.shahgol-mode .center-status-pill {
   }
 }
 
+/* ==================== BOT DIFFICULTY (EASY / HARD) & MULTIPLAYER BOT CONTROLS ==================== */
+.bot-diff-group {
+  display: inline-flex;
+  background: #f5e6ca;
+  border: 2.5px solid #18120c;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  box-shadow: 0 3px 0 rgba(24, 18, 12, 0.22);
+}
+.bot-diff-btn {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #2f2923;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.bot-diff-btn.active {
+  background: #2f6c62;
+  color: #fff6e5;
+}
+.bot-diff-btn[data-bot-diff="hard"].active {
+  background: #b82222;
+  color: #fff6e5;
+}
+.lobby-bot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #efe0c2;
+  border: 2.5px dashed #18120c;
+  border-radius: 11px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+.lobby-bot-bar.hidden {
+  display: none;
+}
+.lobby-bot-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #231f20;
+}
+
+
 
 
 
