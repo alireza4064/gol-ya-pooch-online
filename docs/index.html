@@ -124,15 +124,53 @@
     </div>
     <div class="main-room-flicker-shadow" aria-hidden="true"></div>
 
-    <!-- Top-Left Crimson Ribbon with Dangling Tassels/Beads -->
-    <div class="beta-ribbon-wrap">
-      <div class="beta-ribbon">نسخه آزمایشی</div>
-      <div class="beta-tassels" aria-hidden="true">
-        <span class="tassel t1"><i></i></span>
-        <span class="tassel t2"><i></i></span>
-        <span class="tassel t3"><i></i></span>
-        <span class="tassel t4"><i></i></span>
-      </div>
+    <!-- Top-Left Hand-Drawn Crimson "نسخه آزمایشی" Banner + 5 Glowing Hanging Lights (1:1) -->
+    <div class="beta-ribbon-wrap" aria-label="نسخه آزمایشی">
+      <svg class="beta-banner-svg" viewBox="0 0 265 235" xmlns="http://www.w3.org/2000/svg">
+        <!-- 5 Hanging Glowing String-Lights (Swaying + Soft Glow!) -->
+        <g class="beta-bulb-swing b1">
+          <path d="M22,146 Q20,164 23,178" fill="none" stroke="#18120c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="23" cy="186" r="14" fill="rgba(45,155,148,0.28)" class="bulb-glow"/>
+          <path d="M18,178 L28,178 L27,181 C32,184 31,193 23,194 C15,193 14,184 19,181 Z" fill="#2d8c86" stroke="#18120c" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="20" cy="185" r="2.2" fill="#9cf2ec" opacity="0.75"/>
+        </g>
+        <g class="beta-bulb-swing b2">
+          <path d="M58,125 Q55,137 58,147" fill="none" stroke="#18120c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="58" cy="153" r="11" fill="rgba(244,184,116,0.34)" class="bulb-glow"/>
+          <circle cx="58" cy="153" r="6" fill="#f3b679" stroke="#18120c" stroke-width="2.2"/>
+          <circle cx="56" cy="151" r="1.7" fill="#fff4df"/>
+        </g>
+        <g class="beta-bulb-swing b3">
+          <path d="M97,104 Q99,132 97,156" fill="none" stroke="#18120c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="97" cy="164" r="14" fill="rgba(166,58,58,0.3)" class="bulb-glow"/>
+          <path d="M93,156 L101,156 L101,159 C105,162 104,171 97,172 C90,171 89,162 93,159 Z" fill="#8f3434" stroke="#18120c" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="95" cy="163" r="2" fill="#f5a2a2" opacity="0.7"/>
+        </g>
+        <g class="beta-bulb-swing b4">
+          <path d="M150,72 Q153,88 151,98" fill="none" stroke="#18120c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="151" cy="104" r="12" fill="rgba(45,155,148,0.32)" class="bulb-glow"/>
+          <circle cx="151" cy="104" r="6.5" fill="#2c847d" stroke="#18120c" stroke-width="2.3"/>
+          <circle cx="149" cy="102" r="1.8" fill="#a8f5ef"/>
+        </g>
+        <g class="beta-bulb-swing b5">
+          <path d="M204,35 Q202,72 204,104" fill="none" stroke="#18120c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="204" cy="112" r="15" fill="rgba(244,184,116,0.38)" class="bulb-glow"/>
+          <circle cx="204" cy="112" r="7.5" fill="#f3b679" stroke="#18120c" stroke-width="2.4"/>
+          <circle cx="201" cy="109" r="2.2" fill="#fff6e0"/>
+        </g>
+
+        <!-- Hand-Drawn Torn Crimson Cloth Ribbon -->
+        <path d="M-12,78 L112,-14 L232,-14 C222,12 206,36 184,56 L168,66 L160,60 L146,74 C128,88 104,104 82,118 L74,112 L62,126 C40,142 16,156 -12,170 Z" fill="#b43b3b" stroke="#18120c" stroke-width="3.6" stroke-linejoin="round"/>
+        <!-- Masking tape / patch accents & sketchy stitch ticks -->
+        <path d="M2,74 L24,57 L34,70 L12,87 Z" fill="#efc38e" stroke="#18120c" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M188,16 L208,1 L217,12 L197,27 Z" fill="#efc38e" stroke="#18120c" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M72,22 L80,32 M116,92 L123,106 M124,87 L130,99 M40,136 L46,148 M180,44 L190,52" stroke="#18120c" stroke-width="2.4" stroke-linecap="round"/>
+
+        <!-- Diagonal Bold Persian Title -->
+        <g transform="translate(96, 62) rotate(-36)">
+          <text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="25" font-weight="900" fill="#fff7e8" stroke="#4a1414" stroke-width="0.9">نسخه آزمایشی</text>
+        </g>
+      </svg>
     </div>
 
     <div class="main-profile-corner" id="btn-edit-profile" title="تغییر نام و آواتار">

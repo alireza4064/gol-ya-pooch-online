@@ -1484,53 +1484,47 @@ input[type="text"]:focus {
   100% { opacity: 0; }
 }
 
-/* Top-Left Crimson Beta Ribbon + Dangling Colored Tassels/Beads */
+/* Top-Left Hand-Drawn Crimson Beta Banner + 5 Glowing Swaying String-Lights */
 .beta-ribbon-wrap {
   position: fixed;
   top: 0;
   left: 0;
-  width: 210px;
-  height: 180px;
+  width: clamp(165px, 26vw, 245px);
+  height: auto;
   pointer-events: none;
   z-index: 6;
 }
-.beta-tassels {
-  position: absolute;
-  top: 46px;
-  left: 16px;
-  width: 155px;
-  height: 110px;
-}
-.beta-tassels .tassel {
-  position: absolute;
-  top: 0;
-  width: 2px;
-  background: #231f20;
-  transform-origin: top center;
-  animation: tasselPendulum 3.2s ease-in-out infinite alternate;
-}
-.beta-tassels .tassel i {
-  position: absolute;
-  bottom: -9px;
-  left: -5px;
-  width: 12px;
-  height: 13px;
-  border-radius: 50% 50% 45% 45%;
-  border: 2.2px solid #18120c;
+.beta-banner-svg {
+  width: 100%;
+  height: auto;
   display: block;
+  overflow: visible;
+  filter: drop-shadow(0 5px 8px rgba(20, 14, 10, 0.28));
 }
-.beta-tassels .t1 { left: 10px; top: 56px; height: 26px; animation-delay: 0s; }
-.beta-tassels .t1 i { background: #2d7d74; }
-.beta-tassels .t2 { left: 48px; top: 34px; height: 32px; animation-delay: 0.4s; }
-.beta-tassels .t2 i { background: #e8a774; }
-.beta-tassels .t3 { left: 86px; top: 14px; height: 42px; animation-delay: 0.8s; }
-.beta-tassels .t3 i { background: #8f3636; }
-.beta-tassels .t4 { left: 126px; top: -4px; height: 34px; animation-delay: 1.2s; }
-.beta-tassels .t4 i { background: #2d7d74; }
+.beta-bulb-swing {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: bulbPendulum 3.4s ease-in-out infinite alternate;
+}
+.beta-bulb-swing.b2 { animation-delay: 0.45s; animation-duration: 2.9s; }
+.beta-bulb-swing.b3 { animation-delay: 0.9s; animation-duration: 3.7s; }
+.beta-bulb-swing.b4 { animation-delay: 1.3s; animation-duration: 3.1s; }
+.beta-bulb-swing.b5 { animation-delay: 0.7s; animation-duration: 3.9s; }
+.bulb-glow {
+  animation: bulbTwinkle 2.6s ease-in-out infinite alternate;
+}
+.beta-bulb-swing.b2 .bulb-glow { animation-delay: 0.6s; }
+.beta-bulb-swing.b3 .bulb-glow { animation-delay: 1.1s; }
+.beta-bulb-swing.b4 .bulb-glow { animation-delay: 0.3s; }
+.beta-bulb-swing.b5 .bulb-glow { animation-delay: 1.5s; }
 
-@keyframes tasselPendulum {
-  0% { transform: rotate(-7deg); }
-  100% { transform: rotate(7deg); }
+@keyframes bulbPendulum {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(6deg); }
+}
+@keyframes bulbTwinkle {
+  0% { opacity: 0.35; }
+  100% { opacity: 0.95; }
 }
 
 .main-profile-corner {
@@ -3924,6 +3918,81 @@ body.shahgol-mode .center-status-pill {
     padding: 18px 14px 20px;
   }
 }
+
+/* ==================== HAND-DRAWN STITCHED COMIC BUTTONS & SPEECH BUBBLE (1:1 ART!) ==================== */
+.btn-teal,
+.btn-kraft,
+.btn-red,
+.btn-cream {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  filter: drop-shadow(0 4px 0 rgba(24, 18, 12, 0.24));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.btn-teal:active,
+.btn-kraft:active,
+.btn-red:active,
+.btn-cream:active {
+  transform: translateY(2px) scale(0.97);
+  filter: drop-shadow(0 1px 0 rgba(24, 18, 12, 0.25));
+}
+
+/* Teal hand-drawn tapered stitched button (شروع / ادامه / ذخیره / بروزرسانی) */
+.btn-teal {
+  color: #f8c992 !important;
+  text-shadow: 0 2px 3px rgba(15, 22, 18, 0.65);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 72' preserveAspectRatio='none'%3E%3Cpath d='M8,13 C58,9 142,13 212,10 C254,8 282,11 293,10 L282,58 C252,63 206,57 148,60 C92,63 42,57 18,61 Z' fill='%233d786a' stroke='%2318120c' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M96,3 L103,18 M104,5 L109,16 M236,4 L232,16 M186,52 L191,66 M78,54 L72,66 M280,50 L294,61 M10,48 L22,55' stroke='%2318120c' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  padding: 11px 28px;
+}
+
+/* Kraft peach hand-drawn tapered stitched button (تنظیمات / راهنما / بیخیال / بازی کنیم) */
+.btn-kraft {
+  color: #231f20 !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 226, 0.55);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 68' preserveAspectRatio='none'%3E%3Cpath d='M8,12 C56,8 124,12 184,9 C212,8 228,11 233,12 L222,55 C192,60 144,55 96,58 C56,60 28,55 16,58 Z' fill='%23f2be89' stroke='%2318120c' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M62,3 L66,16 M182,4 L179,15 M152,51 L156,63 M48,51 L43,63 M221,46 L232,54 M5,24 L15,27' stroke='%2318120c' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  padding: 10px 22px;
+}
+
+/* Crimson hand-drawn tapered stitched button (خروج از بازی / می‌خوام برم / انصراف) */
+.btn-red {
+  color: #f8c992 !important;
+  text-shadow: 0 2px 3px rgba(32, 10, 10, 0.65);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 68' preserveAspectRatio='none'%3E%3Cpath d='M8,12 C58,8 134,13 188,9 C214,8 228,11 233,12 L221,55 C190,60 140,54 94,58 C54,60 28,55 16,58 Z' fill='%23b53c3c' stroke='%2318120c' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M66,3 L71,16 M174,4 L170,15 M144,51 L148,63 M54,51 L49,63 M220,47 L232,55 M6,28 L16,30' stroke='%2318120c' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  padding: 10px 22px;
+}
+
+/* Cream parchment hand-drawn stitched button */
+.btn-cream {
+  color: #231f20 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 68' preserveAspectRatio='none'%3E%3Cpath d='M8,12 C56,8 124,12 184,9 C212,8 228,11 233,12 L222,55 C192,60 144,55 96,58 C56,60 28,55 16,58 Z' fill='%23f5ead4' stroke='%2318120c' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M62,4 L66,15 M180,4 L177,14 M148,51 L152,62 M48,51 L44,62' stroke='%2318120c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  padding: 9px 18px;
+}
+
+.btn-sm.btn-teal,
+.btn-sm.btn-kraft,
+.btn-sm.btn-red,
+.btn-sm.btn-cream {
+  padding: 7px 14px;
+}
+
+/* Hand-drawn cloud speech bubble for player name (چغک بی‌سر زبون) */
+.name-bubble {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 66' preserveAspectRatio='none'%3E%3Cpath d='M16,14 C48,8 110,12 166,9 C188,8 202,14 206,24 C212,30 212,42 204,48 C196,56 176,56 146,54 C104,58 58,54 24,56 C12,55 6,46 8,34 C4,24 8,16 16,14 Z' fill='%23fffaf0' stroke='%2318120c' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpath d='M48,5 L51,15 M156,50 L160,61 M164,50 L168,59 M6,32 L15,31' stroke='%2318120c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  padding: 7px 18px !important;
+  color: #231f20 !important;
+  filter: drop-shadow(0 3px 0 rgba(24, 18, 12, 0.2));
+}
+
 
 
 
