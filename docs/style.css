@@ -4241,6 +4241,174 @@ body.shahgol-mode .center-status-pill {
   justify-content: center;
 }
 
+/* ==================== EXACT 1:1 FULL-SCREEN SEARCH & FIND COMPETITOR SCREEN ==================== */
+body.in-search .topbar,
+body.in-search .voice-strip,
+body.in-search #chat-drawer {
+  display: none !important;
+}
+body.in-search .room-layout {
+  padding: 0 !important;
+  gap: 0 !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+body.in-search .workspace,
+body.in-search .stage {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  padding: 0;
+  margin: 0;
+}
+
+.search-screen-panel {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 65%, #734440 0%, #5b3431 65%, #4a2825 100%);
+  overflow: hidden;
+  position: relative;
+}
+.search-eyes-hero {
+  width: 100%;
+  height: clamp(110px, 38dvh, 270px);
+  overflow: hidden;
+  border-bottom: 4px solid #18120c;
+  flex-shrink: 0;
+  background: #b54542;
+}
+.search-eyes-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+  animation: eyesPeerMotion 3.2s ease-in-out infinite alternate;
+}
+
+.search-arena {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.4dvh, 20px);
+  padding: 10px 18px 16px;
+  text-align: center;
+}
+.search-status-title {
+  font-size: clamp(1.2rem, 3.6vw, 2.1rem);
+  font-weight: 900;
+  color: #f8eed9;
+  text-shadow: 0 3px 0 rgba(24, 14, 10, 0.55);
+  margin: 0;
+}
+.search-vs-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 6vw, 68px);
+}
+.search-fighter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.search-avatar-ring {
+  width: clamp(74px, 19dvh, 118px);
+  height: clamp(74px, 19dvh, 118px);
+  border-radius: 50%;
+  background: #f5e6ca;
+  border: 4px solid #b8a389;
+  box-shadow: 0 0 0 3px #18120c, 0 8px 18px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.search-avatar-ring img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  display: block;
+}
+.search-avatar-ring img.spinning-avatar {
+  animation: avatarSlotSpin 0.14s linear infinite;
+}
+@keyframes avatarSlotSpin {
+  0% { transform: translateY(-10px) scale(0.92); opacity: 0.72; }
+  50% { transform: translateY(0px) scale(1.04); opacity: 1; }
+  100% { transform: translateY(10px) scale(0.92); opacity: 0.72; }
+}
+.search-avatar-ring.matched {
+  border-color: #f4b838;
+  animation: opponentLockedPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes opponentLockedPop {
+  0% { transform: scale(0.75) rotate(-8deg); }
+  60% { transform: scale(1.14) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.search-vs-badge {
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-weight: 900;
+  color: #f8eed9;
+  letter-spacing: 2px;
+  text-shadow: 0 4px 0 rgba(24, 14, 10, 0.65);
+}
+.search-fighter-name {
+  min-width: clamp(106px, 20vw, 175px);
+  text-align: center;
+  font-size: clamp(0.82rem, 2.2vw, 1rem) !important;
+  font-weight: 900;
+}
+
+.search-invite-strip,
+.search-bot-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search-invite-strip.hidden,
+.search-bot-strip.hidden,
+.search-cancel-btn.hidden {
+  display: none !important;
+}
+.search-cancel-btn {
+  min-width: clamp(160px, 28vw, 240px);
+  font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .search-eyes-hero {
+    height: 33dvh;
+  }
+  .search-arena {
+    gap: 6px;
+    padding: 6px 14px 10px;
+  }
+  .search-avatar-ring {
+    width: 68px;
+    height: 68px;
+  }
+  .search-fighter {
+    gap: 4px;
+  }
+  .search-cancel-btn {
+    padding: 6px 24px;
+  }
+}
+
+
 
 
 

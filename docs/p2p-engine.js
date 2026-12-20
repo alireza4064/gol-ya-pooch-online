@@ -390,9 +390,7 @@
         };
 
         this._broadcastState();
-        if (vsBot) {
-          this._handleHostAction(this.myId, { type: 'start_game' });
-        } else {
+        if (!vsBot) {
           this._broadcastSystemChat(`اتاق ${code} ساخته شد. لینک دعوت را برای دوستانتان بفرستید!`);
         }
       } catch {

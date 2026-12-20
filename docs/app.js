@@ -338,11 +338,14 @@
 
     if (room.phase === 'LOBBY') {
       document.body.classList.remove('in-gameplay');
+      document.body.classList.add('in-search');
       $('panel-lobby').classList.remove('hidden');
       $('panel-game').classList.add('hidden');
       $('result-modal').classList.add('hidden');
       renderLobby(me);
     } else {
+      stopSearchTimers();
+      document.body.classList.remove('in-search');
       document.body.classList.add('in-gameplay');
       $('panel-lobby').classList.add('hidden');
       $('panel-game').classList.remove('hidden');
@@ -409,64 +412,124 @@
       .join('');
   }
 
+  let searchSpinInterval = null;
+  let searchLockTimer = null;
+  let searchAutoStartTimer = null;
+  let searchSpinIdx = 0;
+  let searchMatchedRoomCode = null;
+
+  function stopSearchTimers() {
+    if (searchSpinInterval) {
+      clearInterval(searchSpinInterval);
+      searchSpinInterval = null;
+    }
+    if (searchLockTimer) {
+      clearTimeout(searchLockTimer);
+      searchLockTimer = null;
+    }
+    if (searchAutoStartTimer) {
+      clearTimeout(searchAutoStartTimer);
+      searchAutoStartTimer = null;
+    }
+    searchMatchedRoomCode = null;
+  }
+
+  function startOpponentAvatarSpin() {
+    if (searchSpinInterval) return;
+    const img = $('search-opp-avatar');
+    const ring = $('search-opp-ring');
+    if (ring) ring.classList.remove('matched');
+    if (img) img.classList.add('spinning-avatar');
+    searchSpinInterval = setInterval(() => {
+      searchSpinIdx = (searchSpinIdx + 1) % 5;
+      if (img) img.src = avatarSrc(String(searchSpinIdx + 1));
+    }, 125);
+  }
+
+  function lockMatchedOpponent(opp, isHost) {
+    if (searchSpinInterval) {
+      clearInterval(searchSpinInterval);
+      searchSpinInterval = null;
+    }
+    const img = $('search-opp-avatar');
+    const ring = $('search-opp-ring');
+    if (img) {
+      img.classList.remove('spinning-avatar');
+      img.src = avatarSrc(opp.avatar);
+    }
+    if (ring) ring.classList.add('matched');
+    if ($('search-opp-name')) $('search-opp-name').textContent = opp.name;
+    if ($('search-status-title')) $('search-status-title').textContent = 'حریف پیدا شد، آماده باش!';
+    if ($('btn-search-cancel')) $('btn-search-cancel').classList.add('hidden');
+    if ($('search-invite-strip')) $('search-invite-strip').classList.add('hidden');
+    if ($('lobby-bot-bar')) $('lobby-bot-bar').classList.add('hidden');
+
+    window.SFX.golWin();
+    if (window.TGApp) window.TGApp.haptic('success');
+
+    if (isHost && !searchAutoStartTimer) {
+      searchAutoStartTimer = setTimeout(() => {
+        searchAutoStartTimer = null;
+        if (room && room.phase === 'LOBBY') {
+          if (window.TGApp) window.TGApp.requestLandscapeFullscreen();
+          send({ type: 'start_game' });
+        }
+      }, 1500);
+    }
+  }
+
   function renderLobby(me) {
     const teamA = room.players.filter((p) => p.team === 'A');
     const teamB = room.players.filter((p) => p.team === 'B');
-    const cap = room.settings.teamSize;
-
-    $('lobby-count-a').textContent = `${teamA.length}/${cap}`;
-    $('lobby-count-b').textContent = `${teamB.length}/${cap}`;
-
-    const renderList = (arr) =>
-      arr
-        .map(
-          (p) => `<li class="player-item">
-            <span class="player-mini">
-              <img src="${avatarSrc(p.avatar)}" alt="" />
-              <span>${escapeHtml(p.name)} ${p.id === meId ? '(شما)' : ''}</span>
-            </span>
-            <span>${p.isHost ? '👑 میزبان' : ''}</span>
-          </li>`
-        )
-        .join('') || '<li class="player-item" style="opacity:.5">در انتظار بازیکن...</li>';
-
-    $('lobby-list-a').innerHTML = renderList(teamA);
-    $('lobby-list-b').innerHTML = renderList(teamB);
-
-    const chips = [
-      `حالت ${modeLabel(room.settings.mode)}`,
-      `سقف ${room.settings.targetScore} امتیاز`,
-      room.settings.enableCards ? '🃏 کارت‌های بازی روشن' : 'بدون کارت',
-      room.settings.enableTakzarb ? '🎯 تک‌گل ۲ امتیازی' : 'تک‌گل خاموش',
-      room.settings.enableShahGol ? '👑 شاه‌گل' : 'شاه‌گل خاموش',
-    ];
-    $('lobby-rules-summary').innerHTML = chips.map((c) => `<span class="rule-chip">${c}</span>`).join('');
-
     const isHost = me.id === room.hostId;
-    const canStart = teamA.length > 0 && teamA.length === teamB.length;
+    const isFullAndBalanced =
+      teamA.length === room.settings.teamSize && teamB.length === room.settings.teamSize;
+    const opp = room.players.find((p) => p.team !== me.team);
+
+    if ($('search-me-avatar')) $('search-me-avatar').src = avatarSrc(me.avatar);
+    if ($('search-me-name')) $('search-me-name').textContent = me.name;
+    if ($('lobby-code-pill')) $('lobby-code-pill').textContent = room.code;
+
     const botBar = $('lobby-bot-bar');
-    if (botBar) {
-      const isHost = me.id === room.hostId;
-      botBar.classList.toggle('hidden', !isHost);
-      const hasBots = room.players.some((p) => p.isBot);
-      const isFull = room.players.length >= room.settings.teamSize * 2;
-      if ($('btn-add-bot-easy')) $('btn-add-bot-easy').disabled = isFull;
-      if ($('btn-add-bot-hard')) $('btn-add-bot-hard').disabled = isFull;
-      if ($('btn-remove-bot')) $('btn-remove-bot').classList.toggle('hidden', !hasBots);
-    }
+    const inviteStrip = $('search-invite-strip');
+    const cancelBtn = $('btn-search-cancel');
 
-    const startBtn = $('btn-start-game');
-    const waitMsg = $('lobby-wait-msg');
-
-    if (isHost) {
-      startBtn.classList.remove('hidden');
-      startBtn.disabled = !canStart;
-      waitMsg.textContent = canStart
-        ? 'همه آماده هستند! برای شروع بازی دکمه بالا را بزنید.'
-        : 'تعداد بازیکن‌های دو تیم باید برابر و حداقل ۱ نفر باشد.';
+    if (isFullAndBalanced && opp) {
+      if (searchMatchedRoomCode !== room.code) {
+        searchMatchedRoomCode = room.code;
+        if (room.settings.vsBot) {
+          if ($('search-status-title')) $('search-status-title').textContent = 'در انتظار پیدا کردن حریف...';
+          if ($('search-opp-name')) $('search-opp-name').textContent = '؟';
+          if (inviteStrip) inviteStrip.classList.add('hidden');
+          if (botBar) botBar.classList.add('hidden');
+          if (cancelBtn) cancelBtn.classList.remove('hidden');
+          startOpponentAvatarSpin();
+          searchLockTimer = setTimeout(() => {
+            searchLockTimer = null;
+            if (room && room.phase === 'LOBBY') lockMatchedOpponent(opp, isHost);
+          }, 1350);
+        } else {
+          lockMatchedOpponent(opp, isHost);
+        }
+      }
     } else {
-      startBtn.classList.add('hidden');
-      waitMsg.textContent = 'منتظر شروع بازی توسط میزبان اتاق...';
+      if ($('search-status-title')) {
+        const needed = room.settings.teamSize * 2 - room.players.length;
+        $('search-status-title').textContent =
+          needed > 1 ? `در انتظار پیدا کردن حریف... (${toFaNum(needed)} نفر دیگر)` : 'در انتظار پیدا کردن حریف...';
+      }
+      if ($('search-opp-name')) $('search-opp-name').textContent = '؟';
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+      if (inviteStrip) inviteStrip.classList.toggle('hidden', !!room.settings.vsBot);
+      if (botBar) {
+        botBar.classList.toggle('hidden', !isHost || !!room.settings.vsBot);
+        const hasBots = room.players.some((p) => p.isBot);
+        const isFull = room.players.length >= room.settings.teamSize * 2;
+        if ($('btn-add-bot-easy')) $('btn-add-bot-easy').disabled = isFull;
+        if ($('btn-add-bot-hard')) $('btn-add-bot-hard').disabled = isFull;
+        if ($('btn-remove-bot')) $('btn-remove-bot').classList.toggle('hidden', !hasBots);
+      }
+      startOpponentAvatarSpin();
     }
   }
 
@@ -1567,7 +1630,8 @@
       lastPhase = null;
       lastWasMyTurn = false;
       selectedGuessHand = null;
-      document.body.classList.remove('in-gameplay', 'shahgol-mode');
+      stopSearchTimers();
+      document.body.classList.remove('in-gameplay', 'in-search', 'shahgol-mode');
       $('result-modal').classList.add('hidden');
       $('role-intro-banner').classList.add('hidden');
       if ($('defuse-overlay')) $('defuse-overlay').classList.add('hidden');
@@ -1577,6 +1641,7 @@
 
     if ($('btn-leave-room')) $('btn-leave-room').addEventListener('click', () => leaveCurrentRoom(false));
     if ($('btn-table-exit')) $('btn-table-exit').addEventListener('click', () => leaveCurrentRoom(false));
+    if ($('btn-search-cancel')) $('btn-search-cancel').addEventListener('click', () => leaveCurrentRoom(true));
 
     $('btn-play-again').addEventListener('click', () => {
       window.SFX.click();

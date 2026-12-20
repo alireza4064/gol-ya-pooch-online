@@ -32,7 +32,7 @@
         </div>
       </div>
     </div>
-    <div class="app-version-tag" id="loading-version-tag">v1.2.3</div>
+    <div class="app-version-tag" id="loading-version-tag">v1.2.4</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
       <button type="button" id="btn-open-join-modal" class="btn btn-kraft">ورود با کد اتاق</button>
       <button type="button" id="btn-open-help" class="btn btn-kraft">راهنما</button>
     </div>
-    <div class="app-version-tag" id="main-version-tag">v1.2.3</div>
+    <div class="app-version-tag" id="main-version-tag">v1.2.4</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -404,60 +404,62 @@
 
     <div class="workspace">
       <section class="stage">
-        <!-- LOBBY (with Search For Competitor peering eyes header!) -->
-        <div id="panel-lobby" class="lobby-panel comic-panel">
-          <div class="search-eyes-banner">
-            <img src="./assets/apk/search-eyes-top.jpg" alt="" class="search-eyes-img" />
-          </div>
-          <div class="lobby-head">
-            <h2>در انتظار پیدا کردن حریف...</h2>
-            <p>کد اتاق را برای دوستت بفرست و تیم خودت را انتخاب کن!</p>
+        <!-- EXACT 1:1 SEARCH FOR COMPETITOR → FIND COMPETITOR SCREEN (Auto-Starts Game!) -->
+        <div id="panel-lobby" class="search-screen-panel">
+          <div class="search-eyes-hero">
+            <img src="./assets/apk/search-eyes-top.jpg" alt="" class="search-eyes-hero-img" />
           </div>
 
-          <div class="invite-banner-row">
-            <button type="button" id="btn-invite-tg" class="btn btn-teal invite-main-btn">
-              ✈️ دعوت دوستان در تلگرام
-            </button>
-            <button type="button" id="btn-lobby-invite-friends" class="btn btn-kraft">
-              👥 دعوت از لیست دوستان
-            </button>
-            <button type="button" id="btn-copy-code-only" class="btn btn-cream">
-              📋 کپی کد <strong id="lobby-code-pill" style="direction:ltr;margin-right:4px;">----</strong>
-            </button>
-          </div>
+          <div class="search-arena">
+            <h2 id="search-status-title" class="search-status-title">در انتظار پیدا کردن حریف...</h2>
 
-          <div class="teams-grid">
-            <div class="team-card team-a">
-              <div class="team-card-header">
-                <h3>🔴 تیم یاقوت</h3>
-                <span id="lobby-count-a" class="count-pill">0/2</span>
+            <div class="search-vs-row">
+              <!-- Right (in RTL): YOU -->
+              <div class="search-fighter">
+                <div class="search-avatar-ring">
+                  <img id="search-me-avatar" src="./assets/avatar-3.png" alt="شما" />
+                </div>
+                <div class="name-bubble search-fighter-name" id="search-me-name">بازیکن</div>
               </div>
-              <ul id="lobby-list-a" class="player-list"></ul>
-              <button type="button" class="btn btn-red" data-switch-team="A">عضویت در تیم یاقوت</button>
+
+              <div class="search-vs-badge">VS</div>
+
+              <!-- Left (in RTL): OPPONENT (Rapidly Spinning Avatars -> Locks on Match!) -->
+              <div class="search-fighter">
+                <div class="search-avatar-ring" id="search-opp-ring">
+                  <img id="search-opp-avatar" src="./assets/avatar-4.png" alt="حریف" class="spinning-avatar" />
+                </div>
+                <div class="name-bubble search-fighter-name" id="search-opp-name">؟</div>
+              </div>
             </div>
 
-            <div class="team-card team-b">
-              <div class="team-card-header">
-                <h3>🟢 تیم فیروزه</h3>
-                <span id="lobby-count-b" class="count-pill">0/2</span>
-              </div>
-              <ul id="lobby-list-b" class="player-list"></ul>
-              <button type="button" class="btn btn-teal" data-switch-team="B">عضویت در تیم فیروزه</button>
+            <!-- Compact Room Code & Invite / Bot Fill Strip (Hidden automatically for VS Bot or once Matched!) -->
+            <div id="search-invite-strip" class="search-invite-strip">
+              <button type="button" id="btn-invite-tg" class="btn btn-teal btn-sm">دعوت در تلگرام</button>
+              <button type="button" id="btn-lobby-invite-friends" class="btn btn-kraft btn-sm">دعوت از دوستان</button>
+              <button type="button" id="btn-copy-code-only" class="btn btn-cream btn-sm">
+                کد: <strong id="lobby-code-pill" dir="ltr">----</strong>
+              </button>
             </div>
-          </div>
 
-          <div class="lobby-rules-summary" id="lobby-rules-summary"></div>
+            <div id="lobby-bot-bar" class="search-bot-strip hidden">
+              <button type="button" id="btn-add-bot-easy" class="btn btn-cream btn-sm">+ ربات آسان</button>
+              <button type="button" id="btn-add-bot-hard" class="btn btn-kraft btn-sm">+ ربات حرفه‌ای</button>
+              <button type="button" id="btn-remove-bot" class="btn btn-red btn-sm hidden">حذف ربات</button>
+            </div>
 
-          <div id="lobby-bot-bar" class="lobby-bot-bar hidden">
-            <span class="lobby-bot-label">🤖 پر کردن جای خالی با ربات:</span>
-            <button type="button" id="btn-add-bot-easy" class="btn btn-cream btn-sm">🟢 + ربات آسان</button>
-            <button type="button" id="btn-add-bot-hard" class="btn btn-kraft btn-sm">🔥 + ربات حرفه‌ای</button>
-            <button type="button" id="btn-remove-bot" class="btn btn-red btn-sm hidden">✕ حذف ربات</button>
-          </div>
+            <!-- Hidden legacy team lists for compatibility -->
+            <div class="hidden" aria-hidden="true">
+              <span id="lobby-count-a">0/1</span>
+              <span id="lobby-count-b">0/1</span>
+              <ul id="lobby-list-a"></ul>
+              <ul id="lobby-list-b"></ul>
+              <div id="lobby-rules-summary"></div>
+              <button type="button" id="btn-start-game"></button>
+              <p id="lobby-wait-msg"></p>
+            </div>
 
-          <div class="lobby-actions">
-            <button type="button" id="btn-start-game" class="btn btn-teal btn-lg hidden">شروع بازی 🎲</button>
-            <p id="lobby-wait-msg" class="wait-msg">منتظر شروع بازی توسط میزبان...</p>
+            <button type="button" id="btn-search-cancel" class="btn btn-red search-cancel-btn">انصراف</button>
           </div>
         </div>
 
@@ -694,7 +696,7 @@
         </div>
         <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب ✓</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">🔄 بررسی آپدیت (v1.2.3)</button>
+          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">🔄 بررسی آپدیت (v1.2.4)</button>
           <button type="button" id="btn-logout-account" class="btn btn-red btn-sm">🚪 خروج از حساب</button>
         </div>
       </div>
