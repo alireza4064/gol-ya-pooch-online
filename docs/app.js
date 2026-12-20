@@ -1098,7 +1098,7 @@
     }
 
     // 2. Main Screen navigation
-    $('btn-edit-profile').addEventListener('click', () => showView('view-home'));
+    $('btn-edit-profile').addEventListener('click', () => openProfileModal());
     $('btn-main-start').addEventListener('click', () => showView('view-mode'));
     $('btn-open-join-modal').addEventListener('click', () => {
       $('join-modal').classList.remove('hidden');
@@ -1290,6 +1290,173 @@
       window.SFX.click();
       send({ type: 'next_round' });
     });
+
+    // ==================== EXACT 1:1 PROFILE MODAL (All 6 States) ====================
+    const AVATAR_PAGES = [
+      ['1', '2', '3', '4'],
+      ['5'],
+    ];
+    let profilePageIdx = 0;
+    let profileDraftAvatar = selectedAvatar;
+    let profileSnackTimer = null;
+
+    function showProfileSnack(text, isError = false) {
+      const el = $('profile-snackbar');
+      if (!el) return;
+      el.className = `profile-snackbar ${isError ? 'err' : 'ok'}`;
+      el.innerHTML = `<span class="snack-icon">${isError ? '✕' : '✓'}</span><span>${text}</span>`;
+      if (profileSnackTimer) clearTimeout(profileSnackTimer);
+      profileSnackTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function renderProfileAvatarPage() {
+      const grid = $('profile-avatar-grid');
+      if (!grid) return;
+      const list = AVATAR_PAGES[profilePageIdx] || AVATAR_PAGES[0];
+      grid.innerHTML = list
+        .map(
+          (id) => `
+        <button type="button" class="profile-av-opt ${id === profileDraftAvatar ? 'selected' : ''}" data-prof-av="${id}">
+          <img src="${avatarSrc(id)}" alt="آواتار ${id}" />
+        </button>`
+        )
+        .join('');
+
+      grid.querySelectorAll('[data-prof-av]').forEach((btn) => {
+        btn.onclick = () => {
+          window.SFX.click();
+          profileDraftAvatar = btn.dataset.profAv;
+          $('profile-preview-avatar').src = avatarSrc(profileDraftAvatar);
+          renderProfileAvatarPage();
+          validateProfileForm();
+        };
+      });
+
+      if ($('btn-av-prev')) $('btn-av-prev').disabled = profilePageIdx <= 0;
+      if ($('btn-av-next')) $('btn-av-next').disabled = profilePageIdx >= AVATAR_PAGES.length - 1;
+    }
+
+    function validateProfileForm() {
+      const input = $('profile-name-input');
+      const errEl = $('profile-input-error');
+      const saveBtn = $('btn-profile-save');
+      if (!input || !errEl || !saveBtn) return false;
+      const val = input.value.trim();
+      const valid = val.length >= 3 && val.length <= 12;
+      errEl.classList.toggle('hidden', valid);
+      saveBtn.disabled = !valid;
+      return valid;
+    }
+
+    function openProfileModal() {
+      const modal = $('profile-modal');
+      if (!modal) return;
+      profileDraftAvatar = selectedAvatar;
+      profilePageIdx = AVATAR_PAGES.findIndex((pg) => pg.includes(profileDraftAvatar));
+      if (profilePageIdx < 0) profilePageIdx = 0;
+
+      const curName = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'چغک بی‌سر زبون';
+      $('profile-name-input').value = curName.slice(0, 12);
+      $('profile-preview-avatar').src = avatarSrc(profileDraftAvatar);
+      $('profile-snackbar').classList.add('hidden');
+      $('profile-save-text').classList.remove('hidden');
+      $('profile-save-spinner').classList.add('hidden');
+      renderProfileAvatarPage();
+      validateProfileForm();
+      modal.classList.remove('hidden');
+      window.SFX.click();
+    }
+
+    if ($('btn-close-profile')) {
+      $('btn-close-profile').addEventListener('click', () => {
+        window.SFX.click();
+        $('profile-modal').classList.add('hidden');
+      });
+    }
+    if ($('btn-av-prev')) {
+      $('btn-av-prev').addEventListener('click', () => {
+        if (profilePageIdx > 0) {
+          profilePageIdx -= 1;
+          window.SFX.click();
+          renderProfileAvatarPage();
+        }
+      });
+    }
+    if ($('btn-av-next')) {
+      $('btn-av-next').addEventListener('click', () => {
+        if (profilePageIdx < AVATAR_PAGES.length - 1) {
+          profilePageIdx += 1;
+          window.SFX.click();
+          renderProfileAvatarPage();
+        }
+      });
+    }
+    if ($('profile-name-input')) {
+      $('profile-name-input').addEventListener('input', validateProfileForm);
+    }
+    if ($('btn-profile-save')) {
+      $('btn-profile-save').addEventListener('click', () => {
+        if (!validateProfileForm()) {
+          showProfileSnack('خطا در ذخیره‌سازی.', true);
+          return;
+        }
+        const saveBtn = $('btn-profile-save');
+        saveBtn.disabled = true;
+        $('profile-save-text').classList.add('hidden');
+        $('profile-save-spinner').classList.remove('hidden');
+
+        setTimeout(() => {
+          try {
+            const newName = $('profile-name-input').value.trim();
+            selectedAvatar = profileDraftAvatar;
+            $('input-name').value = newName;
+            localStorage.setItem('gyp_name', newName);
+            localStorage.setItem('gyp_avatar', selectedAvatar);
+            if (window.Social) {
+              window.Social.updateAccount({ displayName: newName, avatar: selectedAvatar });
+            }
+            syncMainProfile();
+            $('avatar-picker').querySelectorAll('.avatar-opt').forEach((b) => {
+              b.classList.toggle('selected', b.dataset.avatar === selectedAvatar);
+            });
+            showProfileSnack('ذخیره با موفقیت انجام شد.', false);
+            window.SFX.golWin();
+          } catch {
+            showProfileSnack('خطا در ذخیره‌سازی.', true);
+          } finally {
+            $('profile-save-spinner').classList.add('hidden');
+            $('profile-save-text').classList.remove('hidden');
+            saveBtn.disabled = false;
+          }
+        }, 480);
+      });
+    }
+
+    // ==================== POST-UPDATE CHANGELOG MODAL (Shows once per new version!) ====================
+    const CURRENT_CHANGELOG_VERSION = '1.2.0';
+    if ($('btn-close-changelog')) {
+      $('btn-close-changelog').addEventListener('click', () => {
+        window.SFX.click();
+        $('changelog-modal').classList.add('hidden');
+        try { localStorage.setItem('gyp_seen_changelog', CURRENT_CHANGELOG_VERSION); } catch {}
+      });
+    }
+
+    function maybeShowPostUpdateChangelog() {
+      try {
+        const seen = localStorage.getItem('gyp_seen_changelog');
+        const hasName = !!localStorage.getItem('gyp_name');
+        if (hasName && seen !== CURRENT_CHANGELOG_VERSION && $('changelog-modal')) {
+          setTimeout(() => {
+            if ($('view-main').classList.contains('active')) {
+              $('changelog-modal').classList.remove('hidden');
+              localStorage.setItem('gyp_seen_changelog', CURRENT_CHANGELOG_VERSION);
+            }
+          }, 2600);
+        }
+      } catch {}
+    }
+    maybeShowPostUpdateChangelog();
 
     // Comic Exit & In-App Update Modals
     let pendingExitMode = 'room'; // 'room' | 'app'

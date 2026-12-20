@@ -141,6 +141,16 @@
         socialModal.classList.add('hidden');
         return;
       }
+      const profileModal = document.getElementById('profile-modal');
+      if (profileModal && !profileModal.classList.contains('hidden')) {
+        profileModal.classList.add('hidden');
+        return;
+      }
+      const changelogModal = document.getElementById('changelog-modal');
+      if (changelogModal && !changelogModal.classList.contains('hidden')) {
+        changelogModal.classList.add('hidden');
+        return;
+      }
       const inviteModal = document.getElementById('incoming-invite-modal');
       if (inviteModal && !inviteModal.classList.contains('hidden')) {
         inviteModal.classList.add('hidden');

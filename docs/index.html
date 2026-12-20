@@ -58,9 +58,7 @@
         <div class="setting-group">
           <input id="input-name" type="text" maxlength="20" placeholder="نام مستعار شما (مثلاً: چغک بی‌سر زبون)" autocomplete="off" />
         </div>
-        <div class="setting-group">
-          <input id="input-handle" type="text" maxlength="20" dir="ltr" placeholder="@username (آیدی یکتای دوستی)" autocomplete="off" />
-        </div>
+        <input id="input-handle" type="hidden" />
 
         <button type="button" id="btn-login-continue" class="btn btn-teal btn-lg">
           ادامه
@@ -579,6 +577,65 @@
         <button type="button" id="btn-accept-invite" class="btn btn-teal btn-lg btn-pulse-ready">✅ قبول و ورود سریع</button>
         <button type="button" id="btn-decline-invite" class="btn btn-red">❌ رد</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== POST-UPDATE CHANGELOG MODAL (این نسخه، یه داستان دیگه‌ست!) ==================== -->
+  <div id="changelog-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal comic-update-card comic-changelog-card">
+      <h2 class="comic-modal-title">این نسخه، یه داستان دیگه‌ست!</h2>
+      <p class="comic-update-sub">تغییرات رو ببین</p>
+      <div class="changelog-body">
+        <div id="changelog-ver-heading" class="changelog-ver-heading">نسخه ۱.۲:</div>
+        <ul id="changelog-list" class="changelog-list">
+          <li>بهبود تجربه کاربری</li>
+          <li>اضافه شدن رقابت گروهی (۲v۲ و ۳v۳) و بازی با ربات</li>
+          <li>بهبود رابط کاربری و نورپردازی صفحه اصلی</li>
+        </ul>
+      </div>
+      <div class="comic-modal-actions">
+        <button type="button" id="btn-close-changelog" class="btn btn-teal comic-action-btn">بزن بریم!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXACT 1:1 PROFILE MODAL (All 6 States) ==================== -->
+  <div id="profile-modal" class="modal-backdrop hidden">
+    <div class="profile-parchment-modal">
+      <button type="button" id="btn-close-profile" class="profile-back-btn" title="بازگشت">
+        <img src="./assets/apk/btn-back.png" alt="بازگشت" />
+      </button>
+
+      <h2 class="profile-modal-title">پروفایل</h2>
+      <p class="profile-modal-sub">اینجا می‌تونی نام کاربری و آواتارت رو تغییر بدی.</p>
+
+      <div class="profile-modal-grid">
+        <!-- Right Column (in RTL): Selected Avatar Preview + Torn Name Input -->
+        <div class="profile-preview-col">
+          <div class="profile-big-avatar-wrap">
+            <img id="profile-preview-avatar" src="./assets/avatar-3.png" alt="آواتار انتخابی" />
+          </div>
+          <div class="profile-input-wrap">
+            <span class="profile-edit-icon" aria-hidden="true">✎</span>
+            <input id="profile-name-input" type="text" maxlength="16" placeholder="چغک بی‌سر زبون" autocomplete="off" />
+          </div>
+          <div id="profile-input-error" class="profile-input-error hidden">تعداد کاراکتر بین ۳ تا ۱۲</div>
+        </div>
+
+        <!-- Left Column (in RTL): Red 2x2 Avatar Box with Page Arrows -->
+        <div class="profile-avatars-col">
+          <button type="button" id="btn-av-prev" class="av-pager-arrow prev" aria-label="صفحه قبل">▶</button>
+          <div id="profile-avatar-grid" class="profile-red-avatar-box"></div>
+          <button type="button" id="btn-av-next" class="av-pager-arrow next" aria-label="صفحه بعد">◀</button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-profile-save" class="btn btn-teal profile-save-btn">
+        <span id="profile-save-text">ذخیره</span>
+        <span id="profile-save-spinner" class="profile-spinner hidden" aria-hidden="true"></span>
+      </button>
+
+      <div id="profile-snackbar" class="profile-snackbar hidden"></div>
     </div>
   </div>
 

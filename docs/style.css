@@ -1388,35 +1388,35 @@ input[type="text"]:focus {
   100% { transform: rotate(3.8deg); }
 }
 
-/* Outer soft feathered incandescent light cone + realistic bulb flicker */
+/* Outer soft feathered incandescent light cone + subtle natural bulb flicker */
 .main-spotlight {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 250, 236, 0.96) 0%,
-    rgba(255, 245, 222, 0.9) 48%,
-    rgba(248, 236, 210, 0.84) 100%
+    rgba(255, 249, 232, 0.64) 0%,
+    rgba(255, 243, 214, 0.44) 48%,
+    rgba(246, 232, 200, 0.24) 100%
   );
   clip-path: polygon(24% 0%, 76% 0%, 100% 100%, 0% 100%);
-  filter: blur(16px);
-  animation: lampBulbFlicker 7.6s linear infinite;
+  filter: blur(26px);
+  animation: lampBulbFlicker 8.2s linear infinite;
   will-change: opacity;
 }
 
-/* Brighter inner warm lamp core */
+/* Gentle inner warm lamp core */
 .main-spotlight-core {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 252, 242, 0.72) 0%,
-    rgba(255, 244, 214, 0.45) 55%,
-    rgba(255, 238, 198, 0.18) 100%
+    rgba(255, 250, 236, 0.42) 0%,
+    rgba(255, 242, 208, 0.24) 55%,
+    rgba(255, 236, 194, 0.08) 100%
   );
   clip-path: polygon(31% 0%, 69% 0%, 91% 100%, 9% 100%);
-  filter: blur(8px);
-  animation: lampBulbFlicker 7.6s linear infinite;
+  filter: blur(16px);
+  animation: lampBulbFlicker 8.2s linear infinite;
   will-change: opacity;
 }
 
@@ -1458,14 +1458,14 @@ input[type="text"]:focus {
   100% { opacity: 1; }
 }
 
-/* Synced room darkness veil — room plunges slightly darker whenever bulb flickers off! */
+/* Synced room darkness veil — subtle natural dimming whenever bulb flickers */
 .main-room-flicker-shadow {
   position: absolute;
   inset: 0;
-  background: rgba(20, 14, 9, 0.52);
+  background: rgba(20, 14, 9, 0.28);
   pointer-events: none;
   z-index: 3;
-  animation: roomShadowFlicker 7.6s linear infinite;
+  animation: roomShadowFlicker 8.2s linear infinite;
   will-change: opacity;
 }
 @keyframes roomShadowFlicker {
@@ -3659,6 +3659,272 @@ body.shahgol-mode .center-status-pill {
     gap: 8px;
   }
 }
+
+/* ==================== POST-UPDATE CHANGELOG MODAL ==================== */
+.comic-changelog-card {
+  width: min(92vw, 540px);
+}
+.changelog-body {
+  text-align: right;
+  padding: 6px 14px 4px;
+}
+.changelog-ver-heading {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #18120c;
+  margin-bottom: 8px;
+}
+.changelog-list {
+  margin: 0;
+  padding-right: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #2f2923;
+}
+
+/* ==================== EXACT 1:1 PROFILE MODAL (All 6 States) ==================== */
+.profile-parchment-modal {
+  position: relative;
+  width: min(94vw, 680px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #f5be88;
+  border: 3.5px solid #18120c;
+  border-radius: 10px 16px 12px 14px / 14px 10px 16px 12px;
+  box-shadow: 0 16px 40px rgba(15, 10, 6, 0.58);
+  padding: 20px 26px 24px;
+  text-align: center;
+}
+.profile-back-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 48px;
+  height: 48px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.profile-back-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.profile-modal-title {
+  font-size: clamp(1.5rem, 3.8vw, 2.1rem);
+  font-weight: 900;
+  color: #2c2825;
+  margin: 0 0 4px;
+}
+.profile-modal-sub {
+  font-size: clamp(0.84rem, 2.2vw, 1rem);
+  font-weight: 800;
+  color: #3d342c;
+  margin: 0 0 18px;
+}
+.profile-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.profile-preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.profile-big-avatar-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #f8eed9;
+  border: 4px solid #8c7b69;
+  box-shadow: 0 0 0 2px #18120c;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-big-avatar-wrap img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+.profile-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 245px;
+  background: #ece2cc;
+  border: 2.5px solid #18120c;
+  border-radius: 6px 10px 8px 10px;
+  padding: 7px 12px;
+  box-shadow: 0 3px 0 rgba(24, 18, 12, 0.22);
+}
+.profile-input-wrap input {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100%;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #231f20;
+  text-align: center;
+}
+.profile-edit-icon {
+  font-size: 1rem;
+  color: #231f20;
+}
+.profile-input-error {
+  color: #b82222;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.profile-input-error.hidden {
+  display: none;
+}
+
+.profile-avatars-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.profile-red-avatar-box {
+  background: #b93838;
+  border: 3px solid #18120c;
+  border-radius: 18px 22px 16px 20px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 68px);
+  grid-template-rows: repeat(2, 68px);
+  gap: 10px;
+  box-shadow: 0 5px 0 rgba(24, 18, 12, 0.28);
+}
+.profile-av-opt {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #f8eed9;
+  border: 3.5px solid #8c7b69;
+  padding: 2px;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.14s ease;
+}
+.profile-av-opt img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
+}
+.profile-av-opt.selected {
+  border-color: #2d7d74;
+  box-shadow: 0 0 0 2px #18120c;
+  transform: scale(1.06);
+}
+.profile-av-opt.selected::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #2d7d74;
+}
+.av-pager-arrow {
+  background: transparent;
+  border: none;
+  font-size: 1.35rem;
+  color: #b93838;
+  text-shadow: 0 1px 0 #18120c;
+  cursor: pointer;
+  padding: 4px;
+}
+.av-pager-arrow:disabled {
+  color: #8b8278;
+  opacity: 0.55;
+  cursor: default;
+}
+
+.profile-save-btn {
+  min-width: 210px;
+  padding: 10px 30px;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.profile-save-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.profile-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3.5px solid rgba(255, 246, 229, 0.35);
+  border-top-color: #f4b838;
+  border-radius: 50%;
+  animation: profSpin 0.65s linear infinite;
+  display: inline-block;
+}
+.profile-spinner.hidden,
+#profile-save-text.hidden {
+  display: none;
+}
+@keyframes profSpin {
+  to { transform: rotate(360deg); }
+}
+
+.profile-snackbar {
+  margin: 14px auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #efe3ca;
+  border: 2.5px solid #18120c;
+  border-radius: 8px;
+  padding: 7px 18px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #18120c;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.profile-snackbar.hidden {
+  display: none;
+}
+.profile-snackbar.ok .snack-icon {
+  color: #218358;
+  font-size: 1.15rem;
+}
+.profile-snackbar.err .snack-icon {
+  color: #c92a2a;
+  font-size: 1.15rem;
+}
+
+@media (orientation: portrait) {
+  .profile-modal-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .profile-parchment-modal {
+    padding: 18px 14px 20px;
+  }
+}
+
 
 
 
