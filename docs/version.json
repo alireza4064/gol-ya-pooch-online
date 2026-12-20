@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 9,
-  "latestVersionName": "1.2.7",
+  "latestVersionCode": 10,
+  "latestVersionName": "1.2.8",
   "minSupportedVersionCode": 1,
   "forceUpdate": false,
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "انیمیشن جابه‌جایی سکه طلایی گُل بین دست‌های چپ، راست و بالای تخت صفحه اصلی"
+  "notes": "اصلاح کامل تصویر تخت صفحه اصلی (یکپارچه بدون هیچ برش و حذف سکه اضافه)"
 }
