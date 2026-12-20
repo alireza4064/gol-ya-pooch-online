@@ -1135,9 +1135,9 @@
           const p1 = document.querySelector('[data-mode-pill="1v1"]');
           const p2 = document.querySelector('[data-mode-pill="2v2"]');
           const p3 = document.querySelector('[data-mode-pill="3v3"]');
-          if (p1) p1.textContent = isBot ? '🤖 ۱v۱ با ربات' : '۲ نفره';
-          if (p2) p2.textContent = isBot ? '🤖 ۲v۲ با ربات' : '۴ نفره تیمی';
-          if (p3) p3.textContent = isBot ? '🤖 ۳v۳ با ربات' : '۶ نفره تیمی';
+          if (p1) p1.textContent = isBot ? '۱v۱ با ربات' : '۲ نفره';
+          if (p2) p2.textContent = isBot ? '۲v۲ با ربات' : '۴ نفره تیمی';
+          if (p3) p3.textContent = isBot ? '۳v۳ با ربات' : '۶ نفره تیمی';
           window.SFX.click();
         });
       });
