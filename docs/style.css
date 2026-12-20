@@ -1307,7 +1307,7 @@ input[type="text"]:focus {
 .btn-icon { background: transparent; border: none; color: var(--ink); font-size: 1.2rem; font-weight: 900; cursor: pointer; padding: 4px 8px; }
 .badge { background: var(--red); color: #fff; font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; }
 
-/* ==================== MAIN SCREEN SPOTLIGHT (MATCHES APK) ==================== */
+/* ==================== MAIN SCREEN FLICKERING HANGING LAMP + DETAILED BACKGROUND ==================== */
 #view-main {
   min-height: 100vh;
   flex-direction: column;
@@ -1316,20 +1316,221 @@ input[type="text"]:focus {
   padding: 20px;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #f6ecd7 0%, #c8b89b 50%, #7d7465 100%);
+  background:
+    radial-gradient(ellipse at 50% 42%, #9a8d79 0%, #837664 52%, #635849 100%);
 }
 
-.main-spotlight {
+/* Detailed vintage paper grain & chalky grunge edge vignette */
+.main-paper-grain {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(560px, 92vw);
-  background: linear-gradient(180deg, rgba(255, 248, 232, 0.92), rgba(246, 236, 215, 0.78));
-  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  inset: 0;
   pointer-events: none;
   z-index: 0;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(40, 30, 20, 0.16) 0%, transparent 28%),
+    radial-gradient(circle at 88% 76%, rgba(40, 30, 20, 0.2) 0%, transparent 32%),
+    radial-gradient(circle at 84% 18%, rgba(255, 245, 224, 0.08) 0%, transparent 22%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(35, 26, 18, 0.03) 0px, rgba(35, 26, 18, 0.03) 1px, transparent 1px, transparent 4px);
+  box-shadow: inset 0 0 95px rgba(28, 21, 14, 0.58);
+}
+
+/* 5 Detailed Comic Silhouette Background Hands */
+.main-bg-hands-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+}
+.bg-hand {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+.bg-hand-lm { animation: bgHandReachL 4.4s ease-in-out infinite alternate; }
+.bg-hand-rm { animation: bgHandReachR 4.8s ease-in-out infinite alternate; }
+.bg-hand-bl { animation: bgHandBob 5.2s ease-in-out infinite alternate; }
+.bg-hand-tr { animation: bgHandBob 5.6s ease-in-out infinite alternate-reverse; }
+.bg-hand-br { animation: bgHandReachR 4.2s ease-in-out infinite alternate-reverse; }
+
+@keyframes bgHandReachL {
+  0% { transform: translateX(-8px) rotate(-1.5deg); }
+  100% { transform: translateX(8px) rotate(1.5deg); }
+}
+@keyframes bgHandReachR {
+  0% { transform: translateX(8px) rotate(1.5deg); }
+  100% { transform: translateX(-8px) rotate(-1.5deg); }
+}
+@keyframes bgHandBob {
+  0% { transform: translateY(-6px) rotate(-1.5deg); }
+  100% { transform: translateY(6px) rotate(1.5deg); }
+}
+
+/* Swaying Hanging Lamp Rig (angle gently pivots from ceiling above screen!) */
+.main-lamp-rig {
+  position: absolute;
+  top: -18vh;
+  left: 50%;
+  width: min(640px, 115vw);
+  height: 132vh;
+  margin-left: calc(min(640px, 115vw) / -2);
+  transform-origin: 50% 0%;
+  pointer-events: none;
+  z-index: 1;
+  animation: lampPendulumSway 5.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes lampPendulumSway {
+  0% { transform: rotate(-3.8deg); }
+  50% { transform: rotate(0.6deg); }
+  100% { transform: rotate(3.8deg); }
+}
+
+/* Outer soft feathered incandescent light cone + realistic bulb flicker */
+.main-spotlight {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 236, 0.96) 0%,
+    rgba(255, 245, 222, 0.9) 48%,
+    rgba(248, 236, 210, 0.84) 100%
+  );
+  clip-path: polygon(24% 0%, 76% 0%, 100% 100%, 0% 100%);
+  filter: blur(16px);
+  animation: lampBulbFlicker 7.6s linear infinite;
+  will-change: opacity;
+}
+
+/* Brighter inner warm lamp core */
+.main-spotlight-core {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 242, 0.72) 0%,
+    rgba(255, 244, 214, 0.45) 55%,
+    rgba(255, 238, 198, 0.18) 100%
+  );
+  clip-path: polygon(31% 0%, 69% 0%, 91% 100%, 9% 100%);
+  filter: blur(8px);
+  animation: lampBulbFlicker 7.6s linear infinite;
+  will-change: opacity;
+}
+
+/* Subtle warm dust motes drifting inside the light cone */
+.lamp-dust {
+  position: absolute;
+  inset: 16% 14% 8%;
+  background-image:
+    radial-gradient(2px 2px at 28% 32%, rgba(255, 246, 215, 0.75), transparent),
+    radial-gradient(2.5px 2.5px at 64% 48%, rgba(255, 242, 200, 0.65), transparent),
+    radial-gradient(1.8px 1.8px at 42% 68%, rgba(255, 246, 215, 0.6), transparent),
+    radial-gradient(2px 2px at 72% 24%, rgba(255, 244, 210, 0.55), transparent),
+    radial-gradient(1.6px 1.6px at 35% 82%, rgba(255, 246, 215, 0.5), transparent);
+  animation: lampDustDrift 9s ease-in-out infinite alternate;
+  opacity: 0.7;
+}
+@keyframes lampDustDrift {
+  0% { transform: translate(-6px, 8px); opacity: 0.45; }
+  100% { transform: translate(8px, -10px); opacity: 0.82; }
+}
+
+/* Realistic vintage hanging bulb flicker (پرپر زدن و خاموش-روشن شدن) */
+@keyframes lampBulbFlicker {
+  0%, 36% { opacity: 1; }
+  37% { opacity: 0.24; }
+  38.2% { opacity: 0.96; }
+  39.4% { opacity: 0.14; }
+  40.8% { opacity: 1; }
+  41.6% { opacity: 0.55; }
+  42.6% { opacity: 1; }
+  71% { opacity: 0.98; }
+  72% { opacity: 0.92; }
+  73% { opacity: 1; }
+  84% { opacity: 1; }
+  85% { opacity: 0.3; }
+  86.2% { opacity: 0.95; }
+  87.2% { opacity: 0.18; }
+  88.5% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* Synced room darkness veil — room plunges slightly darker whenever bulb flickers off! */
+.main-room-flicker-shadow {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 14, 9, 0.52);
+  pointer-events: none;
+  z-index: 3;
+  animation: roomShadowFlicker 7.6s linear infinite;
+  will-change: opacity;
+}
+@keyframes roomShadowFlicker {
+  0%, 36% { opacity: 0; }
+  37% { opacity: 0.72; }
+  38.2% { opacity: 0.05; }
+  39.4% { opacity: 0.85; }
+  40.8% { opacity: 0; }
+  41.6% { opacity: 0.38; }
+  42.6% { opacity: 0; }
+  71%, 84% { opacity: 0; }
+  85% { opacity: 0.65; }
+  86.2% { opacity: 0.06; }
+  87.2% { opacity: 0.78; }
+  88.5% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Top-Left Crimson Beta Ribbon + Dangling Colored Tassels/Beads */
+.beta-ribbon-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 210px;
+  height: 180px;
+  pointer-events: none;
+  z-index: 6;
+}
+.beta-tassels {
+  position: absolute;
+  top: 46px;
+  left: 16px;
+  width: 155px;
+  height: 110px;
+}
+.beta-tassels .tassel {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  background: #231f20;
+  transform-origin: top center;
+  animation: tasselPendulum 3.2s ease-in-out infinite alternate;
+}
+.beta-tassels .tassel i {
+  position: absolute;
+  bottom: -9px;
+  left: -5px;
+  width: 12px;
+  height: 13px;
+  border-radius: 50% 50% 45% 45%;
+  border: 2.2px solid #18120c;
+  display: block;
+}
+.beta-tassels .t1 { left: 10px; top: 56px; height: 26px; animation-delay: 0s; }
+.beta-tassels .t1 i { background: #2d7d74; }
+.beta-tassels .t2 { left: 48px; top: 34px; height: 32px; animation-delay: 0.4s; }
+.beta-tassels .t2 i { background: #e8a774; }
+.beta-tassels .t3 { left: 86px; top: 14px; height: 42px; animation-delay: 0.8s; }
+.beta-tassels .t3 i { background: #8f3636; }
+.beta-tassels .t4 { left: 126px; top: -4px; height: 34px; animation-delay: 1.2s; }
+.beta-tassels .t4 i { background: #2d7d74; }
+
+@keyframes tasselPendulum {
+  0% { transform: rotate(-7deg); }
+  100% { transform: rotate(7deg); }
 }
 
 .main-profile-corner {

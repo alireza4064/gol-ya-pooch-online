@@ -70,10 +70,56 @@
     </div>
   </main>
 
-  <!-- ==================== 2. MAIN SCREEN WITH SPOTLIGHT (Main screen.png) ==================== -->
+  <!-- ==================== 2. MAIN SCREEN WITH FLICKERING LAMP SPOTLIGHT (Main screen.png 1:1) ==================== -->
   <section id="view-main" class="view">
-    <div class="beta-ribbon">نسخه آزمایشی</div>
-    <div class="main-spotlight" aria-hidden="true"></div>
+    <!-- Detailed Paper Grain + Vignette + 5 Comic Silhouette Background Hands -->
+    <div class="main-paper-grain" aria-hidden="true"></div>
+    <svg class="main-bg-hands-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <!-- Left-Middle Clenched Fist -->
+      <g class="bg-hand bg-hand-lm">
+        <path d="M-20,335 L90,335 L95,305 C115,300 135,305 148,312 L152,326 L168,314 C180,320 185,335 182,360 L180,398 C178,415 162,425 142,422 L118,418 L112,402 L-20,402 Z" fill="#9f9587" stroke="#4f463c" stroke-width="4" stroke-linejoin="round" />
+        <path d="M132,340 L144,352 L130,364 L144,376 L132,388" fill="none" stroke="#4f463c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M192,320 C198,332 198,346 192,356 M100,432 C112,438 128,438 140,432" fill="none" stroke="#4f463c" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+      <!-- Bottom-Left Open Reaching Palm -->
+      <g class="bg-hand bg-hand-bl">
+        <path d="M105,740 L175,615 L145,595 C135,585 146,572 162,580 L195,598 L215,545 C222,532 238,538 232,554 L216,596 L248,548 C258,536 272,546 262,562 L232,608 L266,576 C278,568 288,582 274,596 L240,628 L272,620 C284,618 288,634 272,642 L226,658 L175,740 Z" fill="#9f9587" stroke="#4f463c" stroke-width="4" stroke-linejoin="round" />
+      </g>
+      <!-- Top-Right Open Reaching Palm -->
+      <g class="bg-hand bg-hand-tr">
+        <path d="M1145,-20 L1070,65 L1030,45 C1016,38 1006,52 1020,64 L1052,82 L1004,76 C988,74 986,92 1004,96 L1048,104 L1012,116 C996,122 1002,138 1020,134 L1060,124 L1038,148 C1028,160 1042,172 1056,158 L1088,128 L1106,105 L1195,-20 Z" fill="#9f9587" stroke="#4f463c" stroke-width="4" stroke-linejoin="round" />
+      </g>
+      <!-- Right-Middle Clenched Fist -->
+      <g class="bg-hand bg-hand-rm">
+        <path d="M1300,335 L1190,335 L1185,305 C1165,300 1145,305 1132,312 L1128,326 L1112,314 C1100,320 1095,335 1098,360 L1100,398 C1102,415 1118,425 1138,422 L1162,418 L1168,402 L1300,402 Z" fill="#9f9587" stroke="#4f463c" stroke-width="4" stroke-linejoin="round" />
+        <path d="M1148,340 L1136,352 L1150,364 L1136,376 L1148,388" fill="none" stroke="#4f463c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M1088,320 C1082,332 1082,346 1088,356 M1180,432 C1168,438 1152,438 1140,432" fill="none" stroke="#4f463c" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+      <!-- Bottom-Right Clenched Fist -->
+      <g class="bg-hand bg-hand-br">
+        <path d="M1165,740 L1088,668 L1068,690 C1050,695 1030,680 1018,658 L1006,632 C998,616 1006,598 1024,596 L1042,600 L1048,582 C1064,578 1084,592 1096,612 L1114,638 L1215,740 Z" fill="#9f9587" stroke="#4f463c" stroke-width="4" stroke-linejoin="round" />
+        <path d="M1044,618 L1048,634 L1062,626 L1068,642 L1080,636" fill="none" stroke="#4f463c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </svg>
+
+    <!-- Hanging Lamp Spotlight Rig (Sways + Realistic Vintage Bulb Flicker!) -->
+    <div class="main-lamp-rig" aria-hidden="true">
+      <div class="main-spotlight"></div>
+      <div class="main-spotlight-core"></div>
+      <div class="lamp-dust"></div>
+    </div>
+    <div class="main-room-flicker-shadow" aria-hidden="true"></div>
+
+    <!-- Top-Left Crimson Ribbon with Dangling Tassels/Beads -->
+    <div class="beta-ribbon-wrap">
+      <div class="beta-ribbon">نسخه آزمایشی</div>
+      <div class="beta-tassels" aria-hidden="true">
+        <span class="tassel t1"><i></i></span>
+        <span class="tassel t2"><i></i></span>
+        <span class="tassel t3"><i></i></span>
+        <span class="tassel t4"><i></i></span>
+      </div>
+    </div>
 
     <div class="main-profile-corner" id="btn-edit-profile" title="تغییر نام و آواتار">
       <div class="name-bubble" id="main-profile-name">بازیکن</div>
