@@ -3993,6 +3993,189 @@ body.shahgol-mode .center-status-pill {
   filter: drop-shadow(0 3px 0 rgba(24, 18, 12, 0.2));
 }
 
+/* ==================== ZERO-SCROLL VIEWPORT-FIT SCALE FOR LANDSCAPE PHONES (NOTE 9 / 360-440px HEIGHT) ==================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* 1. Login Screen: 100% fit with ZERO scroll */
+  #view-home {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 14px !important;
+    justify-content: center;
+  }
+  .home-wrap {
+    max-width: 490px;
+    width: 100%;
+    gap: 0;
+  }
+  .welcome-ribbon {
+    font-size: 1.02rem;
+    padding: 5px 18px;
+    margin-bottom: -6px;
+  }
+  .home-card {
+    padding: 12px 18px 10px !important;
+    gap: 6px;
+  }
+  .home-card > div:first-child {
+    font-size: 0.92rem !important;
+    margin-bottom: 2px !important;
+  }
+  .avatar-picker {
+    gap: 8px;
+    margin: 2px 0;
+  }
+  .avatar-opt {
+    width: 48px;
+    height: 48px;
+  }
+  .setting-group {
+    margin: 2px 0;
+  }
+  #input-name {
+    padding: 6px 12px;
+    font-size: 0.86rem;
+  }
+  #btn-login-continue {
+    padding: 7px 26px;
+    font-size: 0.96rem;
+    margin-top: 2px;
+  }
+  .auth-divider {
+    margin: 4px 0 3px;
+    font-size: 0.68rem;
+  }
+  .auth-providers-row .btn {
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+  .email-login-box {
+    margin-top: 4px;
+  }
+  .email-login-box input {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+
+  /* 2. Main Screen: 100% fit with ZERO scroll */
+  #view-main {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 8px 14px !important;
+  }
+  .main-center-stack {
+    gap: 8px;
+  }
+  .main-throne-hero {
+    width: auto !important;
+    height: min(56dvh, 215px) !important;
+  }
+  .main-start-btn {
+    min-width: 210px;
+    padding: 8px 28px;
+    font-size: 1.12rem;
+  }
+  .main-bottom-left {
+    bottom: 10px !important;
+    left: 12px !important;
+    gap: 6px !important;
+  }
+  .main-bottom-left .btn {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+  }
+  .main-profile-corner {
+    top: 10px;
+    right: 12px;
+    gap: 6px;
+  }
+
+  /* 3. Choose Mode Screen: 100% fit with ZERO scroll */
+  #view-mode {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 14px !important;
+    gap: 6px !important;
+    justify-content: center;
+  }
+  .mode-title {
+    font-size: 1.1rem;
+    margin: 0 0 2px;
+  }
+  .exact-mode-card,
+  .styled-multi-card {
+    width: clamp(108px, 17.5vw, 152px);
+  }
+  .styled-multi-card .multi-card-art {
+    min-height: 88px;
+  }
+  .styled-multi-card .multi-card-art img {
+    max-height: 92px;
+  }
+  .styled-multi-card .mode-comic-label {
+    padding: 4px;
+    font-size: 0.86rem;
+  }
+  .mode-players-pill {
+    top: -9px;
+    font-size: 0.66rem;
+    padding: 1px 8px;
+  }
+  .img-back-btn {
+    top: 8px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+  }
+
+  /* 4. Modals: 100% fit with ZERO scroll on 360px height */
+  .profile-parchment-modal {
+    padding: 10px 18px 12px;
+    max-height: 94dvh;
+    overflow: hidden;
+  }
+  .profile-modal-title { font-size: 1.25rem; margin-bottom: 2px; }
+  .profile-modal-sub { font-size: 0.76rem; margin-bottom: 8px; }
+  .profile-modal-grid { gap: 12px; margin-bottom: 8px; }
+  .profile-big-avatar-wrap { width: 66px; height: 66px; }
+  .profile-red-avatar-box {
+    padding: 8px;
+    grid-template-columns: repeat(2, 52px);
+    grid-template-rows: repeat(2, 52px);
+    gap: 8px;
+  }
+  .profile-av-opt { width: 52px; height: 52px; }
+  .profile-save-btn { min-width: 165px; padding: 7px 22px; font-size: 0.95rem; }
+  .profile-snackbar { margin-top: 6px; padding: 4px 12px; font-size: 0.76rem; }
+
+  .comic-exit-card {
+    margin-top: 28px;
+    padding: 52px 18px 16px;
+  }
+  .exit-shrug-mascot {
+    top: -54px;
+    width: 112px;
+  }
+  .comic-update-card {
+    padding: 16px 20px;
+  }
+  .comic-modal-title { font-size: 1.35rem; margin-bottom: 6px; }
+  .comic-update-sub { font-size: 0.9rem; margin-bottom: 8px; }
+  .comic-modal-actions { margin-top: 10px; gap: 10px; }
+  .comic-action-btn { min-width: 120px; padding: 7px 16px; font-size: 0.92rem; }
+}
+
+
 
 
 
