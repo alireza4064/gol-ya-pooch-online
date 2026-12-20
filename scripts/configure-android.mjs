@@ -80,9 +80,26 @@ if (fs.existsSync(manifestPath)) {
   process.exit(1);
 }
 
-// 2. Patch android/app/build.gradle: enable signed Release APK with v1 + v2 signing (fixes Note 9 / Android 9-10 install)
+// 2. Patch android/app/build.gradle: sync versionCode/versionName from docs/version.json + enable v1 + v2 release signing
 if (fs.existsSync(buildGradlePath)) {
   let gradle = fs.readFileSync(buildGradlePath, 'utf8');
+
+  const versionJsonPath = path.join(root, 'docs', 'version.json');
+  if (fs.existsSync(versionJsonPath)) {
+    const vData = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
+    const vCode = Number(vData.latestVersionCode || 2);
+    const vName = String(vData.latestVersionName || '1.2.0');
+    gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${vCode}`);
+    gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${vName}"`);
+    console.log(`Synced Android versionCode=${vCode}, versionName="${vName}" from docs/version.json`);
+
+    const androidJsPath = path.join(root, 'docs', 'android.js');
+    if (fs.existsSync(androidJsPath)) {
+      let ajs = fs.readFileSync(androidJsPath, 'utf8');
+      ajs = ajs.replace(/const APP_VERSION_CODE = \d+;/, `const APP_VERSION_CODE = ${vCode};`);
+      fs.writeFileSync(androidJsPath, ajs, 'utf8');
+    }
+  }
 
   if (!gradle.includes('signingConfigs')) {
     const replacement = `    signingConfigs {
@@ -105,9 +122,10 @@ if (fs.existsSync(buildGradlePath)) {
       console.error('Could not find buildTypes { release { } in android/app/build.gradle');
       process.exit(1);
     }
-    fs.writeFileSync(buildGradlePath, updated, 'utf8');
+    gradle = updated;
     console.log('Patched android/app/build.gradle (v1 + v2 release signing)');
   }
+  fs.writeFileSync(buildGradlePath, gradle, 'utf8');
 }
 
 // 3. Patch MainActivity.java: immersive sticky landscape fullscreen, keep screen on, WebView audio autoplay

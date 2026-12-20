@@ -56,10 +56,20 @@ jobs:
       - name: Prepare Release Keystore (uses persistent Secret if configured, else generates RSA 2048)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
+          PASS="${KEYSTORE_PASS:-golyapooch1234}"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > android/app/release.keystore
             echo "Loaded persistent Release Keystore from GitHub Secrets!"
+            if [ -z "$KEY_ALIAS" ]; then
+              DETECTED_ALIAS=$(keytool -list -v -keystore android/app/release.keystore -storepass "$PASS" 2>/dev/null | grep -i "Alias name:" | head -n 1 | awk -F': ' '{print $2}' | tr -d '\r')
+              if [ -n "$DETECTED_ALIAS" ]; then
+                echo "KEY_ALIAS=$DETECTED_ALIAS" >> "$GITHUB_ENV"
+                echo "Auto-detected keystore alias: $DETECTED_ALIAS"
+              fi
+            fi
           else
             keytool -genkeypair -v \
               -keystore android/app/release.keystore \
@@ -67,8 +77,8 @@ jobs:
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -storepass golyapooch1234 \
-              -keypass golyapooch1234 \
+              -storepass "$PASS" \
+              -keypass "$PASS" \
               -dname "CN=GolYaPooch, OU=Mobile, O=GolYaPooch, L=Tehran, ST=Tehran, C=IR"
           fi
 

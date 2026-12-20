@@ -5,3 +5,6 @@ node_modules/
 android/
 resources/
 *.apk
+*.keystore
+*.p12
+KEYSTORE_BASE64.txt
