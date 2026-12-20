@@ -56,39 +56,41 @@ jobs:
       - name: Prepare Release Keystore (uses persistent Secret if configured, else generates RSA 2048)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.KEY_PASS }}
         run: |
-          PASS="${KEYSTORE_PASS:-golyapooch1234}"
+          PASS="${SECRET_KEYSTORE_PASS:-golyapooch1234}"
+          KPASS="${SECRET_KEY_PASS:-$PASS}"
+          ALIAS="${SECRET_KEY_ALIAS:-golyapooch}"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > android/app/release.keystore
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > /tmp/raw.keystore
             echo "Loaded persistent Release Keystore from GitHub Secrets!"
-            if [ -z "$KEY_ALIAS" ]; then
-              DETECTED_ALIAS=$(keytool -list -v -keystore android/app/release.keystore -storepass "$PASS" 2>/dev/null | grep -i "Alias name:" | head -n 1 | awk -F': ' '{print $2}' | tr -d '\r')
-              if [ -n "$DETECTED_ALIAS" ]; then
-                echo "KEY_ALIAS=$DETECTED_ALIAS" >> "$GITHUB_ENV"
-                echo "Auto-detected keystore alias: $DETECTED_ALIAS"
-              fi
+            SRC_ALIAS=$(keytool -list -v -keystore /tmp/raw.keystore -storepass "$PASS" 2>/dev/null | grep -i "Alias name:" | head -n 1 | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r')
+            echo "Detected source alias: '$SRC_ALIAS'"
+            if [ -n "$SRC_ALIAS" ]; then
+              ALIAS="$SRC_ALIAS"
             fi
+            cp /tmp/raw.keystore android/app/release.keystore
           else
             keytool -genkeypair -v \
               -keystore android/app/release.keystore \
-              -alias golyapooch \
+              -alias "$ALIAS" \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
               -storepass "$PASS" \
-              -keypass "$PASS" \
+              -keypass "$KPASS" \
               -dname "CN=GolYaPooch, OU=Mobile, O=GolYaPooch, L=Tehran, ST=Tehran, C=IR"
           fi
+          echo "KEYSTORE_PASS=$PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASS=$KPASS" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
 
       - name: Build Signed Android Release APK (v1 + v2)
         working-directory: android
-        env:
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASS }}
         run: |
+          echo "Building release APK with alias: $KEY_ALIAS"
           chmod +x gradlew
           ./gradlew assembleRelease
 

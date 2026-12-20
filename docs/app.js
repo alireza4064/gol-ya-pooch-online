@@ -1643,6 +1643,72 @@
     if ($('btn-table-exit')) $('btn-table-exit').addEventListener('click', () => leaveCurrentRoom(false));
     if ($('btn-search-cancel')) $('btn-search-cancel').addEventListener('click', () => leaveCurrentRoom(true));
 
+    // ==================== INTERACTIVE TRACKING EYES + JUMPING GRASSHOPPER ON SEARCH SCREEN ====================
+    (function initSearchBugAndEyes() {
+      const bugBtn = $('search-bug-btn');
+      const pupilL = $('eye-pupil-left');
+      const pupilR = $('eye-pupil-right');
+      if (!bugBtn || !pupilL || !pupilR) return;
+
+      let bugX = 84; // percentage across ledge (8..90)
+      let bugDir = -1; // -1 = facing left, 1 = facing right
+      let isJumping = false;
+
+      function updatePupils(xPct, yOffset = 0) {
+        // Map xPct (8..90) -> horizontal eye shift (-115..+95 SVG units)
+        const norm = (xPct - 50) / 42;
+        const dx = Math.max(-115, Math.min(95, norm * 105));
+        const dy = Math.max(-36, Math.min(48, 22 + yOffset));
+        const tf = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        pupilL.style.transform = tf;
+        pupilR.style.transform = tf;
+      }
+
+      function renderBugPosition() {
+        bugBtn.style.left = `${bugX}%`;
+        bugBtn.classList.toggle('facing-right', bugDir > 0);
+        updatePupils(bugX, isJumping ? -42 : 0);
+      }
+
+      // Gentle autonomous pacing along the ledge while waiting
+      setInterval(() => {
+        if (!document.body.classList.contains('in-search') || isJumping) return;
+        bugX += bugDir * 1.4;
+        if (bugX <= 10) {
+          bugX = 10;
+          bugDir = 1;
+        } else if (bugX >= 88) {
+          bugX = 88;
+          bugDir = -1;
+        }
+        renderBugPosition();
+      }, 180);
+
+      // Tap the grasshopper -> flutter wings & leap in an arc to the opposite side!
+      bugBtn.addEventListener('click', () => {
+        if (isJumping) return;
+        isJumping = true;
+        window.SFX.bluff();
+        if (window.TGApp) window.TGApp.haptic('light');
+
+        const goLeft = bugX > 50;
+        const targetX = goLeft ? 10 + Math.random() * 24 : 64 + Math.random() * 24;
+        bugDir = targetX > bugX ? 1 : -1;
+
+        bugBtn.classList.add('bug-jumping');
+        bugX = targetX;
+        renderBugPosition();
+
+        setTimeout(() => {
+          isJumping = false;
+          bugBtn.classList.remove('bug-jumping');
+          updatePupils(bugX, 0);
+        }, 560);
+      });
+
+      renderBugPosition();
+    })();
+
     $('btn-play-again').addEventListener('click', () => {
       window.SFX.click();
       leaveCurrentRoom(true);

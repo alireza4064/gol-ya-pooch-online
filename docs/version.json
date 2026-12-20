@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 6,
-  "latestVersionName": "1.2.4",
+  "latestVersionCode": 7,
+  "latestVersionName": "1.2.5",
   "minSupportedVersionCode": 1,
   "forceUpdate": false,
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "صفحه تمام‌صفحه جستجوی حریف با چرخش سریع آواتارها و شروع خودکار بازی"
+  "notes": "رفع خطای بیلد کلید امضای APK، بازگردانی تصویر اصلی تخت صفحه اصلی، و انیمیشن تعاملی چشم‌ها و پرش ملخ"
 }
