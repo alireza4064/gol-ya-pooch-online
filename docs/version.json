@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 2,
-  "latestVersionName": "1.2.0",
+  "latestVersionCode": 3,
+  "latestVersionName": "1.2.1",
   "minSupportedVersionCode": 1,
   "forceUpdate": false,
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "چراغ آویزون، ربات آسان/حرفه‌ای، چندنفره با ربات، سیستم دوستان و دعوت زنده"
+  "notes": "دکمه‌های دست‌کشیده، بنر نسخه آزمایشی با چراغ‌های آویزون، مودال پروفایل و سیستم آپدیت درون‌برنامه‌ای"
 }
