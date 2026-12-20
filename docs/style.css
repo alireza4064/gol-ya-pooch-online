@@ -4239,31 +4239,104 @@ body.shahgol-mode .center-status-pill {
 }
 .throne-layer-left {
   transform-origin: 50% 62%;
-  animation: origThroneLeftHands 2.1s ease-in-out infinite alternate;
+  animation: origThroneLeftHands 4.4s ease-in-out infinite;
 }
 .throne-layer-right {
   transform-origin: 50% 62%;
-  animation: origThroneRightHands 2.3s ease-in-out infinite alternate;
+  animation: origThroneRightHands 4.4s ease-in-out infinite;
 }
 .throne-layer-top {
   transform-origin: 50% 38%;
-  animation: origThroneTopCoin 2.5s ease-in-out infinite alternate;
+  animation: origThroneTopCoin 4.4s ease-in-out infinite;
 }
 .throne-layer-seat {
   z-index: 2;
 }
 
+/* Lively alternating hand pumps synced with the passing golden Gol coin! */
 @keyframes origThroneLeftHands {
-  0% { transform: rotate(-2.2deg) translate(0px, 0px); }
-  100% { transform: rotate(2.6deg) translate(-2px, -3px); }
+  0%, 100% { transform: rotate(-1.5deg) translate(0px, 0px); }
+  22% { transform: rotate(-4.5deg) translate(-5px, -5px) scale(1.03); }
+  35% { transform: rotate(2deg) translate(2px, 1px); }
+  65% { transform: rotate(-2deg) translate(-2px, -2px); }
+  82% { transform: rotate(1.5deg) translate(1px, 0px); }
 }
 @keyframes origThroneRightHands {
-  0% { transform: rotate(2.2deg) translate(0px, 0px); }
-  100% { transform: rotate(-2.6deg) translate(2px, -3px); }
+  0%, 100% { transform: rotate(1.5deg) translate(0px, 0px); }
+  22% { transform: rotate(-1.5deg) translate(-1px, 1px); }
+  55% { transform: rotate(4.5deg) translate(5px, -5px) scale(1.03); }
+  68% { transform: rotate(-2deg) translate(-2px, 1px); }
+  88% { transform: rotate(2deg) translate(2px, -2px); }
 }
 @keyframes origThroneTopCoin {
-  0% { transform: translateY(0px) scale(1); }
-  100% { transform: translateY(-4px) scale(1.025); }
+  0%, 100% { transform: translateY(0px) scale(1); }
+  12% { transform: translateY(-6px) scale(1.04); }
+  30% { transform: translateY(2px) scale(0.98); }
+  78% { transform: translateY(-7px) scale(1.05); }
+}
+
+/* Gleaming Golden Gol Coin hopping playfully between Top -> Left Fists -> Right Fists -> Top! */
+.throne-passing-coin {
+  position: absolute;
+  width: 11.5%;
+  height: auto;
+  top: 8%;
+  left: 44.2%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(255, 210, 90, 0.95));
+  animation: coinPassBetweenHands 4.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+  will-change: transform, opacity;
+}
+@keyframes coinPassBetweenHands {
+  0%, 8% {
+    transform: translate(0%, 0%) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  13% {
+    transform: translate(-18%, -35%) scale(1.05) rotate(90deg);
+    opacity: 1;
+  }
+  23% {
+    transform: translate(-240%, 245%) scale(0.92) rotate(260deg);
+    opacity: 1;
+  }
+  29% {
+    transform: translate(-245%, 260%) scale(0.72) rotate(300deg);
+    opacity: 0;
+  }
+  38% {
+    transform: translate(-235%, 245%) scale(0.85) rotate(320deg);
+    opacity: 0;
+  }
+  44% {
+    transform: translate(0%, 95%) scale(1.12) rotate(500deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(235%, 240%) scale(0.92) rotate(680deg);
+    opacity: 1;
+  }
+  62% {
+    transform: translate(240%, 255%) scale(0.72) rotate(720deg);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(230%, 235%) scale(0.88) rotate(740deg);
+    opacity: 0;
+  }
+  77% {
+    transform: translate(95%, -25%) scale(1.08) rotate(920deg);
+    opacity: 1;
+  }
+  86% {
+    transform: translate(0%, 0%) scale(0.9) rotate(1080deg);
+    opacity: 0.95;
+  }
+  92%, 100% {
+    transform: translate(0%, 0%) scale(0.85) rotate(1080deg);
+    opacity: 0;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
