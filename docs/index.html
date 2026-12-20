@@ -524,6 +524,7 @@
           <input id="acc-tg-user" type="text" maxlength="24" dir="ltr" placeholder="@username" />
         </div>
         <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب ✓</button>
+        <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="margin-top:8px;width:100%;">🔄 بررسی بروزرسانی اپلیکیشن</button>
       </div>
     </div>
   </div>
@@ -542,6 +543,32 @@
       <div class="incoming-invite-actions">
         <button type="button" id="btn-accept-invite" class="btn btn-teal btn-lg btn-pulse-ready">✅ قبول و ورود سریع</button>
         <button type="button" id="btn-decline-invite" class="btn btn-red">❌ رد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-APP UPDATE MODAL (Optional & Force — شاه گل جدید رسید!) ==================== -->
+  <div id="update-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal comic-update-card">
+      <h2 class="comic-modal-title">شاه گل جدید رسید!</h2>
+      <p id="update-modal-sub" class="comic-update-sub">این بروزرسانی از دستت نره</p>
+      <p id="update-modal-notes" class="comic-update-notes hidden"></p>
+      <div class="comic-modal-actions">
+        <button type="button" id="btn-update-now" class="btn btn-teal comic-action-btn">بروزرسانی</button>
+        <button type="button" id="btn-update-later" class="btn btn-kraft comic-action-btn">بیخیال</button>
+        <button type="button" id="btn-update-exit" class="btn btn-red comic-action-btn hidden">خروج از بازی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXIT CONFIRMATION MODAL (Animated Shrugging Mascot!) ==================== -->
+  <div id="exit-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal comic-exit-card">
+      <img src="./assets/apk/mascot-exit-shrug.png" alt="می‌خوای بری؟" class="exit-shrug-mascot" />
+      <p id="exit-modal-text" class="comic-exit-text">می‌خوای بری؟ بی‌خیال! یه دست دیگه بزنیم؟</p>
+      <div class="comic-modal-actions">
+        <button type="button" id="btn-exit-confirm" class="btn btn-red comic-action-btn">می‌خوام برم</button>
+        <button type="button" id="btn-exit-stay" class="btn btn-kraft comic-action-btn">بازی کنیم</button>
       </div>
     </div>
   </div>

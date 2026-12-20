@@ -6,6 +6,9 @@
   if (!isNative) return;
 
   const PUBLIC_WEB_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/';
+  const VERSION_CHECK_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/version.json';
+  const DEFAULT_APK_URL = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk';
+  const APP_VERSION_CODE = 2;
   const Plugins = Cap.Plugins || {};
 
   document.documentElement.classList.add('in-android');
@@ -150,12 +153,31 @@
         return;
       }
 
-      const now = Date.now();
-      if (now - lastBackPress < 2000) {
-        Plugins.App.exitApp();
+      const updateModal = document.getElementById('update-modal');
+      if (updateModal && !updateModal.classList.contains('hidden')) {
+        const laterBtn = document.getElementById('btn-update-later');
+        if (laterBtn && !laterBtn.classList.contains('hidden')) {
+          updateModal.classList.add('hidden');
+        }
+        return;
+      }
+
+      const exitModal = document.getElementById('exit-modal');
+      if (exitModal && !exitModal.classList.contains('hidden')) {
+        exitModal.classList.add('hidden');
+        return;
+      }
+
+      if (window.openComicExitModal) {
+        window.openComicExitModal('app');
       } else {
-        lastBackPress = now;
-        showNativeToast('برای خروج دوباره دکمه برگشت را بزنید');
+        const now = Date.now();
+        if (now - lastBackPress < 2000) {
+          Plugins.App.exitApp();
+        } else {
+          lastBackPress = now;
+          showNativeToast('برای خروج دوباره دکمه برگشت را بزنید');
+        }
       }
     });
 
@@ -177,5 +199,39 @@
     });
   }
 
+  async function checkAppUpdate(manual = false) {
+    try {
+      const res = await fetch(`${VERSION_CHECK_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('status');
+      const data = await res.json();
+      const latest = Number(data.latestVersionCode || 0);
+      const minSup = Number(data.minSupportedVersionCode || 0);
+      const isForce = !!data.forceUpdate || minSup > APP_VERSION_CODE;
+      const hasUpdate = latest > APP_VERSION_CODE || isForce;
+
+      if (hasUpdate && window.openComicUpdateModal) {
+        window.openComicUpdateModal({
+          force: isForce,
+          apkUrl: data.apkUrl || DEFAULT_APK_URL,
+          notes: data.notes || '',
+          versionName: data.latestVersionName || '',
+        });
+      } else if (manual) {
+        showNativeToast('✅ نسخه اپلیکیشن شما کاملاً به‌روز است!');
+      }
+    } catch {
+      if (manual) showNativeToast('خطا در بررسی بروزرسانی؛ اینترنت را چک کنید.');
+    }
+  }
+
+  window.AppUpdater = {
+    currentVersionCode: APP_VERSION_CODE,
+    check: checkAppUpdate,
+    exitApp: () => {
+      if (Plugins.App && Plugins.App.exitApp) Plugins.App.exitApp();
+    },
+  };
+
   initStatusBar();
+  setTimeout(() => checkAppUpdate(false), 3200);
 })();

@@ -1236,10 +1236,105 @@
       send({ type: 'next_round' });
     });
 
-    // Leave / Exit Room cleanly (from Topbar, Game Table, or Game Over)
+    // Comic Exit & In-App Update Modals
+    let pendingExitMode = 'room'; // 'room' | 'app'
+    let activeUpdateApkUrl = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk';
+
+    window.openComicExitModal = (mode = 'room') => {
+      pendingExitMode = mode;
+      const modal = $('exit-modal');
+      if (!modal) return;
+      $('exit-modal-text').textContent =
+        mode === 'app'
+          ? 'می‌خوای بری؟ بی‌خیال! یه دست دیگه بزنیم؟'
+          : 'از بازی خارج بشی؟ بی‌خیال! یه دست دیگه بزنیم؟';
+      modal.classList.remove('hidden');
+      window.SFX.click();
+    };
+
+    window.openComicUpdateModal = ({ force = false, apkUrl = '', notes = '', versionName = '' } = {}) => {
+      const modal = $('update-modal');
+      if (!modal) return;
+      if (apkUrl) activeUpdateApkUrl = apkUrl;
+      $('update-modal-sub').textContent = force
+        ? 'برای استفاده از بازی باید نسخه جدید رو دانلود کنی'
+        : 'این بروزرسانی از دستت نره';
+      const notesEl = $('update-modal-notes');
+      if (notesEl) {
+        if (notes) {
+          notesEl.textContent = versionName ? `نسخه ${versionName}: ${notes}` : notes;
+          notesEl.classList.remove('hidden');
+        } else {
+          notesEl.classList.add('hidden');
+        }
+      }
+      $('btn-update-later').classList.toggle('hidden', !!force);
+      $('btn-update-exit').classList.toggle('hidden', !force);
+      modal.classList.remove('hidden');
+      window.SFX.yourTurn();
+    };
+
+    if ($('btn-exit-stay')) {
+      $('btn-exit-stay').addEventListener('click', () => {
+        window.SFX.click();
+        $('exit-modal').classList.add('hidden');
+      });
+    }
+    if ($('btn-exit-confirm')) {
+      $('btn-exit-confirm').addEventListener('click', () => {
+        window.SFX.click();
+        $('exit-modal').classList.add('hidden');
+        if (pendingExitMode === 'app' && window.AppUpdater && window.AppUpdater.exitApp) {
+          window.AppUpdater.exitApp();
+        } else {
+          leaveCurrentRoom(true);
+        }
+      });
+    }
+
+    if ($('btn-update-now')) {
+      $('btn-update-now').addEventListener('click', () => {
+        window.SFX.click();
+        window.open(activeUpdateApkUrl, '_blank', 'noopener');
+      });
+    }
+    if ($('btn-update-later')) {
+      $('btn-update-later').addEventListener('click', () => {
+        window.SFX.click();
+        $('update-modal').classList.add('hidden');
+      });
+    }
+    if ($('btn-update-exit')) {
+      $('btn-update-exit').addEventListener('click', () => {
+        window.SFX.click();
+        if (window.AppUpdater && window.AppUpdater.exitApp) {
+          window.AppUpdater.exitApp();
+        } else {
+          $('update-modal').classList.add('hidden');
+        }
+      });
+    }
+
+    if ($('btn-check-update')) {
+      $('btn-check-update').addEventListener('click', () => {
+        window.SFX.click();
+        if (window.AppUpdater && window.AppUpdater.check) {
+          window.AppUpdater.check(true);
+        } else {
+          // On Web/Telegram, show current latest APK update modal for preview/download
+          window.openComicUpdateModal({
+            force: false,
+            notes: 'نسخه جدید اندروید آماده دانلود است!',
+          });
+        }
+      });
+    }
+
+    // Leave / Exit Room cleanly (uses Comic Exit Modal instead of browser confirm!)
     function leaveCurrentRoom(skipConfirm = false) {
       if (!skipConfirm && room && room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER') {
-        if (!window.confirm('از بازی فعلی خارج می‌شوی؟')) return;
+        window.openComicExitModal('room');
+        return;
       }
       if (turnTimerInterval) {
         clearInterval(turnTimerInterval);

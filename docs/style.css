@@ -3411,6 +3411,103 @@ body.shahgol-mode .center-status-pill {
   color: #231f20;
 }
 
+/* ==================== COMIC UPDATE MODAL & ANIMATED SHRUGGING EXIT MODAL ==================== */
+.comic-update-card,
+.comic-exit-card {
+  position: relative;
+  width: min(92vw, 520px);
+  background: #f8eed9;
+  border: 6px solid #e7b57c;
+  outline: 3.5px solid #18120c;
+  box-shadow:
+    inset 0 0 0 3px #18120c,
+    0 14px 36px rgba(15, 10, 6, 0.55);
+  border-radius: 10px 16px 12px 14px / 14px 10px 16px 12px;
+  padding: 26px 24px 24px;
+  text-align: center;
+  overflow: visible;
+}
+.comic-modal-title {
+  font-size: clamp(1.5rem, 4.2vw, 2.1rem);
+  font-weight: 900;
+  color: #2c2825;
+  margin: 0 0 10px;
+}
+.comic-update-sub {
+  font-size: clamp(0.96rem, 2.5vw, 1.2rem);
+  font-weight: 800;
+  color: #a93c3c;
+  margin: 0 0 12px;
+}
+.comic-update-notes {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5b4f44;
+  background: rgba(231, 181, 124, 0.28);
+  border: 2px dashed #18120c;
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin: 0 0 16px;
+}
+.comic-update-notes.hidden {
+  display: none;
+}
+.comic-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.comic-action-btn {
+  min-width: 142px;
+  padding: 10px 22px;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.comic-exit-card {
+  margin-top: 46px;
+  padding-top: 78px;
+}
+.exit-shrug-mascot {
+  position: absolute;
+  top: -78px;
+  left: 50%;
+  width: clamp(138px, 32vw, 178px);
+  height: auto;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  filter: drop-shadow(0 6px 10px rgba(20, 14, 10, 0.32));
+  animation: exitMascotShrug 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes exitMascotShrug {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0px) rotate(0deg) scale(1, 1);
+  }
+  20% {
+    transform: translateX(-50%) translateY(-8px) rotate(-4deg) scale(1.04, 0.96);
+  }
+  42% {
+    transform: translateX(-50%) translateY(-2px) rotate(3.5deg) scale(0.98, 1.03);
+  }
+  65% {
+    transform: translateX(-50%) translateY(-9px) rotate(-3deg) scale(1.05, 0.95);
+  }
+  82% {
+    transform: translateX(-50%) translateY(1px) rotate(2deg) scale(0.99, 1.01);
+  }
+}
+.comic-exit-text {
+  font-size: clamp(1.02rem, 2.8vw, 1.32rem);
+  font-weight: 900;
+  color: #2b2623;
+  margin: 4px 0 6px;
+}
+
+
 
 
 
