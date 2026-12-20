@@ -1025,6 +1025,7 @@
       }
       localStorage.setItem('gyp_name', name);
       localStorage.setItem('gyp_avatar', selectedAvatar);
+      localStorage.setItem('gyp_onboarded', '1');
       if (window.Social) {
         const handleInput = $('input-handle') ? $('input-handle').value.trim() : '';
         window.Social.updateAccount({
@@ -1046,6 +1047,55 @@
         showView('view-main');
       }
     });
+
+    // Google & Email Sign-In on Login Screen
+    let emailLoginProvider = 'email';
+    function openEmailSignIn(provider) {
+      emailLoginProvider = provider;
+      const box = $('email-login-box');
+      if (!box) return;
+      box.classList.remove('hidden');
+      const input = $('input-login-email');
+      if (input) {
+        input.placeholder = provider === 'google' ? 'ایمیل جیمیل شما (name@gmail.com)' : 'ایمیل شما (name@example.com)';
+        input.focus();
+      }
+    }
+
+    if ($('btn-login-google')) {
+      $('btn-login-google').addEventListener('click', () => {
+        window.SFX.click();
+        openEmailSignIn('google');
+      });
+    }
+    if ($('btn-login-email-toggle')) {
+      $('btn-login-email-toggle').addEventListener('click', () => {
+        window.SFX.click();
+        openEmailSignIn('email');
+      });
+    }
+    if ($('btn-login-email-submit')) {
+      $('btn-login-email-submit').addEventListener('click', () => {
+        if (!window.Social) return;
+        const email = $('input-login-email').value.trim();
+        const typedName = $('input-name').value.trim();
+        const res = window.Social.signInWithEmail({
+          email,
+          displayName: typedName,
+          avatar: selectedAvatar,
+          provider: emailLoginProvider,
+        });
+        if (!res.ok) {
+          showToast(res.error, true);
+          return;
+        }
+        $('input-name').value = res.account.displayName;
+        if ($('input-handle')) $('input-handle').value = res.account.handle;
+        syncMainProfile();
+        showToast(emailLoginProvider === 'google' ? `✅ با حساب گوگل (${res.account.email}) وارد شدی!` : `✅ با ایمیل (${res.account.email}) وارد شدی!`);
+        showView('view-main');
+      });
+    }
 
     // 2. Main Screen navigation
     $('btn-edit-profile').addEventListener('click', () => showView('view-home'));
@@ -1455,7 +1505,8 @@
         send({ type: 'join_room', name: savedName, avatar: selectedAvatar, code: inviteCode });
         pendingInviteCode = null;
       }
-    } else if (window.TGApp && window.TGApp.isTelegram && savedName) {
+    } else if (savedName) {
+      // Auto-skip Login Screen on Android, Telegram, AND Web once user has entered their info!
       syncMainProfile();
       showView('view-main');
     }
@@ -1534,7 +1585,19 @@
     if ($('social-my-handle')) $('social-my-handle').textContent = `@${acc.handle}`;
     if ($('acc-display-name')) $('acc-display-name').value = acc.displayName || '';
     if ($('acc-handle')) $('acc-handle').value = acc.handle || '';
+    if ($('acc-email')) $('acc-email').value = acc.email || '';
     if ($('acc-tg-user')) $('acc-tg-user').value = acc.tgUsername || '';
+    if ($('account-auth-pill')) {
+      if (acc.authProvider === 'google' && acc.email) {
+        $('account-auth-pill').textContent = `🟢 متصل به گوگل (${acc.email})`;
+      } else if (acc.authProvider === 'email' && acc.email) {
+        $('account-auth-pill').textContent = `✉️ ورود با ایمیل (${acc.email})`;
+      } else if (acc.authProvider === 'telegram') {
+        $('account-auth-pill').textContent = `✈️ متصل به تلگرام (@${acc.tgUsername || acc.handle})`;
+      } else {
+        $('account-auth-pill').textContent = '👤 حساب ذخیره شده روی دستگاه';
+      }
+    }
 
     const stats = acc.stats || { played: 0, wins: 0, losses: 0 };
     if ($('account-stats-grid')) {
@@ -1744,6 +1807,15 @@
 
     if ($('btn-save-account')) {
       $('btn-save-account').onclick = () => {
+        const emailVal = $('acc-email') ? $('acc-email').value.trim() : '';
+        if (emailVal) {
+          window.Social.signInWithEmail({
+            email: emailVal,
+            displayName: $('acc-display-name').value.trim(),
+            avatar: selectedAvatar,
+            provider: emailVal.endsWith('@gmail.com') ? 'google' : 'email',
+          });
+        }
         const updated = window.Social.updateAccount({
           displayName: $('acc-display-name').value.trim(),
           handle: $('acc-handle').value.trim(),
@@ -1754,6 +1826,17 @@
         syncMainProfile();
         renderSocialHub();
         showToast('✅ اطلاعات حساب ذخیره شد!');
+      };
+    }
+
+    if ($('btn-logout-account')) {
+      $('btn-logout-account').onclick = () => {
+        window.SFX.click();
+        window.Social.logout();
+        $('social-modal').classList.add('hidden');
+        $('input-name').value = '';
+        showView('view-home');
+        showToast('از حساب خارج شدی؛ می‌تونی با حساب جدید وارد بشی.');
       };
     }
 

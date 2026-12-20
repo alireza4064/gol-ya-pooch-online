@@ -80,11 +80,55 @@
         displayName: savedName || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim() : ''),
         avatar: savedAvatar,
         tgUsername: tgHandle,
+        email: '',
+        authProvider: tgHandle ? 'telegram' : 'guest',
+        onboarded: !!savedName,
         createdAt: Date.now(),
         stats: { played: 0, wins: 0, losses: 0 },
       };
       saveJson(KEY_ACCOUNT, account);
       return account;
+    }
+
+    signInWithEmail({ email, displayName = '', avatar = '3', provider = 'email' }) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { ok: false, error: 'لطفاً یک ایمیل معتبر وارد کنید (مثلاً name@gmail.com).' };
+      }
+      const prefix = cleanEmail.split('@')[0];
+      const derivedName = String(displayName || '').trim().slice(0, 20) || prefix.slice(0, 20);
+      const derivedHandle = sanitizeHandle(prefix) || this.account.handle;
+
+      this.account.email = cleanEmail;
+      this.account.authProvider = provider === 'google' ? 'google' : 'email';
+      this.account.displayName = derivedName;
+      this.account.avatar = String(avatar || this.account.avatar || '3').slice(0, 4);
+      this.account.onboarded = true;
+      if (derivedHandle.length >= 3 && (!this.account.handle || this.account.handle.startsWith('player_'))) {
+        this.account.handle = derivedHandle;
+      }
+
+      try {
+        localStorage.setItem('gyp_name', this.account.displayName);
+        localStorage.setItem('gyp_avatar', this.account.avatar);
+        localStorage.setItem('gyp_onboarded', '1');
+      } catch {}
+      saveJson(KEY_ACCOUNT, this.account);
+      if (this.connected && this.client) this._publishPresence(true);
+      if (this.onUpdate) this.onUpdate();
+      return { ok: true, account: this.account };
+    }
+
+    logout() {
+      this.account.onboarded = false;
+      this.account.email = '';
+      this.account.authProvider = 'guest';
+      try {
+        localStorage.removeItem('gyp_name');
+        localStorage.removeItem('gyp_onboarded');
+      } catch {}
+      saveJson(KEY_ACCOUNT, this.account);
+      if (this.onUpdate) this.onUpdate();
     }
 
     init({ onIncomingInvite, onUpdate }) {
@@ -101,7 +145,11 @@
       const prevHandle = this.account.handle;
       if (displayName !== undefined) {
         this.account.displayName = String(displayName || '').trim().slice(0, 20) || this.account.displayName || 'بازیکن';
-        try { localStorage.setItem('gyp_name', this.account.displayName); } catch {}
+        this.account.onboarded = true;
+        try {
+          localStorage.setItem('gyp_name', this.account.displayName);
+          localStorage.setItem('gyp_onboarded', '1');
+        } catch {}
       }
       if (avatar !== undefined) {
         this.account.avatar = String(avatar || '3').slice(0, 4);

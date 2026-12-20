@@ -32,6 +32,7 @@
         </div>
       </div>
     </div>
+    <div class="app-version-tag" id="loading-version-tag">v1.2.0</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -64,6 +65,21 @@
         <button type="button" id="btn-login-continue" class="btn btn-teal btn-lg">
           ادامه
         </button>
+
+        <div class="auth-divider"><span>یا ورود سریع با</span></div>
+        <div class="auth-providers-row">
+          <button type="button" id="btn-login-google" class="btn btn-google btn-sm">
+            <span class="g-badge">G</span> ورود با گوگل
+          </button>
+          <button type="button" id="btn-login-email-toggle" class="btn btn-cream btn-sm">
+            ✉️ ورود با ایمیل
+          </button>
+        </div>
+
+        <div id="email-login-box" class="email-login-box hidden">
+          <input id="input-login-email" type="email" dir="ltr" placeholder="yourname@gmail.com" autocomplete="email" />
+          <button type="button" id="btn-login-email-submit" class="btn btn-kraft btn-sm">تأیید و ورود ✓</button>
+        </div>
 
         <div class="connection-pill online" id="home-conn-status">● آماده (بدون نیاز به سرور — P2P)</div>
       </div>
@@ -136,6 +152,7 @@
       <button type="button" id="btn-open-join-modal" class="btn btn-kraft">ورود با کد اتاق</button>
       <button type="button" id="btn-open-help" class="btn btn-kraft">راهنما</button>
     </div>
+    <div class="app-version-tag" id="main-version-tag">v1.2.0</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (1v1, 2v2, 3v3 Multiplayer) ==================== -->
@@ -510,6 +527,7 @@
 
       <!-- TAB 3: ACCOUNT -->
       <div id="social-pane-account" class="social-pane hidden">
+        <div id="account-auth-pill" class="auth-status-pill">👤 حساب مهمان</div>
         <div class="account-stats-grid" id="account-stats-grid"></div>
         <div class="setting-group">
           <label class="social-label">نام نمایشی:</label>
@@ -520,11 +538,18 @@
           <input id="acc-handle" type="text" maxlength="20" dir="ltr" />
         </div>
         <div class="setting-group">
+          <label class="social-label">ایمیل (گوگل / شخصی):</label>
+          <input id="acc-email" type="email" maxlength="60" dir="ltr" placeholder="name@gmail.com" />
+        </div>
+        <div class="setting-group">
           <label class="social-label">آیدی تلگرام (اختیاری برای دعوت مستقیم):</label>
           <input id="acc-tg-user" type="text" maxlength="24" dir="ltr" placeholder="@username" />
         </div>
         <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب ✓</button>
-        <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="margin-top:8px;width:100%;">🔄 بررسی بروزرسانی اپلیکیشن</button>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">🔄 بررسی آپدیت (v1.2.0)</button>
+          <button type="button" id="btn-logout-account" class="btn btn-red btn-sm">🚪 خروج از حساب</button>
+        </div>
       </div>
     </div>
   </div>
