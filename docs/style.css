@@ -4220,6 +4220,60 @@ body.shahgol-mode .center-status-pill {
   100% { transform: rotate(-5.5deg) translate(3px, -4px); }
 }
 
+/* ==================== 4-LAYER EXACT ORIGINAL THRONE HERO WITH INDEPENDENT HAND MOTION ==================== */
+.main-throne-stage {
+  position: relative;
+  width: min(300px, 66vw);
+  aspect-ratio: 420 / 480;
+  animation: none !important;
+}
+.throne-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+.throne-layer-left {
+  transform-origin: 50% 62%;
+  animation: origThroneLeftHands 2.1s ease-in-out infinite alternate;
+}
+.throne-layer-right {
+  transform-origin: 50% 62%;
+  animation: origThroneRightHands 2.3s ease-in-out infinite alternate;
+}
+.throne-layer-top {
+  transform-origin: 50% 38%;
+  animation: origThroneTopCoin 2.5s ease-in-out infinite alternate;
+}
+.throne-layer-seat {
+  z-index: 2;
+}
+
+@keyframes origThroneLeftHands {
+  0% { transform: rotate(-2.2deg) translate(0px, 0px); }
+  100% { transform: rotate(2.6deg) translate(-2px, -3px); }
+}
+@keyframes origThroneRightHands {
+  0% { transform: rotate(2.2deg) translate(0px, 0px); }
+  100% { transform: rotate(-2.6deg) translate(2px, -3px); }
+}
+@keyframes origThroneTopCoin {
+  0% { transform: translateY(0px) scale(1); }
+  100% { transform: translateY(-4px) scale(1.025); }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .main-throne-stage {
+    height: min(56dvh, 215px) !important;
+    width: auto !important;
+    aspect-ratio: 420 / 480;
+  }
+}
+
 /* Custom Hand-Drawn Comic Ink UI Icons (replaces generic OS emojis!) */
 .ui-comic-ico {
   width: 20px;

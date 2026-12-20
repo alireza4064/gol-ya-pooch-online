@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 7,
-  "latestVersionName": "1.2.5",
+  "latestVersionCode": 8,
+  "latestVersionName": "1.2.6",
   "minSupportedVersionCode": 1,
   "forceUpdate": false,
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "رفع خطای بیلد کلید امضای APK، بازگردانی تصویر اصلی تخت صفحه اصلی، و انیمیشن تعاملی چشم‌ها و پرش ملخ"
+  "notes": "انیمیشن مستقل روی دست‌ها و سکه خود تصویر اصلی تخت صفحه اصلی بدون تغییر ویژوال"
 }
