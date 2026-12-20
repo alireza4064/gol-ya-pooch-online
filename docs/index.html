@@ -155,44 +155,54 @@
     <div class="app-version-tag" id="main-version-tag">v1.2.0</div>
   </section>
 
-  <!-- ==================== 3. CHOOSE MODE SCREEN (1v1, 2v2, 3v3 Multiplayer) ==================== -->
+  <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
   <section id="view-mode" class="view">
     <button type="button" id="btn-mode-back" class="back-comic-btn img-back-btn" title="بازگشت">
       <img src="./assets/apk/btn-back.png" alt="بازگشت" />
     </button>
     <h2 class="mode-title">حالت بازی رو انتخاب کن!</h2>
 
+    <!-- Clean 2-Tab Switcher: Online vs Bot -->
+    <div class="mode-tabs-bar" id="mode-tabs-bar">
+      <button type="button" class="mode-tab-btn active" data-mode-tab="online">🌐 بازی آنلاین</button>
+      <button type="button" class="mode-tab-btn" data-mode-tab="bot">🤖 بازی با ربات</button>
+    </div>
+
+    <!-- Bot Difficulty & Settings Strip (ONLY visible in Bot Tab!) -->
+    <div id="bot-tab-controls" class="bot-tab-controls hidden">
+      <div class="bot-diff-group" id="bot-diff-select">
+        <button type="button" class="bot-diff-btn active" data-bot-diff="easy">🟢 ربات آسان</button>
+        <button type="button" class="bot-diff-btn" data-bot-diff="hard">🔥 ربات حرفه‌ای</button>
+      </div>
+      <label class="blitz-pill">
+        <input type="checkbox" id="opt-blitz-bot" />
+        <span>⚡ سرعتی (Blitz)</span>
+      </label>
+    </div>
+
     <div class="mode-cards-row exact-multi-modes">
       <button type="button" class="mode-comic-card exact-mode-card" data-create-mode="1v1">
         <img src="./assets/apk/mode-1v1-card.jpg" alt="یک به یک" />
-        <span class="mode-players-pill">۲ نفره</span>
+        <span class="mode-players-pill" data-mode-pill="1v1">۲ نفره</span>
       </button>
       <button type="button" class="mode-comic-card styled-multi-card" data-create-mode="2v2">
         <div class="multi-card-art">
           <img src="./assets/mode-1v1.png" alt="دو به دو" style="filter:hue-rotate(-18deg) saturate(1.15);" />
         </div>
         <div class="mode-comic-label">دو به دو</div>
-        <span class="mode-players-pill">۴ نفره تیمی</span>
+        <span class="mode-players-pill" data-mode-pill="2v2">۴ نفره تیمی</span>
       </button>
       <button type="button" class="mode-comic-card styled-multi-card" data-create-mode="3v3">
         <div class="multi-card-art">
           <img src="./assets/mode-3v3.png" alt="سه به سه" style="filter:saturate(1.35) contrast(1.04);" />
         </div>
         <div class="mode-comic-label">سه به سه</div>
-        <span class="mode-players-pill">۶ نفره تیمی</span>
+        <span class="mode-players-pill" data-mode-pill="3v3">۶ نفره تیمی</span>
       </button>
     </div>
 
-    <div class="mode-quick-bar">
-      <label class="blitz-pill bot-mode-pill">
-        <input type="checkbox" id="opt-vs-bot" />
-        <span>🤖 بازی با ربات (۱v۱ / ۲v۲ / ۳v۳)</span>
-      </label>
-      <div class="bot-diff-group" id="bot-diff-select">
-        <button type="button" class="bot-diff-btn active" data-bot-diff="easy">🟢 آسان</button>
-        <button type="button" class="bot-diff-btn" data-bot-diff="hard">🔥 حرفه‌ای</button>
-      </div>
-      <button type="button" id="btn-play-vs-bot" class="btn btn-kraft btn-sm">🤖 شروع سریع با ربات</button>
+    <!-- Online Extra Strip (ONLY visible in Online Tab!) -->
+    <div id="online-tab-controls" class="mode-quick-bar">
       <button type="button" class="btn btn-cream btn-sm" data-create-mode="tournament">🏆 تورنمنت ۴ نفره</button>
       <label class="blitz-pill">
         <input type="checkbox" id="opt-blitz" />

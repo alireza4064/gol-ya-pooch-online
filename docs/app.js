@@ -1119,6 +1119,30 @@
       });
     });
 
+    let activeModeTab = 'online'; // 'online' | 'bot'
+    if ($('mode-tabs-bar')) {
+      $('mode-tabs-bar').querySelectorAll('[data-mode-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeModeTab = btn.dataset.modeTab === 'bot' ? 'bot' : 'online';
+          $('mode-tabs-bar').querySelectorAll('[data-mode-tab]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.modeTab === activeModeTab);
+          });
+          const isBot = activeModeTab === 'bot';
+          if ($('bot-tab-controls')) $('bot-tab-controls').classList.toggle('hidden', !isBot);
+          if ($('online-tab-controls')) $('online-tab-controls').classList.toggle('hidden', isBot);
+
+          // Update mode card pills to clearly reflect Online vs Bot!
+          const p1 = document.querySelector('[data-mode-pill="1v1"]');
+          const p2 = document.querySelector('[data-mode-pill="2v2"]');
+          const p3 = document.querySelector('[data-mode-pill="3v3"]');
+          if (p1) p1.textContent = isBot ? '🤖 ۱v۱ با ربات' : '۲ نفره';
+          if (p2) p2.textContent = isBot ? '🤖 ۲v۲ با ربات' : '۴ نفره تیمی';
+          if (p3) p3.textContent = isBot ? '🤖 ۳v۳ با ربات' : '۶ نفره تیمی';
+          window.SFX.click();
+        });
+      });
+    }
+
     if ($('bot-diff-select')) {
       $('bot-diff-select').querySelectorAll('[data-bot-diff]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1134,7 +1158,10 @@
       btn.addEventListener('click', () => {
         const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
         const mode = btn.dataset.createMode;
-        const vsBot = mode !== 'tournament' && !!($('opt-vs-bot') && $('opt-vs-bot').checked);
+        const vsBot = mode !== 'tournament' && activeModeTab === 'bot';
+        const blitzChecked = vsBot
+          ? !!($('opt-blitz-bot') && $('opt-blitz-bot').checked)
+          : !!($('opt-blitz') && $('opt-blitz').checked);
         setBusy(true);
         send({
           type: 'create_room',
@@ -1146,35 +1173,13 @@
             enableCards: $('opt-cards').checked,
             enableTakzarb: $('opt-takzarb').checked,
             enableShahGol: $('opt-shahgol').checked,
-            blitz: !!($('opt-blitz') && $('opt-blitz').checked),
+            blitz: blitzChecked,
             vsBot,
             botDifficulty: selectedBotDifficulty,
           },
         });
       });
     });
-
-    if ($('btn-play-vs-bot')) {
-      $('btn-play-vs-bot').addEventListener('click', () => {
-        const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
-        window.SFX.click();
-        send({
-          type: 'create_room',
-          name,
-          avatar: selectedAvatar,
-          settings: {
-            mode: '1v1',
-            targetScore: selectedTargetScore,
-            enableCards: $('opt-cards').checked,
-            enableTakzarb: $('opt-takzarb').checked,
-            enableShahGol: $('opt-shahgol').checked,
-            blitz: !!($('opt-blitz') && $('opt-blitz').checked),
-            vsBot: true,
-            botDifficulty: selectedBotDifficulty,
-          },
-        });
-      });
-    }
 
     if ($('btn-add-bot-easy')) {
       $('btn-add-bot-easy').addEventListener('click', () => {

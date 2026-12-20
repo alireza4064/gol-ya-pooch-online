@@ -53,20 +53,31 @@ jobs:
       - name: Sync web assets to Android
         run: npx cap sync android
 
-      - name: Generate Release Keystore (RSA 2048 for Android 5.1 - 15 compatibility)
+      - name: Prepare Release Keystore (uses persistent Secret if configured, else generates RSA 2048)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkeypair -v \
-            -keystore android/app/release.keystore \
-            -alias golyapooch \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass golyapooch1234 \
-            -keypass golyapooch1234 \
-            -dname "CN=GolYaPooch, OU=Mobile, O=GolYaPooch, L=Tehran, ST=Tehran, C=IR"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            echo "Loaded persistent Release Keystore from GitHub Secrets!"
+          else
+            keytool -genkeypair -v \
+              -keystore android/app/release.keystore \
+              -alias golyapooch \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass golyapooch1234 \
+              -keypass golyapooch1234 \
+              -dname "CN=GolYaPooch, OU=Mobile, O=GolYaPooch, L=Tehran, ST=Tehran, C=IR"
+          fi
 
       - name: Build Signed Android Release APK (v1 + v2)
         working-directory: android
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
