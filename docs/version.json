@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 26,
-  "latestVersionName": "1.6.0",
+  "latestVersionCode": 27,
+  "latestVersionName": "1.6.1",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 16,
   "forceUpdate": false,
   "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "عبور دست‌ها از زیر کادر قرمز بالا و کادر سبز پایین تا هیچ‌وقت روی آواتار نیفتند"
+  "notes": "بازسازی کامل صفحه لودینگ با ۶ دست جداگانه وکتوری ۱ به ۱ بدون بکگراند و بدون برش که هرکدام از لبه خودشان وارد صفحه می‌شوند و کشیده می‌شوند"
 }

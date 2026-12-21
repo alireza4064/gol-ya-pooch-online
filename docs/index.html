@@ -7,19 +7,108 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=160" />
+  <link rel="stylesheet" href="./style.css?v=161" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
 </head>
 <body>
-  <!-- ==================== ANIMATED COMIC HANDS LOADING SCREEN (Separate Edge-Entering Hands!) ==================== -->
+  <!-- ==================== ANIMATED COMIC HANDS LOADING SCREEN (1:1 Separate Edge-Entering Hands!) ==================== -->
   <div id="loading-screen" class="loading-screen" aria-label="در حال بارگذاری">
-    <div class="loading-sunburst-bg" aria-hidden="true"></div>
-    <div class="loading-hands-stage" aria-hidden="true">
-      <img src="./assets/apk/splash-hand-left.png" alt="" class="splash-hand-layer splash-hand-left" />
-      <img src="./assets/apk/splash-hand-topfist.png" alt="" class="splash-hand-layer splash-hand-topfist" />
-      <img src="./assets/apk/splash-hand-bottom.png" alt="" class="splash-hand-layer splash-hand-bottom" />
-    </div>
+    <svg class="loading-exact-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="sp-center-glow" cx="68%" cy="44%" r="32%">
+          <stop offset="0%" stop-color="#9a7770" stop-opacity="0.96"/>
+          <stop offset="65%" stop-color="#9a7770" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#9a7770" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sp-vignette" cx="50%" cy="50%" r="72%">
+          <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#1c1410" stop-opacity="0.34"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 1. Exact Cream & Taupe Comic Sunburst Background -->
+      <rect x="0" y="0" width="1280" height="720" fill="#cfc1aa"/>
+      <g fill="#9a7770" transform="translate(868, 315)">
+        <polygon points="0,0 -115,-520 55,-520"/>
+        <polygon points="0,0 245,-520 430,-440"/>
+        <polygon points="0,0 560,-230 600,-60"/>
+        <polygon points="0,0 580,140 480,320"/>
+        <polygon points="0,0 320,490 140,540"/>
+        <polygon points="0,0 -70,540 -260,510"/>
+        <polygon points="0,0 -490,460 -690,340"/>
+        <polygon points="0,0 -920,160 -940,-10"/>
+        <polygon points="0,0 -920,-210 -820,-390"/>
+        <polygon points="0,0 -520,-490 -310,-520"/>
+      </g>
+      <circle cx="868" cy="315" r="245" fill="url(#sp-center-glow)"/>
+
+      <!-- 2. HAND 6: Far-Right Curved Teal Stitched Sleeve Rim (Slides in from RIGHT) -->
+      <g class="sp-hand sp-h6">
+        <path d="M1320,-40 L1215,-40 C1120,115 1110,565 1235,760 L1320,760 Z" fill="#416a64" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M1320,25 L1265,25 C1205,155 1200,530 1280,700 L1320,700 Z" fill="#2f524d" stroke="#18120c" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M1245,-10 C1168,140 1162,535 1258,735" fill="none" stroke="#18120c" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="18 14"/>
+      </g>
+
+      <!-- 3. HAND 4: Bottom-Center-Left Teal Reaching Arm (Stretches up from BOTTOM) -->
+      <g class="sp-hand sp-h4">
+        <path d="M450,760 C475,650 545,565 620,492 L695,532 C640,605 605,675 590,760 Z" fill="#3a605a" stroke="#18120c" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M600,492 L722,418 C754,398 784,376 798,386 C806,398 782,424 756,442 L772,446 C788,452 786,472 764,474 L732,474 L748,496 C756,510 738,524 720,512 L684,490 L646,522 Z" fill="#d4b393" stroke="#18120c" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M510,745 C530,655 580,585 638,525" fill="none" stroke="#18120c" stroke-width="5" stroke-linecap="round" stroke-dasharray="16 14"/>
+      </g>
+
+      <!-- 4. HAND 5: Bottom-Right Teal Arm with Reaching Thumb & Index (Stretches up from BOTTOM-RIGHT) -->
+      <g class="sp-hand sp-h5">
+        <path d="M920,760 C940,655 965,575 990,520 L1145,555 C1150,625 1160,695 1175,760 Z" fill="#2d4c48" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M982,535 L928,452 C906,422 874,416 866,432 C858,448 880,470 906,488 L968,540 L1022,350 C1034,312 1068,298 1082,314 C1094,328 1084,368 1068,412 L1098,420 C1116,428 1114,458 1094,472 L1116,492 C1126,506 1116,536 1096,544 Z" fill="#d4b393" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M1050,398 L1030,492 M1076,434 L1062,506" fill="none" stroke="#18120c" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M945,532 C985,512 1090,516 1148,546" fill="none" stroke="#18120c" stroke-width="6" stroke-linecap="round"/>
+      </g>
+
+      <!-- 5. HAND 1: Top-Left Red Stitched Arm + Reaching Fingers (Stretches in from TOP-LEFT) -->
+      <g class="sp-hand sp-h1">
+        <!-- Back coiled red loop -->
+        <path d="M-40,-40 L125,-40 C150,45 115,125 -40,165 Z" fill="#a84442" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M-20,165 C95,125 185,220 205,365 C225,520 215,640 185,760 L-40,760 Z" fill="#a84442" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M-15,180 C65,180 128,255 148,370 C168,495 162,620 136,740" fill="none" stroke="#18120c" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="18 14"/>
+        <!-- Main reaching red arm -->
+        <path d="M128,-40 C138,118 228,202 496,204 L496,86 C312,86 242,46 218,-40 Z" fill="#a84442" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M174,-20 C192,102 282,158 492,152" fill="none" stroke="#18120c" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="18 14"/>
+        <!-- Dark crimson cuff -->
+        <path d="M486,62 L560,68 L560,218 L486,216 Z" fill="#7c2e2d" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <!-- Reaching peach hand -->
+        <path d="M560,94 L596,82 C652,102 728,98 784,96 C794,106 784,122 752,126 L678,128 C720,142 756,168 748,196 C740,212 716,208 696,184 L662,152 C682,174 714,200 704,224 C694,240 668,232 648,204 L632,182 C642,204 652,228 638,242 C622,250 606,232 602,202 L560,194 Z" fill="#d4b393" stroke="#18120c" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M618,116 C618,144 636,162 666,158" fill="none" stroke="#18120c" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <!-- 6. HAND 2: Mid-Left Wavy Plum Stitched Arm + Open Fingers (Waves in from BOTTOM-LEFT) -->
+      <g class="sp-hand sp-h2">
+        <path d="M-40,560 C18,520 82,560 112,625 C84,485 110,330 226,298 C312,274 368,364 468,342 L488,434 C346,472 288,376 232,394 C188,408 188,496 244,578 C295,650 265,730 192,760 L-40,760 Z" fill="#7d5257" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M160,555 C130,445 156,348 238,344 C308,340 364,412 466,388" fill="none" stroke="#18120c" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="18 14"/>
+        <!-- Plum cuff -->
+        <path d="M432,318 L482,306 L516,436 L474,454 Z" fill="#6a4348" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <!-- Reaching 5-finger hand -->
+        <path d="M498,334 L518,274 L602,262 C616,268 614,284 596,290 L548,302 L620,292 C636,298 634,316 614,322 L554,332 L624,330 C640,338 636,356 616,358 L552,358 L612,374 C626,384 618,400 598,396 L536,382 L508,424 Z" fill="#d4b393" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+      </g>
+
+      <!-- 7. HAND 3: Top-Right Tan Rolled Sleeve + Clenched Zigzag Fist (Drops in from TOP-RIGHT) -->
+      <g class="sp-hand sp-h3">
+        <!-- Tan rolled sleeve -->
+        <path d="M970,-40 L1145,-40 L1095,62 L935,34 Z" fill="#b67f54" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M926,18 C974,8 1068,18 1126,56 C1136,78 1112,102 1084,114 C1098,136 1068,158 1040,148 C1002,124 958,104 912,86 C904,64 912,38 926,18 Z" fill="#b67f54" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <path d="M936,56 C980,62 1036,80 1080,104" fill="none" stroke="#18120c" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Forearm + Iconic Blocky Clenched Zigzag Fist -->
+        <path d="M944,86 C982,82 1030,100 1054,126 L1002,216 L1014,234 L972,308 L890,268 L874,284 L806,246 C788,234 786,210 802,192 L836,162 L818,144 L840,94 C856,74 878,76 892,98 L908,128 Z" fill="#d4b393" stroke="#18120c" stroke-width="6.5" stroke-linejoin="round"/>
+        <!-- Iconic sharp zigzag knuckles & wrist lines -->
+        <path d="M884,198 L896,216 L918,198 L930,224 L952,208 L966,226" fill="none" stroke="#18120c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M944,128 L932,168 M966,138 L952,174 M982,156 L968,182 M876,120 C856,144 846,174 824,196" fill="none" stroke="#18120c" stroke-width="5" stroke-linecap="round"/>
+        <!-- Shake motion ticks -->
+        <path d="M776,192 Q768,214 780,232 M1030,208 Q1038,228 1024,244" fill="none" stroke="#18120c" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+      </g>
+
+      <!-- Subtle outer paper vignette -->
+      <rect x="0" y="0" width="1280" height="720" fill="url(#sp-vignette)"/>
+    </svg>
     <div class="loading-bottom-ui">
       <div class="loading-tip-scroll">
         <span id="loading-tip-text">بازی گل یا پوچ بسیار عالی و زیباست.</span>
@@ -38,7 +127,7 @@
       </div>
       <button type="button" id="loading-skip-btn" class="btn btn-kraft btn-sm hidden" style="margin-top:4px;">ادامه بدون بروزرسانی</button>
     </div>
-    <div class="app-version-tag" id="loading-version-tag">v1.6.0</div>
+    <div class="app-version-tag" id="loading-version-tag">v1.6.1</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -218,7 +307,7 @@
       </svg>
     </button>
 
-    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.6.0</div>
+    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.6.1</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -722,7 +811,7 @@
         </div>
         <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">بررسی آپدیت (v1.6.0)</button>
+          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">بررسی آپدیت (v1.6.1)</button>
           <button type="button" id="btn-logout-account" class="btn btn-red btn-sm">خروج از حساب</button>
         </div>
       </div>
