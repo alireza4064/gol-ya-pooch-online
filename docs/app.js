@@ -1097,6 +1097,8 @@
       modal.classList.remove('round-win-mode', 'round-lose-mode', 'match-over-win', 'match-over-lose');
       if (confettiLayer) confettiLayer.classList.add('hidden');
       if (crowdHands) crowdHands.classList.add('hidden');
+      if ($('match-win-scene')) $('match-win-scene').classList.add('hidden');
+      if ($('match-lose-scene')) $('match-lose-scene').classList.add('hidden');
       return;
     }
 
@@ -1113,8 +1115,16 @@
 
     if (isOver) {
       modal.classList.add(didIWin ? 'match-over-win' : 'match-over-lose');
-      if (confettiLayer) confettiLayer.classList.add('hidden');
       if (crowdHands) crowdHands.classList.add('hidden');
+      if ($('match-win-scene')) $('match-win-scene').classList.toggle('hidden', !didIWin);
+      if ($('match-lose-scene')) $('match-lose-scene').classList.toggle('hidden', didIWin);
+      if (didIWin) {
+        spawnWinConfetti();
+        if ($('mw-score-text')) $('mw-score-text').textContent = `${toFaNum(myScore)} - ${toFaNum(oppScore)}`;
+      } else {
+        if (confettiLayer) confettiLayer.classList.add('hidden');
+        if ($('ml-score-text')) $('ml-score-text').textContent = `${toFaNum(myScore)} - ${toFaNum(oppScore)}`;
+      }
       mascot.src = didIWin ? './assets/mascot-win.png' : './assets/mascot-lose.png';
       title.textContent = didIWin ? 'بُرد!' : 'باخت';
       $('modal-desc').textContent = `${toFaNum(oppScore)} - ${toFaNum(myScore)} نتیجه`;
@@ -1124,6 +1134,8 @@
       $('btn-play-again').textContent = 'صفحه اصلی';
       $('btn-play-again').classList.remove('hidden');
     } else {
+      if ($('match-win-scene')) $('match-win-scene').classList.add('hidden');
+      if ($('match-lose-scene')) $('match-lose-scene').classList.add('hidden');
       modal.classList.add(didIWin ? 'round-win-mode' : 'round-lose-mode');
       if (res.isTakzarb && didIWin) {
         mascot.src = './assets/mascot-takgol.png';

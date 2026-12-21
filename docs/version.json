@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 31,
-  "latestVersionName": "1.7.2",
+  "latestVersionCode": 32,
+  "latestVersionName": "1.7.3",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 29,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "انتقال فایل آپدیت OTA به سرور سریع GitHub Pages (بدون فیلتر و بدون نیاز به فیلترشکن برای دانلود خودکار در صفحه لودینگ)"
+  "notes": "بازسازی کامل صفحات برد و باخت نهایی با گرافیک وکتوری ۱ به ۱ و انیمیشن‌های زنده (عنکبوت در حال پایین آمدن با تار، تار عنکبوت در باد، ملخ پرچم‌به‌دست، عینک براق و امتیاز زنده)"
 }

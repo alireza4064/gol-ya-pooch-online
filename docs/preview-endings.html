@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پیش‌نمایش انیمیشن صفحات برد و باخت نهایی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=173" />
+  <style>
+    body { margin: 0; overflow: hidden; background: #1f1c19; font-family: 'Vazirmatn', sans-serif; }
+    .preview-switcher {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9999;
+      display: flex; gap: 10px; background: rgba(24,18,12,0.72); padding: 6px 12px;
+      border-radius: 999px; border: 2px solid #f3c08d;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-switcher">
+    <button type="button" class="btn btn-teal btn-sm" onclick="showScene('win')">مشاهده صفحه بُرد</button>
+    <button type="button" class="btn btn-red btn-sm" onclick="showScene('lose')">مشاهده صفحه باخت</button>
+  </div>
+  <iframe id="game-frame" src="./index.html" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>
+  <script>
+    const frame = document.getElementById('game-frame');
+    function showScene(kind) {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const load = doc.getElementById('loading-screen');
+      if (load) load.style.display = 'none';
+      const modal = doc.getElementById('result-modal');
+      modal.classList.remove('hidden', 'round-win-mode', 'round-lose-mode', 'match-over-win', 'match-over-lose');
+      modal.classList.add(kind === 'win' ? 'match-over-win' : 'match-over-lose');
+      doc.getElementById('match-win-scene').classList.toggle('hidden', kind !== 'win');
+      doc.getElementById('match-lose-scene').classList.toggle('hidden', kind !== 'lose');
+      doc.getElementById('btn-next-round').classList.add('hidden');
+      doc.getElementById('btn-play-again').classList.remove('hidden');
+      doc.getElementById('btn-play-again').textContent = 'صفحه اصلی';
+    }
+    frame.addEventListener('load', () => setTimeout(() => showScene('lose'), 400));
+  </script>
+</body>
+</html>

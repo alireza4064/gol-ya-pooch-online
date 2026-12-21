@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=171" />
+  <link rel="stylesheet" href="./style.css?v=173" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
 </head>
@@ -127,7 +127,7 @@
       </div>
       <button type="button" id="loading-skip-btn" class="btn btn-kraft btn-sm hidden" style="margin-top:4px;">ادامه بدون بروزرسانی</button>
     </div>
-    <div class="app-version-tag" id="loading-version-tag">v1.7.2</div>
+    <div class="app-version-tag" id="loading-version-tag">v1.7.3</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -307,7 +307,7 @@
       </svg>
     </button>
 
-    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.7.2</div>
+    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.7.3</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -708,10 +708,203 @@
     </div>
   </div>
 
-  <!-- ==================== EXACT 1:1 FULL-WIDTH TORN PAPER RESULT BANNER (دست خوش / نشد که بشه) ==================== -->
+  <!-- ==================== EXACT 1:1 FULL-WIDTH TORN PAPER RESULT BANNER + ANIMATED FINAL MATCH WIN/LOSE SCENES ==================== -->
   <div id="result-modal" class="modal-backdrop hidden">
     <!-- Falling Colored Paper Confetti (WIN ONLY!) -->
     <div id="win-confetti-layer" class="win-confetti-layer hidden" aria-hidden="true"></div>
+
+    <!-- ANIMATED FINAL MATCH WIN SCENE (1:1 SVG + Live Score + Waving Grasshopper + Sunglasses Mascot!) -->
+    <div id="match-win-scene" class="match-final-scene hidden" aria-hidden="true">
+      <svg class="match-scene-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="mw-vig" cx="50%" cy="50%" r="72%">
+            <stop offset="45%" stop-color="#000" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#0f0c0a" stop-opacity="0.58"/>
+          </radialGradient>
+        </defs>
+        <!-- Rotating Dark Red & Teal Celebratory Sunburst -->
+        <rect x="0" y="0" width="1280" height="720" fill="#2c3e3a"/>
+        <g class="mw-sunburst-spin" transform="translate(640,360)">
+          <g fill="#5b2b2b" opacity="0.88">
+            <polygon points="0,0 -180,-900 180,-900"/>
+            <polygon points="0,0 560,-760 880,-420"/>
+            <polygon points="0,0 920,-120 920,240"/>
+            <polygon points="0,0 640,740 280,880"/>
+            <polygon points="0,0 -180,900 -520,760"/>
+            <polygon points="0,0 -900,320 -900,-120"/>
+            <polygon points="0,0 -740,-580 -440,-820"/>
+          </g>
+        </g>
+        <rect x="0" y="0" width="1280" height="720" fill="url(#mw-vig)"/>
+
+        <!-- Floating Main Torn Parchment Scroll -->
+        <g class="mw-scroll-float">
+          <!-- Left & Right Curled Scroll Tails -->
+          <path d="M80,360 L215,350 L245,510 L105,575 L155,470 L80,430 Z" fill="#d9a574" stroke="#18120c" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M1200,360 L1065,350 L1035,510 L1175,575 L1125,470 L1200,430 Z" fill="#d9a574" stroke="#18120c" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Main Parchment Body -->
+          <path d="M205,180 C340,165 510,175 640,170 C780,165 940,155 1105,198 L1045,495 C890,515 410,515 245,492 Z" fill="#f3c08d" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+          <!-- Sketchy stitch marks on scroll edges -->
+          <path d="M285,165 L292,195 M368,162 L374,188 M822,155 L816,184 M888,162 L882,192 M212,260 L238,266 M1068,268 L1095,260" stroke="#18120c" stroke-width="3.4" stroke-linecap="round"/>
+
+          <!-- Cute Grasshopper Perched on Top-Left of Scroll Waving Crimson Flag! -->
+          <g class="mw-bug-cheer" transform="translate(205, 138)">
+            <!-- Antennae -->
+            <path d="M-8,-45 C-26,-78 -14,-94 0,-74 M8,-46 C22,-80 34,-88 18,-62" fill="none" stroke="#18120c" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Waving Red Flag -->
+            <g class="mw-flag-wave" transform="translate(22, -26)">
+              <path d="M0,12 L10,-36" stroke="#18120c" stroke-width="4" stroke-linecap="round"/>
+              <path d="M10,-34 L58,-38 L44,-22 L56,-8 L6,-12 Z" fill="#c24646" stroke="#18120c" stroke-width="3.2" stroke-linejoin="round"/>
+            </g>
+            <!-- Legs dangling over scroll -->
+            <path d="M-6,46 L-18,74 M8,48 L12,78" stroke="#18120c" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- Body & Head -->
+            <ellipse cx="4" cy="14" rx="16" ry="34" fill="#efd2a2" stroke="#18120c" stroke-width="3.6"/>
+            <path d="M8,-16 C22,-4 26,30 16,46 C6,42 8,14 4,-16 Z" fill="#3a635d" stroke="#18120c" stroke-width="3.2"/>
+            <circle cx="0" cy="-26" r="16" fill="#3a635d" stroke="#18120c" stroke-width="3.6"/>
+            <circle cx="-5" cy="-28" r="2.5" fill="#18120c"/>
+            <circle cx="5" cy="-28" r="2.5" fill="#18120c"/>
+            <path d="M-5,-20 Q0,-15 6,-20" fill="none" stroke="#18120c" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          <!-- Wooden Throne + Cool Sunglasses Mascot Giving Thumbs-Up! -->
+          <g class="mw-throne-group" transform="translate(640, 325)">
+            <!-- Throne Back & Seat -->
+            <path d="M-112,-140 L-12,-248 L0,-265 L12,-248 L112,-140 L92,76 L-92,76 Z" fill="#b78e65" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M-92,-128 L0,-225 L92,-128 L76,60 L-76,60 Z" fill="#c8a178" stroke="#18120c" stroke-width="4" stroke-linejoin="round"/>
+            <!-- Rolled Armrests & Base -->
+            <circle cx="-116" cy="52" r="34" fill="#c8a178" stroke="#18120c" stroke-width="5"/>
+            <circle cx="116" cy="52" r="34" fill="#c8a178" stroke="#18120c" stroke-width="5"/>
+            <path d="M-108,74 L108,74 L92,135 L-92,135 Z" fill="#b78e65" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+
+            <!-- Relaxed Cool Red Mascot with Beanie & Glinting Sunglasses -->
+            <g class="mw-mascot-cool">
+              <!-- Body & Crossed Legs -->
+              <path d="M-112,35 C-118,-10 -86,-28 -44,-24 L-32,-88 L76,-88 L94,25 C98,62 66,86 14,84 L-76,84 C-108,82 -118,62 -112,35 Z" fill="#c84444" stroke="#18120c" stroke-width="5.2" stroke-linejoin="round"/>
+              <!-- Cool Sunglasses with Animated Shine -->
+              <rect x="-32" y="-76" width="96" height="32" rx="14" fill="#5da6c2" stroke="#18120c" stroke-width="4.5"/>
+              <path class="mw-glasses-glint" d="M-12,-72 L6,-48 M16,-72 L34,-48" stroke="#e6fbff" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+              <!-- Smirk -->
+              <path d="M-12,-34 Q24,-22 52,-38" fill="none" stroke="#18120c" stroke-width="4.2" stroke-linecap="round"/>
+              <!-- Thumbs-Up Hand -->
+              <g class="mw-thumb-bob" transform="translate(32, 20)">
+                <path d="M-24,8 C-24,-12 -8,-20 6,-16 L12,-36 C24,-38 30,-24 24,-10 L36,-6 C44,2 40,22 26,28 L-8,32 C-20,30 -24,20 -24,8 Z" fill="#c84444" stroke="#18120c" stroke-width="4.5" stroke-linejoin="round"/>
+              </g>
+              <!-- Signature Yellow Beanie -->
+              <path d="M-42,-90 C-48,-132 -12,-162 28,-168 C68,-172 108,-146 106,-106 C104,-86 86,-72 64,-70 L-36,-76 C-46,-78 -44,-86 -42,-90 Z" fill="#f3b642" stroke="#18120c" stroke-width="5.2" stroke-linejoin="round"/>
+              <path d="M-44,-88 C-8,-98 48,-96 92,-76 C100,-70 96,-56 84,-56 C44,-72 -10,-76 -42,-66 C-52,-64 -52,-82 -44,-88 Z" fill="#f3b642" stroke="#18120c" stroke-width="5.2" stroke-linejoin="round"/>
+              <path d="M-12,-154 C-6,-132 -4,-114 -6,-98 M24,-164 C24,-138 22,-116 18,-96 M62,-156 C58,-134 52,-112 46,-94" fill="none" stroke="#18120c" stroke-width="4.2" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- Big Comic Title "بُرد!" on Right Side -->
+          <g class="mw-title-pop" transform="translate(918, 335)">
+            <text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="112" font-weight="900" fill="#3a7b6f" stroke="#18120c" stroke-width="7" paint-order="stroke fill">بُرد!</text>
+          </g>
+
+          <!-- Live Dynamic Match Score on Left Side -->
+          <g transform="translate(362, 305)">
+            <text id="mw-score-text" x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="68" font-weight="900" fill="#3a7b6f" stroke="#18120c" stroke-width="4" paint-order="stroke fill">۵ - ۴</text>
+            <text x="0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="56" font-weight="900" fill="#3a7b6f">نتیجه</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ANIMATED FINAL MATCH LOSE SCENE (1:1 SVG + Swaying Spiderweb + Dropping Spider + Gravestones + Live Score!) -->
+    <div id="match-lose-scene" class="match-final-scene hidden" aria-hidden="true">
+      <svg class="match-scene-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Moody Dark Charcoal Background with Subtle Swaying Dim Beams -->
+        <rect x="0" y="0" width="1280" height="720" fill="#333333"/>
+        <g class="ml-beams-sway" opacity="0.22">
+          <polygon points="640,-40 160,740 420,740" fill="#141414"/>
+          <polygon points="640,-40 840,740 1120,740" fill="#141414"/>
+        </g>
+
+        <!-- Top-Left Hand-Drawn Spiderweb Swaying Gently in the Breeze! -->
+        <g class="ml-web-breeze" transform="translate(0, 0)" stroke="#d6d6d6" stroke-width="2.6" fill="none" opacity="0.82">
+          <path d="M0,0 L285,120 M0,0 L240,245 M0,0 L145,320 M0,0 L48,340 M0,0 L270,22"/>
+          <path d="M55,10 Q64,34 48,66 Q30,78 14,82"/>
+          <path d="M118,16 Q132,68 96,122 Q64,148 28,158"/>
+          <path d="M188,18 Q208,108 152,188 Q104,228 42,248"/>
+          <path d="M262,22 Q276,144 212,246 Q142,298 54,328"/>
+        </g>
+
+        <!-- Top-Right Cute Spider Dropping Down from Top While Spinning Its Silk Thread! -->
+        <g class="ml-spider-drop" transform="translate(1208, 0)">
+          <line class="ml-spider-thread" x1="0" y1="-260" x2="0" y2="215" stroke="#e5e5e5" stroke-width="2.2"/>
+          <g class="ml-spider-body" transform="translate(0, 222)">
+            <!-- 8 Spider Legs -->
+            <path d="M-8,-6 L-24,-14 L-30,-4 M-10,0 L-28,-2 L-32,10 M-8,6 L-24,14 L-26,24 M8,-6 L24,-14 L30,-4 M10,0 L28,-2 L32,10 M8,6 L24,14 L26,24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="0" cy="0" rx="13" ry="15" fill="#ffffff"/>
+            <circle cx="-4.5" cy="4" r="2.4" fill="#18120c"/>
+            <circle cx="4.5" cy="4" r="2.4" fill="#18120c"/>
+          </g>
+        </g>
+
+        <!-- Main Torn Scroll + Broken Throne + Framed Sad Mascot Portrait -->
+        <g class="ml-scroll-float">
+          <!-- Scroll Tails -->
+          <path d="M95,380 L235,360 L265,515 L125,580 L175,478 L95,442 Z" fill="#d9a574" stroke="#18120c" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M1185,380 L1045,360 L1015,515 L1155,580 L1105,478 L1185,442 Z" fill="#d9a574" stroke="#18120c" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Parchment Body -->
+          <path d="M220,185 C380,165 920,165 1110,205 L1055,500 C890,518 400,518 255,496 Z" fill="#f3c08d" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+
+          <!-- Cracked Throne with Black Mourning Sash & Swaying Framed Sad Portrait -->
+          <g transform="translate(640, 325)">
+            <path d="M-128,-132 L-16,-250 L0,-272 L18,-248 L128,-132 L106,82 L-106,82 Z" fill="#b78e65" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+            <!-- Black Mourning Ribbon across top-left of throne -->
+            <path d="M-124,-140 L-18,-238 L-2,-216 L-114,-114 Z" fill="#2b2b2b" stroke="#18120c" stroke-width="4"/>
+            <!-- Cracks on throne -->
+            <path d="M44,-186 L24,-154 L38,-142 L18,-112" fill="none" stroke="#18120c" stroke-width="3.4" stroke-linecap="round"/>
+            <!-- Rolled Armrests & Base -->
+            <circle cx="-126" cy="54" r="34" fill="#c8a178" stroke="#18120c" stroke-width="5"/>
+            <circle cx="126" cy="54" r="34" fill="#c8a178" stroke="#18120c" stroke-width="5"/>
+            <path d="M-112,78 L112,78 L96,138 L-96,138 Z" fill="#b78e65" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+
+            <!-- Framed Sad Grayscale Portrait (Gently Sways!) -->
+            <g class="ml-portrait-sway" transform="translate(0, -14)">
+              <rect x="-66" y="-82" width="132" height="162" rx="4" fill="#d8d8d8" stroke="#18120c" stroke-width="8"/>
+              <!-- Corner Black Mourning Ribbon on Frame -->
+              <polygon points="-66,-82 -26,-82 -66,-42" fill="#18120c"/>
+              <!-- Sad Grayscale Mascot Inside Frame -->
+              <path d="M-36,74 L-36,8 C-36,-10 -24,-22 0,-22 C24,-22 36,-10 36,8 L36,74 Z" fill="#8f8f8f" stroke="#18120c" stroke-width="4"/>
+              <path d="M-32,-22 C-34,-50 -8,-66 16,-66 C34,-66 44,-52 40,-24 Z" fill="#a8a8a8" stroke="#18120c" stroke-width="4"/>
+              <circle cx="-10" cy="-2" r="4" fill="#18120c"/>
+              <circle cx="10" cy="-2" r="4" fill="#18120c"/>
+              <path d="M-12,18 Q0,8 12,18" fill="none" stroke="#18120c" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- Big Torn Crimson Title "باخت" on Right Side -->
+          <g class="ml-title-shiver" transform="translate(922, 335)">
+            <text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="112" font-weight="900" fill="#c13e3e" stroke="#18120c" stroke-width="7" paint-order="stroke fill">باخت</text>
+          </g>
+
+          <!-- Live Dynamic Match Score on Left Side -->
+          <g transform="translate(362, 305)">
+            <text id="ml-score-text" x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="68" font-weight="900" fill="#c13e3e" stroke="#18120c" stroke-width="4" paint-order="stroke fill">۴ - ۵</text>
+            <text x="0" y="76" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="56" font-weight="900" fill="#c13e3e">نتیجه</text>
+          </g>
+        </g>
+
+        <!-- Bottom-Left Cracked XXX Gravestone (Rises gently from bottom!) -->
+        <g class="ml-grave-left" transform="translate(170, 560)">
+          <path d="M-78,185 L-66,-22 C-62,-56 -30,-74 4,-74 C38,-74 68,-52 72,-18 L86,185 Z" fill="#888888" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M-24,-70 L-10,-32 L-22,-18" fill="none" stroke="#18120c" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="2" y="28" text-anchor="middle" font-family="Vazirmatn, sans-serif" font-size="48" font-weight="900" fill="#2c2c2c" transform="rotate(-8)">XXX</text>
+        </g>
+
+        <!-- Bottom-Right Skull & Crossbones Gravestone -->
+        <g class="ml-grave-right" transform="translate(1090, 625)">
+          <path d="M-68,120 L-58,-18 L54,-38 L78,120 Z" fill="#7c7c7c" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M-22,22 L28,60 M26,20 L-24,62" stroke="#f0f0f0" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="2" cy="14" r="14" fill="#f0f0f0" stroke="#18120c" stroke-width="3"/>
+          <circle cx="-3" cy="13" r="2.5" fill="#18120c"/>
+          <circle cx="7" cy="13" r="2.5" fill="#18120c"/>
+        </g>
+      </svg>
+    </div>
 
     <div class="torn-banner-modal round-banner-strip">
       <img id="modal-mascot" src="./assets/mascot-win.png" alt="" class="result-mascot-img" />
@@ -972,12 +1165,12 @@
 
   <div id="remote-audios" style="position:fixed;width:0;height:0;opacity:0;pointer-events:none;"></div>
 
-  <script src="./telegram.js?v=170"></script>
-  <script src="./android.js?v=170"></script>
-  <script src="./social.js?v=170"></script>
-  <script src="./sfx.js?v=170"></script>
-  <script src="./hands-svg.js?v=170"></script>
-  <script src="./p2p-engine.js?v=170"></script>
-  <script src="./app.js?v=170"></script>
+  <script src="./telegram.js?v=173"></script>
+  <script src="./android.js?v=173"></script>
+  <script src="./social.js?v=173"></script>
+  <script src="./sfx.js?v=173"></script>
+  <script src="./hands-svg.js?v=173"></script>
+  <script src="./p2p-engine.js?v=173"></script>
+  <script src="./app.js?v=173"></script>
 </body>
 </html>
