@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 42,
-  "latestVersionName": "1.8.3",
+  "latestVersionCode": 43,
+  "latestVersionName": "1.8.4",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "رفع فوری باگ قطع شدن صدا در موتور Karplus-Strong (خطای NaN در اندیس سیم) و مقدار اولیه ولوم در localStorage"
+  "notes": "جایگزینی صداهای ضبط‌شده واقعی و معروف: سنتور استاد فرامرز پایور (لودینگ و منو)، سه‌تار اصیل ایرانی (انتظار)، سیتار هندی (گیم‌پلی با Auto-Ducking نرم)، تشویق و هورای واقعی انسان‌ها، ترومبون غمگین معروف و افتادن واقعی سکه"
 }

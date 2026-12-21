@@ -27,6 +27,112 @@
   if (!Number.isFinite(sfxVol)) sfxVol = 1.0;
   sfxVol = Math.max(0, Math.min(1, sfxVol));
 
+  // ==================== REAL RECORDED AUDIO ENGINE (HTML5 Audio + Smooth Crossfade & Auto-Ducking!) ====================
+  const REAL_BGM_URLS = {
+    menu: './assets/audio/persian-santur.ogg',   // Real Master Faramarz Payvar Persian Santur + Orchestra!
+    search: './assets/audio/persian-setar.ogg',  // Real Iranian Setar in Dastgah-e Segah!
+    game: './assets/audio/indian-sitar.ogg',     // Real Indian Sitar in Raga Yaman (mysterious gameplay!)
+  };
+  const REAL_SFX_URLS = {
+    cheer: './assets/audio/crowd-cheer.ogg',       // Real human clapping & "Hooray / Woohoo!"
+    applause: './assets/audio/crowd-applause.ogg', // Real 500-person auditorium applause!
+    sadTrombone: './assets/audio/sad-trombone.ogg',// Real famous comic Sad Trombone!
+    coinDrop: './assets/audio/coin-drop.ogg',      // Real metal coin drop on wood!
+  };
+
+  const canPlayOgg = (() => {
+    try {
+      const a = document.createElement('audio');
+      return !!(a && typeof a.canPlayType === 'function' && a.canPlayType('audio/ogg; codecs="vorbis"'));
+    } catch {
+      return false;
+    }
+  })();
+
+  const realBgmTracks = {};
+  let realBgmFadeTimer = null;
+  let realDuckMultiplier = 1.0;
+  let realDuckTarget = 1.0;
+
+  function getRealBgmTrack(mode) {
+    if (!canPlayOgg || !REAL_BGM_URLS[mode]) return null;
+    if (!realBgmTracks[mode]) {
+      const a = new Audio(REAL_BGM_URLS[mode]);
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = 0;
+      realBgmTracks[mode] = a;
+    }
+    return realBgmTracks[mode];
+  }
+
+  function startRealBgmFadeLoop() {
+    if (realBgmFadeTimer) return;
+    realBgmFadeTimer = setInterval(() => {
+      // Smoothly glide voice ducking multiplier (fast dip down, smooth slow rise back up!)
+      const duckStep = realDuckTarget < realDuckMultiplier ? 0.14 : 0.045;
+      realDuckMultiplier += (realDuckTarget - realDuckMultiplier) * duckStep;
+      if (Math.abs(realDuckTarget - realDuckMultiplier) < 0.005) realDuckMultiplier = realDuckTarget;
+
+      let anyActive = false;
+      Object.keys(realBgmTracks).forEach((mode) => {
+        const a = realBgmTracks[mode];
+        if (!a) return;
+        const isTarget = enabled && currentBgmMode === mode;
+        const modeBase = mode === 'menu' ? 0.58 : mode === 'search' ? 0.45 : 0.34;
+        const targetVol = isTarget ? Math.max(0, Math.min(1, modeBase * musicVol * realDuckMultiplier)) : 0;
+        const step = isTarget ? 0.08 : 0.12;
+        const nextVol = a.volume + (targetVol - a.volume) * step;
+        a.volume = Math.max(0, Math.min(1, Math.abs(targetVol - nextVol) < 0.004 ? targetVol : nextVol));
+
+        if (mode === 'game') {
+          const desiredRate = gameIntensity === 'tense' ? 1.12 : 1.0;
+          if (Math.abs(a.playbackRate - desiredRate) > 0.01) a.playbackRate = desiredRate;
+        }
+
+        if (isTarget) {
+          anyActive = true;
+          if (a.paused && targetVol > 0.005) {
+            a.play().catch(() => {});
+          }
+        } else if (a.volume <= 0.004 && !a.paused) {
+          a.pause();
+        } else if (!a.paused) {
+          anyActive = true;
+        }
+      });
+
+      if (!anyActive && Math.abs(realDuckTarget - realDuckMultiplier) < 0.005) {
+        clearInterval(realBgmFadeTimer);
+        realBgmFadeTimer = null;
+      }
+    }, 50);
+  }
+
+  function playRealSfx(key, volScale = 0.85, maxDurSec = 0) {
+    if (!enabled || !canPlayOgg || !REAL_SFX_URLS[key] || sfxVol <= 0.01) return false;
+    try {
+      const a = new Audio(REAL_SFX_URLS[key]);
+      a.volume = Math.max(0, Math.min(1, volScale * sfxVol));
+      a.play().catch(() => {});
+      if (maxDurSec > 0) {
+        setTimeout(() => {
+          const fade = setInterval(() => {
+            if (a.volume > 0.06) {
+              a.volume = Math.max(0, a.volume - 0.07);
+            } else {
+              clearInterval(fade);
+              a.pause();
+            }
+          }, 45);
+        }, Math.round(maxDurSec * 1000));
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // Dynamic BGM state
   let currentBgmMode = 'none'; // 'none' | 'menu' | 'search' | 'game'
   let activeBgmMode = 'none';
@@ -149,16 +255,21 @@
 
   function unlockAudio() {
     const c = ensureGraph();
+    if (canPlayOgg && enabled && currentBgmMode !== 'none') {
+      const tr = getRealBgmTrack(currentBgmMode);
+      if (tr && tr.paused) tr.play().catch(() => {});
+      startRealBgmFadeLoop();
+    }
     if (!c) return;
     if (c.state === 'suspended') {
       c.resume()
         .then(() => {
-          if (currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
+          if (!canPlayOgg && currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
             startBgmLoop(currentBgmMode);
           }
         })
         .catch(() => {});
-    } else if (currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
+    } else if (!canPlayOgg && currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
       startBgmLoop(currentBgmMode);
     }
   }
@@ -794,6 +905,8 @@
   }
 
   function applyVoiceDuck(duck) {
+    realDuckTarget = duck ? 0.14 : 1.0;
+    if (canPlayOgg) startRealBgmFadeLoop();
     if (!ctx || !bgmDuckBus) return;
     const now = ctx.currentTime;
     try {
@@ -813,8 +926,12 @@
       enabled = !!val;
       if (!enabled) {
         stopActiveBgm(0.2);
-      } else if (currentBgmMode !== 'none') {
+      } else if (!canPlayOgg && currentBgmMode !== 'none') {
         startBgmLoop(currentBgmMode);
+      }
+      if (canPlayOgg) {
+        if (enabled && currentBgmMode !== 'none') getRealBgmTrack(currentBgmMode);
+        startRealBgmFadeLoop();
       }
     },
     isEnabled() {
@@ -827,6 +944,7 @@
       if (bgmVolBus && ctx) {
         bgmVolBus.gain.setTargetAtTime(musicVol, ctx.currentTime, 0.04);
       }
+      if (canPlayOgg) startRealBgmFadeLoop();
     },
     getMusicVolume() {
       return musicVol;
@@ -847,7 +965,8 @@
       const next = level === 'tense' ? 'tense' : 'normal';
       if (next === gameIntensity) return;
       gameIntensity = next;
-      if (activeBgmMode === 'game' && enabled) {
+      if (canPlayOgg) startRealBgmFadeLoop();
+      if (!canPlayOgg && activeBgmMode === 'game' && enabled) {
         stopActiveBgm(0.35);
         startBgmLoop('game');
       }
@@ -855,6 +974,15 @@
 
     setBgmMode(mode, fadeSec = 0.75) {
       currentBgmMode = mode || 'none';
+      if (canPlayOgg) {
+        stopActiveBgm(0.2);
+        if (enabled && currentBgmMode !== 'none') {
+          const tr = getRealBgmTrack(currentBgmMode);
+          if (tr && tr.paused) tr.play().catch(() => {});
+        }
+        startRealBgmFadeLoop();
+        return;
+      }
       if (!enabled || currentBgmMode === 'none') {
         stopActiveBgm(fadeSec);
         return;
@@ -1024,8 +1152,9 @@
       santurNote(1046.5, 0.5, 0.13, 0.15);
     },
 
-    // Realistic golden coin drop + bouncing metallic shimmer when Gol is revealed!
+    // Real recorded metal coin drop on wood (+ golden shimmer fallback!)
     coinDrop() {
+      if (playRealSfx('coinDrop', 0.9)) return;
       const hits = [0, 0.11, 0.19, 0.25];
       hits.forEach((d, idx) => {
         const vol = 0.15 * Math.pow(0.74, idx);
@@ -1071,79 +1200,55 @@
       noise(0.24, 0.065, 0.02, 1100, 1.8, 'bandpass', 620, 0.3);
     },
 
-    // Round Win + Audience Applause & "Hooray!"
+    // Round Win + REAL Human Crowd Clapping & "Hooray!"
     golWin() {
-      tombakTom(0, 0.36);
-      dafJingle(0.02, 0.16, 0.24);
-      santurNote(523.25, 0.5, 0.02, 0.16);
-      santurNote(659.25, 0.5, 0.1, 0.17);
-      santurNote(783.99, 0.6, 0.18, 0.18);
-      chord([523.25, 659.25, 783.99, 1046.5], 0.52, 'triangle', 0.12, 0.26, 4800, 0.45);
-      crowdCheer('medium');
+      tombakTom(0, 0.34);
+      santurNote(523.25, 0.5, 0.02, 0.15);
+      santurNote(659.25, 0.5, 0.1, 0.16);
+      santurNote(783.99, 0.6, 0.18, 0.17);
+      if (!playRealSfx('cheer', 0.85, 2.3)) crowdCheer('medium');
     },
 
-    // EPIC Tak-Gol + Big Audience Applause & Cheering!
+    // EPIC Tak-Gol + REAL Human Cheering & Applause!
     takzarb() {
-      tone(110, 0.32, 'sine', 0.34, 0, 52, 500, 0.2);
-      tombakTom(0, 0.44);
-      tombakBak(0.08, 0.24);
-      tombakTom(0.16, 0.44);
-      dafJingle(0.16, 0.22, 0.38);
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-      notes.forEach((n, idx) => {
-        santurNote(n, 0.55, idx * 0.06, 0.16);
-        tone(n, 0.2, 'sawtooth', 0.08, idx * 0.06, null, 3400, 0.3);
+      tone(110, 0.32, 'sine', 0.32, 0, 52, 500, 0.2);
+      tombakTom(0, 0.42);
+      dafJingle(0.14, 0.2, 0.35);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, idx) => {
+        santurNote(n, 0.55, idx * 0.06, 0.15);
       });
-      chord([523.25, 783.99, 1046.5, 1567.98], 0.72, 'triangle', 0.12, 0.32, 5200, 0.5);
-      crowdCheer('big');
+      if (!playRealSfx('cheer', 0.95, 2.8)) crowdCheer('big');
     },
 
-    // Round Lose + Audience Sympathetic "Awww!" Groan
+    // Round Lose + REAL Famous Comic Sad Trombone + Sympathetic Groan!
     lose() {
-      tombakTom(0, 0.28);
-      tone(349.23, 0.2, 'sawtooth', 0.1, 0, 325, 1450, 0.28);
-      tone(311.13, 0.2, 'sawtooth', 0.1, 0.18, 290, 1350, 0.28);
-      tone(277.18, 0.44, 'sawtooth', 0.11, 0.36, 232, 1150, 0.32);
+      tombakTom(0, 0.24);
+      if (!playRealSfx('sadTrombone', 0.82, 2.3)) {
+        tone(349.23, 0.2, 'sawtooth', 0.1, 0, 325, 1450, 0.28);
+        tone(311.13, 0.2, 'sawtooth', 0.1, 0.18, 290, 1350, 0.28);
+        tone(277.18, 0.44, 'sawtooth', 0.11, 0.36, 232, 1150, 0.32);
+      }
       crowdGroan('medium');
     },
 
-    // GRAND Final Match WIN + Standing-Ovation Crowd Clapping & Cheering!
+    // GRAND Final Match WIN + REAL 500-Person Standing-Ovation Applause & Cheering!
     matchWin() {
-      tombakTom(0, 0.42);
-      dafJingle(0, 0.18, 0.24);
-      tombakBak(0.16, 0.24);
-      tombakBak(0.32, 0.24);
-      tombakTom(0.48, 0.45);
-      dafJingle(0.48, 0.22, 0.36);
-      tombakTom(0.72, 0.48);
-      dafJingle(0.72, 0.24, 0.48);
-
-      const melody = [
-        { f: 523.25, d: 0.22, t: 0.0 },
-        { f: 659.25, d: 0.22, t: 0.12 },
-        { f: 783.99, d: 0.22, t: 0.24 },
-        { f: 1046.5, d: 0.32, t: 0.36 },
-        { f: 880.0, d: 0.22, t: 0.56 },
-        { f: 1046.5, d: 0.72, t: 0.70 },
-      ];
-      melody.forEach((m) => {
-        santurNote(m.f, m.d + 0.4, m.t, 0.16);
-        tone(m.f, m.d, 'triangle', 0.15, m.t, null, 4600, 0.38);
-      });
-      santurTremolo(1046.5, 6, 0.055, 0.72, 0.14);
-      chord([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.9, 'triangle', 0.11, 0.70, 5200, 0.52);
-      crowdCheer('big');
+      tombakTom(0, 0.4);
+      dafJingle(0, 0.18, 0.28);
+      santurTremolo(1046.5, 6, 0.055, 0.25, 0.14);
+      chord([523.25, 659.25, 783.99, 1046.5], 0.85, 'triangle', 0.1, 0.25, 5200, 0.5);
+      const played1 = playRealSfx('cheer', 0.92, 5.2);
+      const played2 = playRealSfx('applause', 0.8, 5.5);
+      if (!played1 && !played2) crowdCheer('big');
     },
 
-    // DRAMATIC Final Match LOSE + Big Disappointed Crowd "Awwwwwww..." + Sad Persian Ney
+    // DRAMATIC Final Match LOSE + REAL Famous Sad Trombone + Disappointed Crowd "Awwww..."!
     matchLose() {
-      tombakTom(0, 0.38);
-      neyNote(P.Ek4, 0.7, 0.04, 0.1, P.Fs4);
-      neyNote(P.D4, 1.2, 0.62, 0.1, P.Ek4);
-      tarPluck(P.Fs4, 0.65, 0.0, 0.17);
-      tarPluck(P.Ek4, 0.65, 0.28, 0.17);
-      tarPluck(P.D4, 0.9, 0.56, 0.18);
-      chord([146.83, 174.61, 220.0, 293.66], 0.9, 'sawtooth', 0.075, 0.64, 1150, 0.45);
+      tombakTom(0, 0.34);
+      if (!playRealSfx('sadTrombone', 0.95)) {
+        neyNote(P.Ek4, 0.7, 0.04, 0.1, P.Fs4);
+        neyNote(P.D4, 1.2, 0.62, 0.1, P.Ek4);
+      }
       crowdGroan('big');
     },
 
