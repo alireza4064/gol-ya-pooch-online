@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 30,
-  "latestVersionName": "1.7.1",
+  "latestVersionCode": 31,
+  "latestVersionName": "1.7.2",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 29,
   "forceUpdate": false,
-  "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
+  "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "کشیده‌تر شدن و افزایش فاصله بین دست‌ها (به‌خصوص دور آواتار وسط در حالت ربات) + انتقال هوشمند نوار هشدار به فضای خالی بالا هنگام قایم کردن گل"
+  "notes": "انتقال فایل آپدیت OTA به سرور سریع GitHub Pages (بدون فیلتر و بدون نیاز به فیلترشکن برای دانلود خودکار در صفحه لودینگ)"
 }
