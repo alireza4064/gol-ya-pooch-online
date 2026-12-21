@@ -1,8 +1,10 @@
 {
-  "latestVersionCode": 15,
-  "latestVersionName": "1.4.1",
+  "latestVersionCode": 16,
+  "latestVersionName": "1.5.0",
   "minSupportedVersionCode": 1,
+  "minNativeVersionCode": 16,
   "forceUpdate": false,
+  "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "اصلاح کامل کارت‌های حالت بازی با تصاویر یکپارچه، بازطراحی خلوت و دقیق صفحه در انتظار حریف با بکگراند اصلی، کد اتاق درشت زیر VS، دکمه واحد بازی با ربات و انیمیشن راه‌رفتن پاهای ملخ"
+  "notes": "اضافه شدن آپدیت خودکار و بی‌نیاز از نصب مجدد (سبک Supercell OTA) داخل صفحه لودینگ بازی"
 }

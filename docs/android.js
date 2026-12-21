@@ -8,6 +8,7 @@
   const PUBLIC_WEB_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/';
   const VERSION_CHECK_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/version.json';
   const DEFAULT_APK_URL = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk';
+  const DEFAULT_OTA_URL = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip';
   const APP_VERSION_CODE = 2;
   const Plugins = Cap.Plugins || {};
 
@@ -219,6 +220,15 @@
     });
   }
 
+  function getEffectiveVersionCode() {
+    try {
+      if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.getInstalledOtaVersion === 'function') {
+        return Math.max(APP_VERSION_CODE, Number(window.AndroidNativeUpdater.getInstalledOtaVersion() || 0));
+      }
+    } catch {}
+    return APP_VERSION_CODE;
+  }
+
   async function fetchUpdateInfo() {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 3800);
@@ -229,11 +239,17 @@
       const data = await res.json();
       const latest = Number(data.latestVersionCode || 0);
       const minSup = Number(data.minSupportedVersionCode || 0);
-      const isForce = !!data.forceUpdate || minSup > APP_VERSION_CODE;
-      const hasUpdate = latest > APP_VERSION_CODE || isForce;
+      const minNative = Number(data.minNativeVersionCode || 1);
+      const currentVer = getEffectiveVersionCode();
+      const requiresNativeApk = minNative > APP_VERSION_CODE;
+      const isForce = !!data.forceUpdate || minSup > currentVer;
+      const hasUpdate = latest > currentVer || isForce || requiresNativeApk;
       return {
         hasUpdate,
         force: isForce,
+        requiresNativeApk,
+        latestVersionCode: latest,
+        otaUrl: data.otaUrl || DEFAULT_OTA_URL,
         apkUrl: data.apkUrl || DEFAULT_APK_URL,
         notes: data.notes || '',
         versionName: data.latestVersionName || '',

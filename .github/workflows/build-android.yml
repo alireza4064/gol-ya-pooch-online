@@ -103,6 +103,11 @@ jobs:
             "$APKSIGNER" verify --verbose gol-ya-pooch.apk
           fi
 
+      - name: Package Supercell-style OTA Web Bundle (ota-bundle.zip)
+        run: |
+          (cd docs && zip -r ../ota-bundle.zip .)
+          ls -lh ota-bundle.zip
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -110,7 +115,7 @@ jobs:
           path: gol-ya-pooch.apk
           retention-days: 30
 
-      - name: Publish APK to GitHub Release (android-latest)
+      - name: Publish APK & OTA Bundle to GitHub Release (android-latest)
         uses: softprops/action-gh-release@v2
         continue-on-error: true
         with:
@@ -119,8 +124,10 @@ jobs:
           body: |
             نسخه اندروید **گل یا پوچ آنلاین** (Release امضاشده با v1+v2 سازگار با اندروید ۵.۱ تا ۱۵ از جمله Samsung Note 9).
 
+            - آپدیت خودکار و بی‌نیاز از نصب مجدد (سبک Supercell OTA) داخل صفحه لودینگ
             - تمام‌صفحه و قفل‌شده روی حالت افقی (**Landscape**)
-            - صفحه لودینگ انیمیشنی دست‌های کمیک + نوار پیشرفت مشت قرمز
             - دارای دسترسی میکروفون برای چت صوتی، لرزش (Haptics)، دکمه Back و اشتراک‌گذاری نیتیو لینک دعوت
-          files: gol-ya-pooch.apk
+          files: |
+            gol-ya-pooch.apk
+            ota-bundle.zip
           make_latest: true

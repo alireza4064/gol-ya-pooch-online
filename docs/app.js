@@ -1747,6 +1747,9 @@
     // Comic Exit & In-App Update Modals
     let pendingExitMode = 'room'; // 'room' | 'app'
     let activeUpdateApkUrl = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk';
+    let activeUpdateOtaUrl = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip';
+    let activeUpdateVersionCode = 0;
+    let activeUpdateNeedsApk = false;
 
     window.openComicExitModal = (mode = 'room') => {
       pendingExitMode = mode;
@@ -1760,10 +1763,13 @@
       window.SFX.click();
     };
 
-    window.openComicUpdateModal = ({ force = false, apkUrl = '', notes = '', versionName = '' } = {}) => {
+    window.openComicUpdateModal = ({ force = false, apkUrl = '', otaUrl = '', latestVersionCode = 0, requiresNativeApk = false, notes = '', versionName = '' } = {}) => {
       const modal = $('update-modal');
       if (!modal) return;
       if (apkUrl) activeUpdateApkUrl = apkUrl;
+      if (otaUrl) activeUpdateOtaUrl = otaUrl;
+      activeUpdateVersionCode = Number(latestVersionCode || 0);
+      activeUpdateNeedsApk = !!requiresNativeApk;
       $('update-modal-sub').textContent = force
         ? 'برای استفاده از بازی باید نسخه جدید رو دانلود کنی'
         : 'این بروزرسانی از دستت نره';
@@ -1841,7 +1847,14 @@
     if ($('btn-update-now')) {
       $('btn-update-now').addEventListener('click', () => {
         window.SFX.click();
-        if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
+        if (!activeUpdateNeedsApk && window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndApplyOta === 'function' && activeUpdateVersionCode > 0) {
+          if ($('update-progress-wrap')) $('update-progress-wrap').classList.remove('hidden');
+          if ($('update-progress-bar')) $('update-progress-bar').style.width = '6%';
+          if ($('update-progress-text')) $('update-progress-text').textContent = 'در حال دریافت بروزرسانی...';
+          $('btn-update-now').disabled = true;
+          if ($('btn-update-later')) $('btn-update-later').disabled = true;
+          window.AndroidNativeUpdater.downloadAndApplyOta(activeUpdateOtaUrl, activeUpdateVersionCode);
+        } else if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
           if ($('update-progress-wrap')) $('update-progress-wrap').classList.remove('hidden');
           if ($('update-progress-bar')) $('update-progress-bar').style.width = '5%';
           if ($('update-progress-text')) $('update-progress-text').textContent = 'در حال اتصال برای دانلود...';
@@ -2141,25 +2154,33 @@
       };
     }
 
-    // Supercell-style: check & download APK update right inside the loading screen!
+    // Supercell-style: silently download & apply OTA update inside loading screen (NO Android install prompt!)
     if (!updateCheckDone) {
       window.AppUpdater.checkForLoadingUpdate().then((info) => {
         updateCheckDone = true;
-        if (info && info.hasUpdate && window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
-          pausedForUpdate = true;
-          barFill.style.width = '8%';
-          if (tipEl) tipEl.textContent = `در حال دریافت نسخه جدید (${info.versionName || 'جدید'})...`;
-          if (!info.force && skipBtn) skipBtn.classList.remove('hidden');
-          // Signal onNativeUpdateProgress to drive the loading bar directly!
-          window.onNativeUpdateProgress = (pct, msg) => {
-            const p = Math.max(6, Math.min(100, Number(pct) || 0));
-            barFill.style.width = `${p}%`;
-            if (tipEl) tipEl.textContent = msg || `در حال دریافت نسخه جدید... ${toFaNum(p)}٪`;
-          };
-          window.onNativeUpdateError = (msg) => {
-            if (tipEl) tipEl.textContent = msg || 'خطا در دانلود نسخه جدید';
-            if (skipBtn) skipBtn.classList.remove('hidden');
-          };
+        if (!info || !info.hasUpdate || !window.AndroidNativeUpdater) return;
+        const canSilentOta = !info.requiresNativeApk && typeof window.AndroidNativeUpdater.downloadAndApplyOta === 'function';
+        const canApkFallback = typeof window.AndroidNativeUpdater.downloadAndInstall === 'function';
+        if (!canSilentOta && !canApkFallback) return;
+
+        pausedForUpdate = true;
+        barFill.style.width = '8%';
+        if (tipEl) tipEl.textContent = `در حال بروزرسانی به نسخه ${info.versionName || 'جدید'}...`;
+        if (!info.force && skipBtn) skipBtn.classList.remove('hidden');
+
+        window.onNativeUpdateProgress = (pct, msg) => {
+          const p = Math.max(6, Math.min(100, Number(pct) || 0));
+          barFill.style.width = `${p}%`;
+          if (tipEl) tipEl.textContent = msg || `در حال بروزرسانی... ${toFaNum(p)}٪`;
+        };
+        window.onNativeUpdateError = (msg) => {
+          if (tipEl) tipEl.textContent = msg || 'خطا در دریافت بروزرسانی';
+          if (skipBtn) skipBtn.classList.remove('hidden');
+        };
+
+        if (canSilentOta) {
+          window.AndroidNativeUpdater.downloadAndApplyOta(info.otaUrl, info.latestVersionCode);
+        } else {
           window.AndroidNativeUpdater.downloadAndInstall(info.apkUrl);
         }
       });
