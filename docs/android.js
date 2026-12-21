@@ -9,7 +9,7 @@
   const VERSION_CHECK_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/version.json';
   const DEFAULT_APK_URL = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk';
   const DEFAULT_OTA_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip';
-  const APP_VERSION_CODE = 2;
+  const APP_VERSION_CODE = 33;
   const Plugins = Cap.Plugins || {};
 
   document.documentElement.classList.add('in-android');
@@ -230,17 +230,24 @@
     });
   }
 
-  async function getEffectiveVersionCode() {
+  async function getInstalledVersionInfo() {
     try {
       if (OtaPlugin && typeof OtaPlugin.getInstalledVersion === 'function') {
         const res = await OtaPlugin.getInstalledVersion();
-        return Math.max(APP_VERSION_CODE, Number(res && res.effectiveVersionCode ? res.effectiveVersionCode : 0));
+        const nativeVer = Number(res && res.nativeVersionCode ? res.nativeVersionCode : 0) || APP_VERSION_CODE;
+        const effectiveVer = Math.max(
+          nativeVer,
+          APP_VERSION_CODE,
+          Number(res && res.effectiveVersionCode ? res.effectiveVersionCode : 0)
+        );
+        return { nativeVersionCode: nativeVer, effectiveVersionCode: effectiveVer, hasOtaPlugin: true };
       }
       if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.getInstalledOtaVersion === 'function') {
-        return Math.max(APP_VERSION_CODE, Number(window.AndroidNativeUpdater.getInstalledOtaVersion() || 0));
+        const effectiveVer = Math.max(APP_VERSION_CODE, Number(window.AndroidNativeUpdater.getInstalledOtaVersion() || 0));
+        return { nativeVersionCode: APP_VERSION_CODE, effectiveVersionCode: effectiveVer, hasOtaPlugin: true };
       }
     } catch {}
-    return APP_VERSION_CODE;
+    return { nativeVersionCode: APP_VERSION_CODE, effectiveVersionCode: APP_VERSION_CODE, hasOtaPlugin: false };
   }
 
   async function fetchUpdateInfo() {
@@ -254,8 +261,10 @@
       const latest = Number(data.latestVersionCode || 0);
       const minSup = Number(data.minSupportedVersionCode || 0);
       const minNative = Number(data.minNativeVersionCode || 1);
-      const currentVer = await getEffectiveVersionCode();
-      const requiresNativeApk = minNative > APP_VERSION_CODE;
+      const verInfo = await getInstalledVersionInfo();
+      const currentVer = verInfo.effectiveVersionCode;
+      // Only require native APK reinstall if the ACTUAL Android PackageManager versionCode is below minNative (or OTA plugin is missing)
+      const requiresNativeApk = !verInfo.hasOtaPlugin || minNative > verInfo.nativeVersionCode;
       const isForce = !!data.forceUpdate || minSup > currentVer;
       const hasUpdate = latest > currentVer || isForce || requiresNativeApk;
       return {
