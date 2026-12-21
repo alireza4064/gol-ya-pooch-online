@@ -214,11 +214,9 @@
     ['view-home', 'view-main', 'view-mode', 'view-room'].forEach((id) => {
       $(id).classList.toggle('active', id === viewId);
     });
-    if (window.SFX) {
-      if (viewId === 'view-room') {
-        if (typeof window.SFX.stopLoadingTheme === 'function') window.SFX.stopLoadingTheme(0.8);
-      } else {
-        if (typeof window.SFX.startLoadingTheme === 'function') window.SFX.startLoadingTheme();
+    if (window.SFX && typeof window.SFX.setBgmMode === 'function') {
+      if (viewId !== 'view-room') {
+        window.SFX.setBgmMode('menu');
       }
     }
   }
@@ -477,6 +475,7 @@
     }
 
     if (room.phase === 'LOBBY') {
+      if (window.SFX && typeof window.SFX.setBgmMode === 'function') window.SFX.setBgmMode('search');
       document.body.classList.remove('in-gameplay');
       document.body.classList.add('in-search');
       $('panel-lobby').classList.remove('hidden');
@@ -484,6 +483,9 @@
       $('result-modal').classList.add('hidden');
       renderLobby(me);
     } else {
+      if (window.SFX && typeof window.SFX.setBgmMode === 'function') {
+        window.SFX.setBgmMode(room.phase === 'GAME_OVER' ? 'none' : 'game');
+      }
       stopSearchTimers();
       document.body.classList.remove('in-search');
       document.body.classList.add('in-gameplay');
@@ -583,6 +585,9 @@
     searchSpinInterval = setInterval(() => {
       searchSpinIdx = (searchSpinIdx + 1) % 5;
       if (img) img.src = avatarSrc(String(searchSpinIdx + 1));
+      if (window.SFX && typeof window.SFX.avatarSpinTick === 'function') {
+        window.SFX.avatarSpinTick(searchSpinIdx);
+      }
     }, 125);
   }
 
@@ -600,6 +605,7 @@
     if (ring) ring.classList.add('matched');
     if ($('search-opp-name')) $('search-opp-name').textContent = opp.name;
     if ($('search-status-title')) $('search-status-title').textContent = 'حریف پیدا شد، آماده باش!';
+    if (window.SFX && typeof window.SFX.opponentLocked === 'function') window.SFX.opponentLocked();
     if ($('btn-search-cancel')) $('btn-search-cancel').classList.add('hidden');
     if ($('btn-lobby-open-bot-diff')) $('btn-lobby-open-bot-diff').classList.add('hidden');
     if ($('btn-invite-tg')) $('btn-invite-tg').classList.add('hidden');
@@ -2208,8 +2214,12 @@
       pill.textContent = text;
       pill.classList.toggle('online', online);
     },
-    onSpeakingChange: () => {
+    onSpeakingChange: (speakingMap) => {
       if (room) renderVoiceStrip(true);
+      if (window.SFX && typeof window.SFX.setVoiceDucking === 'function') {
+        const anyoneTalking = speakingMap && Array.from(speakingMap.values()).some(Boolean);
+        window.SFX.setVoiceDucking(!!anyoneTalking);
+      }
     },
     onAudioBlocked: () => {
       $('btn-unlock-audio').classList.remove('hidden');

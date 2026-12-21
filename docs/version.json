@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 38,
-  "latestVersionName": "1.7.9",
+  "latestVersionCode": 39,
+  "latestVersionName": "1.8.0",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "ادامه پخش موسیقی سنتی ایرانی (شاه‌گل) از صفحه لودینگ تا صفحه اصلی و منوی انتخاب حالت بازی، و محو شدن نرم هنگام ورود به اتاق بازی"
+  "notes": "موسیقی معمایی هندی-ایرانی (تنبورا، طبلا، سیتار، تار و نی) داخل بازی، صدای انتظار و چرخش آواتارهای حریف، و سیستم Auto-Ducking نرم برای کم شدن خودکار موسیقی هنگام صحبت در ویس‌چت"
 }
