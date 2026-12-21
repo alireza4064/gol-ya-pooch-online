@@ -12,11 +12,23 @@
   let masterGain = null;
   let reverbIn = null;
   let bgmDuckBus = null;
+  let bgmVolBus = null;
+  let sfxVolBus = null;
   let enabled = true;
+
+  // Persisted independent Music & SFX volumes (0.0 .. 1.0)
+  let musicVol = Number(localStorage.getItem('gyp_music_vol'));
+  if (!Number.isFinite(musicVol)) musicVol = 0.8;
+  musicVol = Math.max(0, Math.min(1, musicVol));
+
+  let sfxVol = Number(localStorage.getItem('gyp_sfx_vol'));
+  if (!Number.isFinite(sfxVol)) sfxVol = 1.0;
+  sfxVol = Math.max(0, Math.min(1, sfxVol));
 
   // Dynamic BGM state
   let currentBgmMode = 'none'; // 'none' | 'menu' | 'search' | 'game'
   let activeBgmMode = 'none';
+  let gameIntensity = 'normal'; // 'normal' | 'tense' (Match Point / Shah-Gol!)
   let bgmLoopTimer = null;
   let activeModeBus = null;
   let bgmSectionIdx = 0;
@@ -67,10 +79,18 @@
       masterGain = ctx.createGain();
       masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
 
-      // Dedicated BGM ducking bus (smoothly dips when voice chat is active)
+      // Dedicated BGM volume + voice ducking chain
+      bgmVolBus = ctx.createGain();
+      bgmVolBus.gain.setValueAtTime(musicVol, ctx.currentTime);
       bgmDuckBus = ctx.createGain();
       bgmDuckBus.gain.setValueAtTime(1.0, ctx.currentTime);
-      bgmDuckBus.connect(masterComp);
+      bgmDuckBus.connect(bgmVolBus);
+      bgmVolBus.connect(masterComp);
+
+      // Dedicated SFX volume bus (so user can control SFX independently of Music!)
+      sfxVolBus = ctx.createGain();
+      sfxVolBus.gain.setValueAtTime(sfxVol, ctx.currentTime);
+      sfxVolBus.connect(masterComp);
 
       // Warm Concert Hall / Studio Stage Reverb Bus
       reverbIn = ctx.createGain();
@@ -121,11 +141,12 @@
   }
 
   function routeOut(node, dest, wet = 0.25) {
-    const out = dest || masterComp;
+    const out = dest || sfxVolBus || masterComp;
     node.connect(out);
     if (reverbIn && wet > 0) {
       const send = ctx.createGain();
-      send.gain.setValueAtTime(wet, ctx.currentTime);
+      const volScale = dest ? musicVol : sfxVol;
+      send.gain.setValueAtTime(wet * volScale, ctx.currentTime);
       node.connect(send);
       send.connect(reverbIn);
     }
@@ -654,61 +675,61 @@
 
   // ==================== 3. IN-GAME: 28-SECOND EVOLVING INDO-PERSIAN MYSTERY GROOVE ====================
   function scheduleGameSection(dest) {
-    // 7 distinct 4.0s sections = 28 FULL SECONDS of hypnotic Indo-Persian mystery!
+    // 7 distinct sections: 4.0s normal, 2.9s tense (Match Point / Shah-Gol — like Clash Royale final 60s!)
     const sec = bgmSectionIdx % 7;
-    const s = 0.5; // 8 beats = 4.0s
+    const isTense = gameIntensity === 'tense';
+    const s = isTense ? 0.362 : 0.5; // 8 beats = 2.9s (tense) or 4.0s (normal)
 
     // Warm Tanpura drone
-    tanpuraString(P.D3, 3.9, 0.0, 0.046, dest);
-    tanpuraString(P.A3, 3.3, 0.5, 0.036, dest);
+    tanpuraString(P.D3, s * 7.8, 0.0, isTense ? 0.055 : 0.046, dest);
+    tanpuraString(P.A3, s * 6.5, s * 1.0, isTense ? 0.044 : 0.036, dest);
 
-    // Subtle Indian Tabla (Ge + Na) + Persian Tombak pulse (rests lightly on section 4 for breathing!)
-    if (sec !== 4) {
-      tablaGe(0 * s, 0.17, dest);
-      tablaNa(1 * s, 0.09, P.D4, dest);
-      tombakBak(1.5 * s, 0.06, dest);
-      tablaGe(2 * s, 0.13, dest);
-      tablaNa(3 * s, 0.095, P.D4, dest);
-      tablaGe(4 * s, 0.16, dest);
-      tombakBak(4.5 * s, 0.06, dest);
-      tablaNa(5 * s, 0.09, P.D4, dest);
-      tablaGe(6 * s, 0.14, dest);
-      tablaNa(7 * s, 0.08, P.Eb4, dest);
+    // Subtle Indian Tabla (Ge + Na) + Persian Tombak pulse (rests lightly on section 4 in normal mode)
+    if (isTense || sec !== 4) {
+      tablaGe(0 * s, isTense ? 0.22 : 0.17, dest);
+      tablaNa(1 * s, isTense ? 0.12 : 0.09, P.D4, dest);
+      tombakBak(1.5 * s, isTense ? 0.09 : 0.06, dest);
+      tablaGe(2 * s, isTense ? 0.17 : 0.13, dest);
+      tablaNa(3 * s, isTense ? 0.12 : 0.095, P.D4, dest);
+      if (isTense) dafJingle(3 * s, 0.075, 0.14, dest);
+      tablaGe(4 * s, isTense ? 0.21 : 0.16, dest);
+      tombakBak(4.5 * s, isTense ? 0.09 : 0.06, dest);
+      tablaNa(5 * s, isTense ? 0.12 : 0.09, P.D4, dest);
+      tablaGe(6 * s, isTense ? 0.19 : 0.14, dest);
+      tablaNa(7 * s, isTense ? 0.11 : 0.08, P.Eb4, dest);
+      if (isTense) tombakBak(7.5 * s, 0.1, dest);
     } else {
       tombakTom(0.0, 0.14, dest);
       tombakTom(2.0, 0.12, dest);
     }
 
     if (sec === 0) {
-      sitarPluck(P.D4, 0.9, 0.3, 0.08, null, dest);
-      sitarPluck(P.Fs4, 0.9, 1.4, 0.085, P.Eb4, dest);
-      tarPluck(P.G4, 0.9, 2.5, 0.11, dest);
+      sitarPluck(P.D4, 0.85, 0.6 * s, 0.085, null, dest);
+      sitarPluck(P.Fs4, 0.85, 2.8 * s, 0.09, P.Eb4, dest);
+      tarPluck(P.G4, 0.85, 5.0 * s, 0.11, dest);
     } else if (sec === 1) {
-      neyNote(P.A4, 1.9, 0.25, 0.048, P.G4, dest);
-      sitarPluck(P.Bb4, 0.95, 1.6, 0.08, P.A4, dest);
-      tarPluck(P.Fs4, 0.9, 2.9, 0.11, dest);
+      neyNote(P.A4, s * 3.8, 0.5 * s, 0.05, P.G4, dest);
+      sitarPluck(P.Bb4, 0.9, 3.2 * s, 0.085, P.A4, dest);
+      tarPluck(P.Fs4, 0.85, 5.8 * s, 0.11, dest);
     } else if (sec === 2) {
-      // Quiet rhythmic groove bar (space for players to think!)
-      santurNote(P.Ek4, 1.0, 1.1, 0.07, dest);
-      santurNote(P.D4, 1.1, 2.8, 0.07, dest);
+      santurNote(P.Ek4, 0.95, 2.2 * s, 0.075, dest);
+      santurNote(P.D4, 1.0, 5.5 * s, 0.075, dest);
     } else if (sec === 3) {
-      sitarPluck(P.D5, 1.0, 0.4, 0.08, P.Cs5, dest);
-      tarPluck(P.Bb4, 0.9, 1.6, 0.11, dest);
-      sitarPluck(P.A4, 1.0, 2.6, 0.08, P.Bb4, dest);
+      sitarPluck(P.D5, 0.95, 0.8 * s, 0.085, P.Cs5, dest);
+      tarPluck(P.Bb4, 0.85, 3.2 * s, 0.11, dest);
+      sitarPluck(P.A4, 0.95, 5.2 * s, 0.085, P.Bb4, dest);
     } else if (sec === 4) {
-      // Atmospheric Ney + Tar mystery interlude
-      neyNote(P.Eb4, 1.8, 0.2, 0.05, P.Fs4, dest);
-      tarPluck(P.D4, 1.2, 1.7, 0.11, dest);
-      santurNote(P.A4, 1.1, 2.9, 0.07, dest);
+      neyNote(P.Eb4, s * 3.6, 0.4 * s, 0.052, P.Fs4, dest);
+      tarPluck(P.D4, 1.1, 3.4 * s, 0.11, dest);
+      santurNote(P.A4, 1.0, 5.8 * s, 0.075, dest);
     } else if (sec === 5) {
-      tarPluck(P.G4, 0.85, 0.3, 0.11, dest);
-      sitarPluck(P.Fs4, 0.95, 1.4, 0.08, P.G4, dest);
-      sitarPluck(P.Eb4, 0.95, 2.6, 0.08, P.Fs4, dest);
+      tarPluck(P.G4, 0.8, 0.6 * s, 0.11, dest);
+      sitarPluck(P.Fs4, 0.9, 2.8 * s, 0.085, P.G4, dest);
+      sitarPluck(P.Eb4, 0.9, 5.2 * s, 0.085, P.Fs4, dest);
     } else {
-      // Gentle resolving phrase
-      santurNote(P.Ek4, 1.0, 0.4, 0.075, dest);
-      tarPluck(P.D4, 1.3, 1.6, 0.12, dest);
-      dafJingle(3.1, 0.045, 0.16, dest);
+      santurNote(P.Ek4, 0.95, 0.8 * s, 0.08, dest);
+      tarPluck(P.D4, 1.2, 3.2 * s, 0.12, dest);
+      dafJingle(6.2 * s, 0.055, 0.16, dest);
     }
     bgmSectionIdx++;
   }
@@ -764,11 +785,12 @@
         scheduleSearchSection(activeModeBus);
       }, 4000);
     } else if (mode === 'game') {
+      const intervalMs = gameIntensity === 'tense' ? 2900 : 4000;
       scheduleGameSection(bus);
       bgmLoopTimer = setInterval(() => {
         if (activeBgmMode !== 'game' || !enabled || !activeModeBus) return;
         scheduleGameSection(activeModeBus);
-      }, 4000);
+      }, intervalMs);
     }
   }
 
@@ -798,6 +820,38 @@
     },
     isEnabled() {
       return enabled;
+    },
+
+    setMusicVolume(v) {
+      musicVol = Math.max(0, Math.min(1, Number(v) || 0));
+      try { localStorage.setItem('gyp_music_vol', String(musicVol)); } catch {}
+      if (bgmVolBus && ctx) {
+        bgmVolBus.gain.setTargetAtTime(musicVol, ctx.currentTime, 0.04);
+      }
+    },
+    getMusicVolume() {
+      return musicVol;
+    },
+    setSfxVolume(v) {
+      sfxVol = Math.max(0, Math.min(1, Number(v) || 0));
+      try { localStorage.setItem('gyp_sfx_vol', String(sfxVol)); } catch {}
+      if (sfxVolBus && ctx) {
+        sfxVolBus.gain.setTargetAtTime(sfxVol, ctx.currentTime, 0.04);
+      }
+    },
+    getSfxVolume() {
+      return sfxVol;
+    },
+
+    // Shift gameplay BGM tempo between 'normal' and 'tense' (Match Point / Shah-Gol!)
+    setGameIntensity(level) {
+      const next = level === 'tense' ? 'tense' : 'normal';
+      if (next === gameIntensity) return;
+      gameIntensity = next;
+      if (activeBgmMode === 'game' && enabled) {
+        stopActiveBgm(0.35);
+        startBgmLoop('game');
+      }
     },
 
     setBgmMode(mode, fadeSec = 0.75) {
@@ -962,11 +1016,60 @@
       tombakTom(0.18, 0.34);
     },
 
+    // Crisp airy "poof!" + bright Santur bell on successful Pooch!
     pooch() {
-      tombakBak(0, 0.2);
-      tone(380, 0.08, 'sine', 0.2, 0, 660, 3800, 0.2);
-      santurNote(783.99, 0.45, 0.05, 0.16);
-      santurNote(1046.5, 0.5, 0.12, 0.15);
+      noise(0.11, 0.17, 0, 1400, 1.1, 'bandpass', 520, 0.16);
+      tombakBak(0.02, 0.16);
+      tone(380, 0.08, 'sine', 0.18, 0.02, 660, 3800, 0.2);
+      santurNote(783.99, 0.45, 0.06, 0.16);
+      santurNote(1046.5, 0.5, 0.13, 0.15);
+    },
+
+    // Realistic golden coin drop + bouncing metallic shimmer when Gol is revealed!
+    coinDrop() {
+      const hits = [0, 0.11, 0.19, 0.25];
+      hits.forEach((d, idx) => {
+        const vol = 0.15 * Math.pow(0.74, idx);
+        tone(2637.02, 0.22 - idx * 0.03, 'sine', vol, d, null, 7200, 0.38);
+        tone(3951.07, 0.16 - idx * 0.02, 'sine', vol * 0.65, d + 0.004, null, 8200, 0.35);
+        noise(0.014, vol * 0.5, d, 5800, 3.0, 'bandpass', null, 0.12);
+      });
+    },
+
+    // Crisp parchment paper-flip rustle for opening/closing modals & scrolls!
+    paperRustle() {
+      noise(0.085, 0.13, 0, 1600, 1.3, 'bandpass', 3400, 0.15);
+      noise(0.065, 0.09, 0.045, 2800, 1.8, 'bandpass', 1400, 0.12);
+    },
+
+    // Short theatrical studio-audience "OOOOH!" gasp (on timeout or dramatic defuse!)
+    audienceGasp() {
+      const c = ensureGraph();
+      if (!c) return;
+      [290, 240, 345].forEach((p, i) => {
+        const now = c.currentTime + i * 0.03;
+        const osc = c.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(p * 0.9, now);
+        osc.frequency.exponentialRampToValueAtTime(p * 1.18, now + 0.18);
+        osc.frequency.exponentialRampToValueAtTime(p * 0.82, now + 0.55);
+        const f = c.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(620 + i * 60, now);
+        f.frequency.linearRampToValueAtTime(980, now + 0.2);
+        f.frequency.linearRampToValueAtTime(520, now + 0.55);
+        f.Q.setValueAtTime(3.2, now);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.06, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+        osc.connect(f);
+        f.connect(g);
+        routeOut(g, null, 0.4);
+        osc.start(now);
+        osc.stop(now + 0.62);
+      });
+      noise(0.24, 0.065, 0.02, 1100, 1.8, 'bandpass', 620, 0.3);
     },
 
     // Round Win + Audience Applause & "Hooray!"

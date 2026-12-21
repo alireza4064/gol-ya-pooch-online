@@ -395,6 +395,7 @@
           showPlayedCardPopup('./assets/card-separ.png');
         } else if (room.lastEvent.kind === 'card_defused') {
           window.SFX.defuse();
+          if (window.SFX.audienceGasp) window.SFX.audienceGasp();
           showPlayedCardPopup('./assets/card-khonsa.png');
         } else if (room.lastEvent.kind === 'bluff_wiggle') {
           window.SFX.bluff();
@@ -447,6 +448,8 @@
           if (window.TGApp) window.TGApp.haptic('error');
         }
       } else if (room.phase === 'ROUND_RESULT' && room.roundResult) {
+        if (window.SFX.coinDrop && room.roundResult.reason !== 'timeout') window.SFX.coinDrop();
+        if (room.roundResult.reason === 'timeout' && window.SFX.audienceGasp) window.SFX.audienceGasp();
         if (room.roundResult.isTakzarb) {
           window.SFX.takzarb();
           if (window.TGApp) window.TGApp.haptic('success');
@@ -484,6 +487,11 @@
       renderLobby(me);
     } else {
       if (window.SFX && typeof window.SFX.setBgmMode === 'function') {
+        const target = (room.settings && room.settings.targetScore) || 9;
+        const isTense = !!room.isShahGolRound || room.scores.A >= target - 1 || room.scores.B >= target - 1;
+        if (typeof window.SFX.setGameIntensity === 'function') {
+          window.SFX.setGameIntensity(isTense ? 'tense' : 'normal');
+        }
         window.SFX.setBgmMode(room.phase === 'GAME_OVER' ? 'none' : 'game');
       }
       stopSearchTimers();
@@ -1385,20 +1393,48 @@
     }
 
     // 2. Main Screen navigation
-    $('btn-edit-profile').addEventListener('click', () => openProfileModal());
+    $('btn-edit-profile').addEventListener('click', () => {
+      if (window.SFX.paperRustle) window.SFX.paperRustle();
+      openProfileModal();
+    });
     $('btn-main-start').addEventListener('click', () => showView('view-mode'));
     if ($('btn-open-settings')) {
       $('btn-open-settings').addEventListener('click', () => {
-        window.SFX.click();
+        if (window.SFX.paperRustle) window.SFX.paperRustle();
         if ($('settings-sfx-label')) {
           $('settings-sfx-label').textContent = window.SFX.isEnabled() ? 'صدای بازی: روشن' : 'صدای بازی: خاموش';
+        }
+        if ($('setting-music-vol') && window.SFX.getMusicVolume) {
+          const mv = Math.round(window.SFX.getMusicVolume() * 100);
+          $('setting-music-vol').value = String(mv);
+          if ($('setting-music-val')) $('setting-music-val').textContent = `${toFaNum(mv)}٪`;
+        }
+        if ($('setting-sfx-vol') && window.SFX.getSfxVolume) {
+          const sv = Math.round(window.SFX.getSfxVolume() * 100);
+          $('setting-sfx-vol').value = String(sv);
+          if ($('setting-sfx-val')) $('setting-sfx-val').textContent = `${toFaNum(sv)}٪`;
         }
         $('settings-modal').classList.remove('hidden');
       });
     }
+    if ($('setting-music-vol')) {
+      $('setting-music-vol').addEventListener('input', (e) => {
+        const pct = Number(e.target.value || 0);
+        if ($('setting-music-val')) $('setting-music-val').textContent = `${toFaNum(pct)}٪`;
+        if (window.SFX.setMusicVolume) window.SFX.setMusicVolume(pct / 100);
+      });
+    }
+    if ($('setting-sfx-vol')) {
+      $('setting-sfx-vol').addEventListener('input', (e) => {
+        const pct = Number(e.target.value || 0);
+        if ($('setting-sfx-val')) $('setting-sfx-val').textContent = `${toFaNum(pct)}٪`;
+        if (window.SFX.setSfxVolume) window.SFX.setSfxVolume(pct / 100);
+      });
+      $('setting-sfx-vol').addEventListener('change', () => window.SFX.click());
+    }
     if ($('btn-close-settings')) {
       $('btn-close-settings').addEventListener('click', () => {
-        window.SFX.click();
+        window.SFX.back();
         $('settings-modal').classList.add('hidden');
       });
     }
@@ -1414,13 +1450,23 @@
       });
     }
     $('btn-open-join-modal').addEventListener('click', () => {
+      if (window.SFX.paperRustle) window.SFX.paperRustle();
       if ($('settings-modal')) $('settings-modal').classList.add('hidden');
       $('join-modal').classList.remove('hidden');
       $('input-code').focus();
     });
-    $('btn-close-join').addEventListener('click', () => $('join-modal').classList.add('hidden'));
-    $('btn-open-help').addEventListener('click', () => $('help-modal').classList.remove('hidden'));
-    $('btn-close-help').addEventListener('click', () => $('help-modal').classList.add('hidden'));
+    $('btn-close-join').addEventListener('click', () => {
+      window.SFX.back();
+      $('join-modal').classList.add('hidden');
+    });
+    $('btn-open-help').addEventListener('click', () => {
+      if (window.SFX.paperRustle) window.SFX.paperRustle();
+      $('help-modal').classList.remove('hidden');
+    });
+    $('btn-close-help').addEventListener('click', () => {
+      window.SFX.back();
+      $('help-modal').classList.add('hidden');
+    });
 
     // 3. Choose Mode Screen
     $('btn-mode-back').addEventListener('click', () => showView('view-main'));

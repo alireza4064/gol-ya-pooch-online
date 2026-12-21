@@ -6912,3 +6912,38 @@ body:not(.phase-hiding) #table-notice-scroll {
   0% { transform: rotate(1.2deg); }
   100% { transform: rotate(-1deg); }
 }
+
+/* ==================== v1.8.2 INDEPENDENT MUSIC & SFX VOLUME SLIDERS ==================== */
+.settings-sliders-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 248, 232, 0.72);
+  border: 2.5px solid #18120c;
+  border-radius: 12px;
+}
+.vol-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #18120c;
+}
+.vol-slider-row .vol-label {
+  min-width: 56px;
+  text-align: right;
+}
+.vol-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: #36786b;
+  height: 6px;
+  cursor: pointer;
+}
+.vol-slider-row .vol-val {
+  min-width: 38px;
+  text-align: left;
+  font-size: 0.82rem;
+  color: #36786b;
+}
