@@ -5900,3 +5900,94 @@ body.phase-hiding .table-mid-band {
     width: 64px !important;
   }
 }
+
+/* ==================== v1.5.5 EXACT ROUND WIN/LOSE DIMENSIONS, CONFETTI SHAPES, OFFICIAL MATCH BGS & GRAYSCALE WAIT CARDS ==================== */
+#result-modal.match-over-win {
+  background-image: url('./assets/apk/match-win-bg.png') !important;
+}
+#result-modal.match-over-lose {
+  background-image: url('./assets/apk/match-lose-bg.png') !important;
+}
+
+/* Grayscale state for dealt cards waiting for their phase (exact Figma design!) */
+.dock-card-btn.card-wait-phase img {
+  filter: grayscale(1) brightness(0.92);
+  opacity: 0.78;
+}
+.dock-card-btn.card-wait-phase .dock-card-qty {
+  background: #6b645c !important;
+}
+
+/* Exact Round Win / Lose Backdrop & Proportions (19% top visible, 61% torn parchment, 20% bottom visible!) */
+#result-modal.round-win-mode,
+#result-modal.round-lose-mode {
+  background: rgba(24, 19, 15, 0.36) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+#result-modal.round-win-mode .round-banner-strip,
+#result-modal.round-lose-mode .round-banner-strip {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 19dvh !important;
+  height: 62dvh !important;
+  min-height: 0 !important;
+  width: 100vw !important;
+  padding: 0 24px !important;
+  background: url('./assets/apk/round-result-banner.png') center / 100% 100% no-repeat !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#result-modal.round-win-mode .result-mascot-img,
+#result-modal.round-lose-mode .result-mascot-img {
+  position: relative !important;
+  height: 36dvh !important;
+  width: auto !important;
+  margin: -18dvh auto 2px !important;
+  z-index: 8;
+}
+#result-modal.round-win-mode .result-headline,
+#result-modal.round-lose-mode .result-headline {
+  font-size: clamp(2rem, 9.5dvh, 3.8rem) !important;
+  margin: 0 0 4px !important;
+  line-height: 1.08 !important;
+}
+#result-modal.round-win-mode .round-score-line,
+#result-modal.round-lose-mode .round-score-line {
+  font-size: clamp(1rem, 4.4dvh, 1.7rem) !important;
+  margin: 0 !important;
+}
+#result-modal.round-win-mode .result-actions-row,
+#result-modal.round-lose-mode .result-actions-row {
+  position: fixed !important;
+  bottom: 12px !important;
+  right: 18px !important;
+  margin: 0 !important;
+  z-index: 14 !important;
+}
+
+/* Crisp Hand-Cut Paper Confetti Shapes (NO borders — exact match to reference!) */
+.confetti-scrap {
+  border: none !important;
+  border-radius: 0 !important;
+}
+.confetti-diamond {
+  clip-path: polygon(50% 0%, 95% 45%, 45% 100%, 5% 55%);
+}
+.confetti-tri {
+  clip-path: polygon(50% 5%, 98% 92%, 4% 88%);
+}
+.confetti-rect {
+  clip-path: polygon(8% 4%, 94% 12%, 88% 96%, 4% 86%);
+}
+
+/* Rising Black Cheering Hands overlapping bottom torn edge cleanly */
+#result-modal.round-win-mode .win-crowd-hands {
+  bottom: -6px !important;
+  height: 32dvh !important;
+  z-index: 11 !important;
+}

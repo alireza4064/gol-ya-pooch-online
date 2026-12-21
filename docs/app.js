@@ -39,19 +39,20 @@
   function spawnWinConfetti() {
     const layer = $('win-confetti-layer');
     if (!layer) return;
-    const colors = ['#c43d3d', '#2b8a7e', '#f4b838', '#f8eed9', '#b53c3c', '#3d7c6d'];
+    // Exact 3 design colors: crimson red, teal, warm cream — crisp flat paper triangles & diamonds (no ugly borders!)
+    const colors = ['#c43d3d', '#2b8a7e', '#f8eed9'];
+    const shapes = ['confetti-diamond', 'confetti-tri', 'confetti-rect'];
     const pieces = [];
-    for (let i = 0; i < 30; i++) {
-      const left = (Math.random() * 98).toFixed(1);
-      const delay = (Math.random() * 2.4).toFixed(2);
-      const dur = (2.6 + Math.random() * 2.4).toFixed(2);
-      const size = Math.round(9 + Math.random() * 9);
+    for (let i = 0; i < 22; i++) {
+      const left = (4 + Math.random() * 92).toFixed(1);
+      const delay = (Math.random() * 2.8).toFixed(2);
+      const dur = (2.8 + Math.random() * 2.2).toFixed(2);
+      const size = Math.round(10 + Math.random() * 6);
       const rot = Math.round(Math.random() * 360);
       const color = colors[i % colors.length];
+      const shape = shapes[i % shapes.length];
       pieces.push(
-        `<span class="confetti-scrap" style="left:${left}%;width:${size}px;height:${Math.round(
-          size * 1.35
-        )}px;background:${color};animation-delay:-${delay}s;animation-duration:${dur}s;--start-rot:${rot}deg;"></span>`
+        `<span class="confetti-scrap ${shape}" style="left:${left}%;width:${size}px;height:${size}px;background:${color};animation-delay:-${delay}s;animation-duration:${dur}s;--start-rot:${rot}deg;"></span>`
       );
     }
     layer.innerHTML = pieces.join('');
@@ -919,32 +920,30 @@
       room.poochCount >= 1 &&
       closedCount >= 2;
 
-    const cardsToShow = iAmHiding
-      ? [
-          { action: 'swapHand', infoKey: 'swapHand', qty: myCards.swapHand || 0, enabled: canSwap },
-          { action: 'dizzy', infoKey: 'dizzy', qty: myCards.dizzy || 0, enabled: canDizzy },
-          { action: 'timeCut', infoKey: 'timeCut', qty: myCards.timeCut || 0, enabled: canTime },
-          { action: 'double', infoKey: 'double_holder', qty: myCards.double || 0, enabled: canDouble },
-        ]
-      : [
-          { action: 'burnPooch', infoKey: 'burnPooch', qty: myCards.burnPooch || 0, enabled: canBurn },
-          { action: 'cutHand', infoKey: 'cutHand', qty: myCards.cutHand || 0, enabled: canCut },
-          { action: 'eagleEye', infoKey: 'eagleEye', qty: myCards.eagleEye || 0, enabled: canEagle },
-          { action: 'timeCut', infoKey: 'timeCut', qty: myCards.timeCut || 0, enabled: canTime },
-          { action: 'double', infoKey: 'double_guesser', qty: myCards.double || 0, enabled: canDouble },
-        ];
+    const canDefuseNow = !!(room.pendingCard && room.pendingCard.byTeam !== me.team && (myCards.defuse || 0) > 0);
 
-    // Only show cards that can ACTUALLY be played right now (hide unplayable / empty cards!)
-    const playableCards = cardsToShow.filter((c) => c.qty > 0 && c.enabled);
-    if (playableCards.length === 0) {
+    // Show the EXACT SAME 3 dealt cards that the player received at match start!
+    // Playable right now = full vivid color; not playable in this phase = grayscale (exact Figma design!)
+    const allOwnedCards = [
+      { action: 'burnPooch', infoKey: 'burnPooch', qty: myCards.burnPooch || 0, enabled: canBurn },
+      { action: 'cutHand', infoKey: 'cutHand', qty: myCards.cutHand || 0, enabled: canCut },
+      { action: 'eagleEye', infoKey: 'eagleEye', qty: myCards.eagleEye || 0, enabled: canEagle },
+      { action: 'swapHand', infoKey: 'swapHand', qty: myCards.swapHand || 0, enabled: canSwap },
+      { action: 'dizzy', infoKey: 'dizzy', qty: myCards.dizzy || 0, enabled: canDizzy },
+      { action: 'timeCut', infoKey: 'timeCut', qty: myCards.timeCut || 0, enabled: canTime },
+      { action: 'double', infoKey: iAmHiding ? 'double_holder' : 'double_guesser', qty: myCards.double || 0, enabled: canDouble },
+      { action: 'defuse', infoKey: 'defuse', qty: myCards.defuse || 0, enabled: canDefuseNow },
+    ].filter((c) => c.qty > 0);
+
+    if (allOwnedCards.length === 0) {
       dock.innerHTML = '';
       return;
     }
 
-    dock.innerHTML = playableCards
+    dock.innerHTML = allOwnedCards
       .map((c) => {
         const meta = CARD_CATALOG[c.infoKey];
-        return `<button type="button" class="dock-card-btn" data-action="${c.action}" data-info="${c.infoKey}" data-enabled="1" title="${meta.title}">
+        return `<button type="button" class="dock-card-btn ${c.enabled ? '' : 'card-wait-phase'}" data-action="${c.action}" data-info="${c.infoKey}" data-enabled="${c.enabled ? '1' : '0'}" title="${meta.title}">
           <img src="${meta.img}" alt="${meta.title}" />
           <span class="dock-card-qty">${c.qty}</span>
         </button>`;
@@ -1000,12 +999,20 @@
           didLongPress = false;
           return;
         }
-        // Short tap: play immediately if playable, otherwise show guide!
+        // Short tap: play immediately if playable, otherwise show clear torn-paper notice!
         if (isPlayable) {
           if (window.TGApp) window.TGApp.haptic('light');
-          send({ type: 'use_card', card: action });
+          if (action === 'defuse') {
+            send({ type: 'defuse_card' });
+          } else {
+            send({ type: 'use_card', card: action });
+          }
         } else {
-          openCardInfo();
+          if (action === 'defuse') {
+            showTableNotice('تا حریف کارتی بازی نکنه، خنثی‌ساز به کار نمیاد!', false, 3000);
+          } else {
+            openCardInfo();
+          }
         }
       });
     });

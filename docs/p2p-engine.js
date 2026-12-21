@@ -89,25 +89,27 @@
     if (!enabled) {
       return { A: createEmptyCards(), B: createEmptyCards() };
     }
+    // Every card in each slot has its own distinct authentic artwork so the 3 dealt cards ALWAYS match 1:1 on the table!
     const offensePool = ['burnPooch', 'cutHand', 'eagleEye'];
     const defensePool = ['swapHand', 'dizzy', 'timeCut'];
     const tacticalPool = ['double', 'defuse'];
 
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const pickCounter = (arr, oppPick) => {
-      // 65% chance to give a distinct complementary card, 35% mirror match
       const others = arr.filter((x) => x !== oppPick);
       return others.length > 0 && Math.random() < 0.65 ? pick(others) : oppPick;
     };
 
-    const aOff = pick(offensePool);
-    const aDef = pick(defensePool);
+    // Prefer distinct card art (avoid eagleEye + double both using card-separ in the same hand!)
     const aTac = pick(tacticalPool);
+    const aOffPool = aTac === 'double' ? ['burnPooch', 'cutHand'] : offensePool;
+    const aOff = pick(aOffPool);
+    const aDef = pick(defensePool);
 
-    const bOff = pickCounter(offensePool, aOff);
-    const bDef = pickCounter(defensePool, aDef);
-    // Smart tactical counter: if A has Double (2x), give B high chance of Defuse or Double!
     const bTac = aTac === 'double' ? (Math.random() < 0.6 ? 'defuse' : 'double') : pick(tacticalPool);
+    const bOffPool = bTac === 'double' ? ['burnPooch', 'cutHand'] : offensePool;
+    const bOff = pickCounter(bOffPool, aOff);
+    const bDef = pickCounter(defensePool, aDef);
 
     const A = createEmptyCards();
     const B = createEmptyCards();
