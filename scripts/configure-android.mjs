@@ -129,25 +129,24 @@ if (fs.existsSync(buildGradlePath)) {
   fs.writeFileSync(buildGradlePath, gradle, 'utf8');
 }
 
-// 3. Patch MainActivity.java: immersive sticky landscape fullscreen, Supercell-style silent OTA live updater (no APK reinstall!), + APK fallback
+// 3. Patch MainActivity.java + AppOtaUpdaterPlugin.java (Official CapacitorPlugin registered BEFORE super.onCreate so it is 100% available on line 1 of index.html!)
+const otaPluginPath = path.join(path.dirname(mainActivityPath), 'AppOtaUpdaterPlugin.java');
 if (fs.existsSync(mainActivityPath)) {
-  const mainActivitySource = `package com.golyapooch.online;
+  const otaPluginSource = `package com.golyapooch.online;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.provider.Settings;
-import android.view.View;
-import android.view.WindowManager;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
 import androidx.core.content.FileProvider;
-import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -158,13 +157,283 @@ import java.net.URL;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-public class MainActivity extends BridgeActivity {
-    private static final String OTA_PREFS = "gyp_ota_prefs";
-    private static final String KEY_OTA_DIR = "active_ota_dir";
-    private static final String KEY_OTA_VER = "active_ota_ver";
+@CapacitorPlugin(name = "AppOtaUpdater")
+public class AppOtaUpdaterPlugin extends Plugin {
+    public static final String OTA_PREFS = "gyp_ota_prefs";
+    public static final String KEY_OTA_DIR = "active_ota_dir";
+    public static final String KEY_OTA_VER = "active_ota_ver";
 
+    private int getNativeVersionCode() {
+        try {
+            PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                return (int) pi.getLongVersionCode();
+            }
+            return pi.versionCode;
+        } catch (Exception e) {
+            return 1;
+        }
+    }
+
+    private void emitProgress(int pct, String msg) {
+        JSObject ret = new JSObject();
+        ret.put("pct", pct);
+        ret.put("msg", msg);
+        notifyListeners("otaProgress", ret);
+    }
+
+    private void emitError(String msg) {
+        JSObject ret = new JSObject();
+        ret.put("msg", msg);
+        notifyListeners("otaError", ret);
+    }
+
+    private HttpURLConnection openFollowingRedirects(String urlStr) throws Exception {
+        String current = urlStr;
+        for (int i = 0; i < 8; i++) {
+            HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(35000);
+            conn.setRequestProperty("User-Agent", "GolYaPoochAndroid/1.7");
+            conn.connect();
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_PERM || code == HttpURLConnection.HTTP_MOVED_TEMP
+                    || code == HttpURLConnection.HTTP_SEE_OTHER || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null) throw new Exception("Empty redirect");
+                current = new URL(new URL(current), loc).toString();
+                continue;
+            }
+            if (code >= 400) {
+                conn.disconnect();
+                throw new Exception("HTTP " + code);
+            }
+            return conn;
+        }
+        throw new Exception("Too many redirects");
+    }
+
+    private void deleteRecursive(File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null) {
+                for (File c : children) deleteRecursive(c);
+            }
+        }
+        f.delete();
+    }
+
+    @PluginMethod
+    public void getInstalledVersion(PluginCall call) {
+        SharedPreferences prefs = getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE);
+        int nativeVer = getNativeVersionCode();
+        int savedVer = prefs.getInt(KEY_OTA_VER, 0);
+        String savedDir = prefs.getString(KEY_OTA_DIR, null);
+        int effective = nativeVer;
+        if (savedDir != null && new File(savedDir, "index.html").exists()) {
+            effective = Math.max(savedVer, nativeVer);
+        }
+        JSObject ret = new JSObject();
+        ret.put("nativeVersionCode", nativeVer);
+        ret.put("effectiveVersionCode", effective);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void downloadAndApplyOta(PluginCall call) {
+        final String zipUrl = call.getString("zipUrl", "");
+        final int targetVersion = call.getInt("targetVersion", 0);
+        if (zipUrl == null || zipUrl.isEmpty() || targetVersion <= 0) {
+            call.reject("Invalid OTA parameters");
+            return;
+        }
+        call.resolve();
+
+        new Thread(() -> {
+            File zipFile = new File(getContext().getCacheDir(), "ota-bundle-" + targetVersion + ".zip");
+            File targetDir = new File(getContext().getFilesDir(), "ota_v" + targetVersion);
+            try {
+                emitProgress(6, "در حال اتصال به سرور بروزرسانی...");
+                if (zipFile.exists()) zipFile.delete();
+
+                HttpURLConnection conn = openFollowingRedirects(zipUrl);
+                int total = conn.getContentLength();
+                InputStream in = conn.getInputStream();
+                FileOutputStream out = new FileOutputStream(zipFile);
+                byte[] buf = new byte[16384];
+                long downloaded = 0;
+                int len;
+                int lastPct = 6;
+
+                while ((len = in.read(buf)) != -1) {
+                    out.write(buf, 0, len);
+                    downloaded += len;
+                    if (total > 0) {
+                        int pct = 6 + (int) ((downloaded * 74L) / total);
+                        if (pct > lastPct) {
+                            lastPct = pct;
+                            emitProgress(pct, "در حال دریافت بروزرسانی...");
+                        }
+                    }
+                }
+                out.flush();
+                out.close();
+                in.close();
+                conn.disconnect();
+
+                emitProgress(84, "در حال اعمال نسخه جدید...");
+                deleteRecursive(targetDir);
+                targetDir.mkdirs();
+
+                String canonicalTarget = targetDir.getCanonicalPath() + File.separator;
+                try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(zipFile)))) {
+                    ZipEntry entry;
+                    while ((entry = zis.getNextEntry()) != null) {
+                        File outF = new File(targetDir, entry.getName());
+                        String canonicalOut = outF.getCanonicalPath();
+                        if (!canonicalOut.startsWith(canonicalTarget)) continue;
+                        if (entry.isDirectory()) {
+                            outF.mkdirs();
+                        } else {
+                            File parent = outF.getParentFile();
+                            if (parent != null && !parent.exists()) parent.mkdirs();
+                            try (FileOutputStream fos = new FileOutputStream(outF)) {
+                                int r;
+                                while ((r = zis.read(buf)) != -1) fos.write(buf, 0, r);
+                            }
+                        }
+                        zis.closeEntry();
+                    }
+                }
+                zipFile.delete();
+
+                if (!new File(targetDir, "index.html").exists()) {
+                    deleteRecursive(targetDir);
+                    emitError("فایل بروزرسانی ناقص بود");
+                    return;
+                }
+
+                File[] files = getContext().getFilesDir().listFiles();
+                if (files != null) {
+                    for (File f : files) {
+                        if (f.isDirectory() && f.getName().startsWith("ota_v") && !f.getName().equals("ota_v" + targetVersion)) {
+                            deleteRecursive(f);
+                        }
+                    }
+                }
+
+                getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_OTA_DIR, targetDir.getAbsolutePath())
+                    .putInt(KEY_OTA_VER, targetVersion)
+                    .apply();
+
+                emitProgress(100, "بروزرسانی انجام شد! در حال ورود...");
+
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        getBridge().setServerBasePath(targetDir.getAbsolutePath());
+                    } catch (Exception ex) {
+                        emitError("خطا در بارگذاری نسخه جدید");
+                    }
+                });
+            } catch (Exception e) {
+                if (zipFile.exists()) zipFile.delete();
+                emitError("خطا در دریافت بروزرسانی (" + e.getMessage() + ")");
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void downloadAndInstallApk(PluginCall call) {
+        final String apkUrl = call.getString("apkUrl", "");
+        if (apkUrl == null || apkUrl.isEmpty()) {
+            call.reject("Invalid APK URL");
+            return;
+        }
+        call.resolve();
+
+        new Thread(() -> {
+            try {
+                emitProgress(5, "در حال اتصال برای دانلود نسخه جدید...");
+                File outFile = new File(getContext().getCacheDir(), "gol-ya-pooch-update.apk");
+                if (outFile.exists()) outFile.delete();
+
+                HttpURLConnection conn = openFollowingRedirects(apkUrl);
+                int total = conn.getContentLength();
+                InputStream in = conn.getInputStream();
+                FileOutputStream out = new FileOutputStream(outFile);
+                byte[] buffer = new byte[16384];
+                long downloaded = 0;
+                int len;
+                int lastPct = 5;
+
+                while ((len = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, len);
+                    downloaded += len;
+                    if (total > 0) {
+                        int pct = (int) ((downloaded * 100L) / total);
+                        if (pct > lastPct) {
+                            lastPct = pct;
+                            emitProgress(pct, "در حال دانلود فایل نصب...");
+                        }
+                    }
+                }
+                out.flush();
+                out.close();
+                in.close();
+                conn.disconnect();
+
+                emitProgress(100, "دانلود کامل شد! در حال باز کردن نصاب...");
+
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getContext().getPackageManager().canRequestPackageInstalls()) {
+                            Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName()));
+                            permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            getContext().startActivity(permIntent);
+                            emitProgress(100, "اجازه نصب را فعال کن و دوباره روی بروزرسانی بزن");
+                            return;
+                        }
+                        Uri apkUri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", outFile);
+                        Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                        installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                        installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getContext().startActivity(installIntent);
+                    } catch (Exception ex) {
+                        emitError("خطا در باز کردن نصاب اندروید");
+                    }
+                });
+            } catch (Exception e) {
+                emitError("خطا در دانلود فایل آپدیت");
+            }
+        }).start();
+    }
+}
+`;
+  fs.writeFileSync(otaPluginPath, otaPluginSource, 'utf8');
+
+  const mainActivitySource = `package com.golyapooch.online;
+
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.WebSettings;
+import com.getcapacitor.BridgeActivity;
+import java.io.File;
+
+public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Register Capacitor OTA plugin BEFORE super.onCreate so it is 100% ready before index.html runs!
+        registerPlugin(AppOtaUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -174,6 +443,7 @@ public class MainActivity extends BridgeActivity {
             getWindow().setAttributes(lp);
         }
         enableImmersiveFullscreen();
+        applySavedOtaIfNewer();
     }
 
     private int getNativeVersionCode() {
@@ -188,28 +458,25 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void applySavedOtaIfNewer() {
+        if (this.bridge == null) return;
+        SharedPreferences prefs = getSharedPreferences(AppOtaUpdaterPlugin.OTA_PREFS, MODE_PRIVATE);
+        int savedVer = prefs.getInt(AppOtaUpdaterPlugin.KEY_OTA_VER, 0);
+        String savedDir = prefs.getString(AppOtaUpdaterPlugin.KEY_OTA_DIR, null);
+        if (savedVer > getNativeVersionCode() && savedDir != null && new File(savedDir, "index.html").exists()) {
+            String currentBase = this.bridge.getServerBasePath();
+            if (!savedDir.equals(currentBase)) {
+                this.bridge.setServerBasePath(savedDir);
+            }
+        }
+    }
+
     @Override
     public void onStart() {
         super.onStart();
         if (this.bridge != null && this.bridge.getWebView() != null) {
-            WebView wv = this.bridge.getWebView();
-            WebSettings settings = wv.getSettings();
+            WebSettings settings = this.bridge.getWebView().getSettings();
             settings.setMediaPlaybackRequiresUserGesture(false);
-            wv.addJavascriptInterface(new InAppUpdaterBridge(), "AndroidNativeUpdater");
-
-            // Boot straight into downloaded Supercell-style OTA bundle if newer than installed APK!
-            SharedPreferences prefs = getSharedPreferences(OTA_PREFS, MODE_PRIVATE);
-            int savedVer = prefs.getInt(KEY_OTA_VER, 0);
-            String savedDir = prefs.getString(KEY_OTA_DIR, null);
-            if (savedVer > getNativeVersionCode() && savedDir != null) {
-                File idx = new File(savedDir, "index.html");
-                if (idx.exists()) {
-                    String currentBase = this.bridge.getServerBasePath();
-                    if (!savedDir.equals(currentBase)) {
-                        this.bridge.setServerBasePath(savedDir);
-                    }
-                }
-            }
         }
     }
 
@@ -232,229 +499,10 @@ public class MainActivity extends BridgeActivity {
                 | View.SYSTEM_UI_FLAG_FULLSCREEN
         );
     }
-
-    private void notifyJs(final String js) {
-        runOnUiThread(() -> {
-            if (bridge != null && bridge.getWebView() != null) {
-                bridge.getWebView().evaluateJavascript(js, null);
-            }
-        });
-    }
-
-    private HttpURLConnection openFollowingRedirects(String urlStr) throws Exception {
-        String current = urlStr;
-        for (int i = 0; i < 6; i++) {
-            HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
-            conn.setInstanceFollowRedirects(false);
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(30000);
-            conn.connect();
-            int code = conn.getResponseCode();
-            if (code == HttpURLConnection.HTTP_MOVED_PERM || code == HttpURLConnection.HTTP_MOVED_TEMP
-                    || code == HttpURLConnection.HTTP_SEE_OTHER || code == 307 || code == 308) {
-                String loc = conn.getHeaderField("Location");
-                conn.disconnect();
-                if (loc == null) throw new Exception("Empty redirect");
-                current = new URL(new URL(current), loc).toString();
-                continue;
-            }
-            return conn;
-        }
-        throw new Exception("Too many redirects");
-    }
-
-    private void deleteRecursive(File f) {
-        if (f == null || !f.exists()) return;
-        if (f.isDirectory()) {
-            File[] children = f.listFiles();
-            if (children != null) {
-                for (File c : children) deleteRecursive(c);
-            }
-        }
-        f.delete();
-    }
-
-    public class InAppUpdaterBridge {
-        @JavascriptInterface
-        public int getInstalledOtaVersion() {
-            SharedPreferences prefs = getSharedPreferences(OTA_PREFS, MODE_PRIVATE);
-            int savedVer = prefs.getInt(KEY_OTA_VER, 0);
-            String savedDir = prefs.getString(KEY_OTA_DIR, null);
-            if (savedDir != null && new File(savedDir, "index.html").exists()) {
-                return Math.max(savedVer, getNativeVersionCode());
-            }
-            return getNativeVersionCode();
-        }
-
-        // SUPERCELL-STYLE SILENT IN-APP OTA UPDATE (Downloads, extracts & hot-reloads with ZERO Android Install screen!)
-        @JavascriptInterface
-        public void downloadAndApplyOta(final String zipUrl, final int targetVersion) {
-            new Thread(() -> {
-                File zipFile = new File(getCacheDir(), "ota-bundle-" + targetVersion + ".zip");
-                File targetDir = new File(getFilesDir(), "ota_v" + targetVersion);
-                try {
-                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(6, 'در حال دریافت فایل‌های نسخه جدید...')");
-                    if (zipFile.exists()) zipFile.delete();
-
-                    HttpURLConnection conn = openFollowingRedirects(zipUrl);
-                    int total = conn.getContentLength();
-                    InputStream in = conn.getInputStream();
-                    FileOutputStream out = new FileOutputStream(zipFile);
-                    byte[] buf = new byte[16384];
-                    long downloaded = 0;
-                    int len;
-                    int lastPct = 6;
-
-                    while ((len = in.read(buf)) != -1) {
-                        out.write(buf, 0, len);
-                        downloaded += len;
-                        if (total > 0) {
-                            int pct = 6 + (int) ((downloaded * 74L) / total);
-                            if (pct > lastPct) {
-                                lastPct = pct;
-                                notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(" + pct + ", 'در حال دریافت بروزرسانی...')");
-                            }
-                        }
-                    }
-                    out.flush();
-                    out.close();
-                    in.close();
-                    conn.disconnect();
-
-                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(84, 'در حال اعمال تغییرات...')");
-                    deleteRecursive(targetDir);
-                    targetDir.mkdirs();
-
-                    String canonicalTarget = targetDir.getCanonicalPath() + File.separator;
-                    try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(zipFile)))) {
-                        ZipEntry entry;
-                        while ((entry = zis.getNextEntry()) != null) {
-                            File outF = new File(targetDir, entry.getName());
-                            String canonicalOut = outF.getCanonicalPath();
-                            if (!canonicalOut.startsWith(canonicalTarget)) {
-                                continue;
-                            }
-                            if (entry.isDirectory()) {
-                                outF.mkdirs();
-                            } else {
-                                File parent = outF.getParentFile();
-                                if (parent != null && !parent.exists()) parent.mkdirs();
-                                try (FileOutputStream fos = new FileOutputStream(outF)) {
-                                    int r;
-                                    while ((r = zis.read(buf)) != -1) {
-                                        fos.write(buf, 0, r);
-                                    }
-                                }
-                            }
-                            zis.closeEntry();
-                        }
-                    }
-                    zipFile.delete();
-
-                    if (!new File(targetDir, "index.html").exists()) {
-                        deleteRecursive(targetDir);
-                        notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('بسته بروزرسانی ناقص بود')");
-                        return;
-                    }
-
-                    // Clean old OTA bundles to save phone storage
-                    File[] files = getFilesDir().listFiles();
-                    if (files != null) {
-                        for (File f : files) {
-                            if (f.isDirectory() && f.getName().startsWith("ota_v") && !f.getName().equals("ota_v" + targetVersion)) {
-                                deleteRecursive(f);
-                            }
-                        }
-                    }
-
-                    getSharedPreferences(OTA_PREFS, MODE_PRIVATE)
-                        .edit()
-                        .putString(KEY_OTA_DIR, targetDir.getAbsolutePath())
-                        .putInt(KEY_OTA_VER, targetVersion)
-                        .apply();
-
-                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(100, 'بروزرسانی کامل شد! در حال ورود...')");
-
-                    runOnUiThread(() -> {
-                        try {
-                            if (bridge != null) {
-                                bridge.setServerBasePath(targetDir.getAbsolutePath());
-                            }
-                        } catch (Exception ex) {
-                            notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('خطا در بارگذاری نسخه جدید')");
-                        }
-                    });
-                } catch (Exception e) {
-                    if (zipFile.exists()) zipFile.delete();
-                    notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('خطا در دریافت بروزرسانی')");
-                }
-            }).start();
-        }
-
-        // Fallback APK installer (only used when native Android code itself changes)
-        @JavascriptInterface
-        public void downloadAndInstall(final String apkUrl) {
-            new Thread(() -> {
-                try {
-                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(5, 'در حال اتصال به سرور...')");
-                    File outFile = new File(getCacheDir(), "gol-ya-pooch-update.apk");
-                    if (outFile.exists()) outFile.delete();
-
-                    HttpURLConnection conn = openFollowingRedirects(apkUrl);
-                    int total = conn.getContentLength();
-                    InputStream in = conn.getInputStream();
-                    FileOutputStream out = new FileOutputStream(outFile);
-                    byte[] buffer = new byte[16384];
-                    long downloaded = 0;
-                    int len;
-                    int lastPct = 5;
-
-                    while ((len = in.read(buffer)) != -1) {
-                        out.write(buffer, 0, len);
-                        downloaded += len;
-                        if (total > 0) {
-                            int pct = (int) ((downloaded * 100L) / total);
-                            if (pct > lastPct) {
-                                lastPct = pct;
-                                notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(" + pct + ", 'در حال دانلود نسخه جدید...')");
-                            }
-                        }
-                    }
-                    out.flush();
-                    out.close();
-                    in.close();
-                    conn.disconnect();
-
-                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(100, 'دانلود کامل شد! در حال نصب...')");
-
-                    runOnUiThread(() -> {
-                        try {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
-                                Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
-                                permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                startActivity(permIntent);
-                                notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(100, 'اجازه نصب را فعال کن و دوباره روی بروزرسانی بزن')");
-                                return;
-                            }
-                            Uri apkUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", outFile);
-                            Intent installIntent = new Intent(Intent.ACTION_VIEW);
-                            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-                            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(installIntent);
-                        } catch (Exception ex) {
-                            notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('خطا در باز کردن نصاب اندروید')");
-                        }
-                    });
-                } catch (Exception e) {
-                    notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('خطا در دانلود فایل آپدیت')");
-                }
-            }).start();
-        }
-    }
 }
 `;
   fs.writeFileSync(mainActivityPath, mainActivitySource, 'utf8');
-  console.log('Patched MainActivity.java (Supercell-style silent OTA updater + immersive fullscreen)');
+  console.log('Patched MainActivity.java + AppOtaUpdaterPlugin.java (Official Capacitor OTA Plugin)');
 }
 
 // 3b. Ensure file_paths.xml allows FileProvider to serve cache/ update APK

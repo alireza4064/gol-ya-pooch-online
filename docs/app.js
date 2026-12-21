@@ -1907,23 +1907,21 @@
     if ($('btn-update-now')) {
       $('btn-update-now').addEventListener('click', () => {
         window.SFX.click();
-        if (!activeUpdateNeedsApk && window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndApplyOta === 'function' && activeUpdateVersionCode > 0) {
+        if (window.AppUpdater && typeof window.AppUpdater.startUpdate === 'function') {
           if ($('update-progress-wrap')) $('update-progress-wrap').classList.remove('hidden');
           if ($('update-progress-bar')) $('update-progress-bar').style.width = '6%';
           if ($('update-progress-text')) $('update-progress-text').textContent = 'در حال دریافت بروزرسانی...';
           $('btn-update-now').disabled = true;
           if ($('btn-update-later')) $('btn-update-later').disabled = true;
-          window.AndroidNativeUpdater.downloadAndApplyOta(activeUpdateOtaUrl, activeUpdateVersionCode);
-        } else if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
-          if ($('update-progress-wrap')) $('update-progress-wrap').classList.remove('hidden');
-          if ($('update-progress-bar')) $('update-progress-bar').style.width = '5%';
-          if ($('update-progress-text')) $('update-progress-text').textContent = 'در حال اتصال برای دانلود...';
-          $('btn-update-now').disabled = true;
-          if ($('btn-update-later')) $('btn-update-later').disabled = true;
-          window.AndroidNativeUpdater.downloadAndInstall(activeUpdateApkUrl);
-        } else {
-          window.open(activeUpdateApkUrl, '_blank', 'noopener');
+          const started = window.AppUpdater.startUpdate({
+            requiresNativeApk: activeUpdateNeedsApk,
+            otaUrl: activeUpdateOtaUrl,
+            apkUrl: activeUpdateApkUrl,
+            latestVersionCode: activeUpdateVersionCode,
+          });
+          if (started) return;
         }
+        window.open(activeUpdateApkUrl, '_blank', 'noopener');
       });
     }
     if ($('btn-update-later')) {
@@ -2214,14 +2212,11 @@
       };
     }
 
-    // Supercell-style: silently download & apply OTA update inside loading screen (NO Android install prompt!)
+    // Supercell-style: silently download & apply OTA update inside loading screen via official Capacitor plugin!
     if (!updateCheckDone) {
       window.AppUpdater.checkForLoadingUpdate().then((info) => {
         updateCheckDone = true;
-        if (!info || !info.hasUpdate || !window.AndroidNativeUpdater) return;
-        const canSilentOta = !info.requiresNativeApk && typeof window.AndroidNativeUpdater.downloadAndApplyOta === 'function';
-        const canApkFallback = typeof window.AndroidNativeUpdater.downloadAndInstall === 'function';
-        if (!canSilentOta && !canApkFallback) return;
+        if (!info || !info.hasUpdate || !window.AppUpdater || typeof window.AppUpdater.startUpdate !== 'function') return;
 
         pausedForUpdate = true;
         barFill.style.width = '8%';
@@ -2238,10 +2233,9 @@
           if (skipBtn) skipBtn.classList.remove('hidden');
         };
 
-        if (canSilentOta) {
-          window.AndroidNativeUpdater.downloadAndApplyOta(info.otaUrl, info.latestVersionCode);
-        } else {
-          window.AndroidNativeUpdater.downloadAndInstall(info.apkUrl);
+        const started = window.AppUpdater.startUpdate(info);
+        if (!started) {
+          pausedForUpdate = false;
         }
       });
     }

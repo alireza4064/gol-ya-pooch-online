@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 28,
-  "latestVersionName": "1.6.2",
+  "latestVersionCode": 29,
+  "latestVersionName": "1.7.0",
   "minSupportedVersionCode": 1,
-  "minNativeVersionCode": 16,
+  "minNativeVersionCode": 29,
   "forceUpdate": false,
   "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "اصلاح کامل ترتیب لایه‌های z-index (دست‌ها زیرین‌ترین، بعد نوار قرمز/سبز، بعد تعداد پوچز و آواتارها و بقیه المان‌ها روی همه)، تنظیم دقیق اندازه دست‌ها برای عدم برخورد با تایمر وسط، و نمایش آواتار ربات"
+  "notes": "رفع باگ زمان‌بندی پلاگین نیتیو آپدیت خودکار OTA (تبدیل به پلاگین رسمی Capacitor ثبت‌شده پیش از لود صفحه)"
 }

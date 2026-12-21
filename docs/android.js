@@ -220,8 +220,22 @@
     });
   }
 
-  function getEffectiveVersionCode() {
+  const OtaPlugin = Plugins.AppOtaUpdater || null;
+  if (OtaPlugin && OtaPlugin.addListener) {
+    OtaPlugin.addListener('otaProgress', (ev) => {
+      if (window.onNativeUpdateProgress) window.onNativeUpdateProgress(ev.pct, ev.msg);
+    });
+    OtaPlugin.addListener('otaError', (ev) => {
+      if (window.onNativeUpdateError) window.onNativeUpdateError(ev.msg);
+    });
+  }
+
+  async function getEffectiveVersionCode() {
     try {
+      if (OtaPlugin && typeof OtaPlugin.getInstalledVersion === 'function') {
+        const res = await OtaPlugin.getInstalledVersion();
+        return Math.max(APP_VERSION_CODE, Number(res && res.effectiveVersionCode ? res.effectiveVersionCode : 0));
+      }
       if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.getInstalledOtaVersion === 'function') {
         return Math.max(APP_VERSION_CODE, Number(window.AndroidNativeUpdater.getInstalledOtaVersion() || 0));
       }
@@ -231,7 +245,7 @@
 
   async function fetchUpdateInfo() {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3800);
+    const t = setTimeout(() => ctrl.abort(), 4500);
     try {
       const res = await fetch(`${VERSION_CHECK_URL}?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
       clearTimeout(t);
@@ -240,7 +254,7 @@
       const latest = Number(data.latestVersionCode || 0);
       const minSup = Number(data.minSupportedVersionCode || 0);
       const minNative = Number(data.minNativeVersionCode || 1);
-      const currentVer = getEffectiveVersionCode();
+      const currentVer = await getEffectiveVersionCode();
       const requiresNativeApk = minNative > APP_VERSION_CODE;
       const isForce = !!data.forceUpdate || minSup > currentVer;
       const hasUpdate = latest > currentVer || isForce || requiresNativeApk;
@@ -260,6 +274,26 @@
     }
   }
 
+  function startOtaOrApkUpdate(info) {
+    if (!info.requiresNativeApk && OtaPlugin && typeof OtaPlugin.downloadAndApplyOta === 'function') {
+      OtaPlugin.downloadAndApplyOta({ zipUrl: info.otaUrl || DEFAULT_OTA_URL, targetVersion: info.latestVersionCode });
+      return true;
+    }
+    if (OtaPlugin && typeof OtaPlugin.downloadAndInstallApk === 'function') {
+      OtaPlugin.downloadAndInstallApk({ apkUrl: info.apkUrl || DEFAULT_APK_URL });
+      return true;
+    }
+    if (!info.requiresNativeApk && window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndApplyOta === 'function') {
+      window.AndroidNativeUpdater.downloadAndApplyOta(info.otaUrl || DEFAULT_OTA_URL, info.latestVersionCode);
+      return true;
+    }
+    if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
+      window.AndroidNativeUpdater.downloadAndInstall(info.apkUrl || DEFAULT_APK_URL);
+      return true;
+    }
+    return false;
+  }
+
   async function checkAppUpdate(manual = false) {
     const info = await fetchUpdateInfo();
     if (info.hasUpdate && window.openComicUpdateModal) {
@@ -273,6 +307,7 @@
     currentVersionCode: APP_VERSION_CODE,
     check: checkAppUpdate,
     checkForLoadingUpdate: fetchUpdateInfo,
+    startUpdate: startOtaOrApkUpdate,
     exitApp: () => {
       if (Plugins.App && Plugins.App.exitApp) Plugins.App.exitApp();
     },
