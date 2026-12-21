@@ -6290,3 +6290,29 @@ body.phase-hiding-confirm #action-bar {
     width: auto !important;
   }
 }
+
+/* ==================== v1.6.0 HANDS EMERGE CLEANLY FROM UNDER TOP RED & BOTTOM SAGE WAVES (NEVER OVER AVATAR!) ==================== */
+.table-top-wave,
+.table-bottom-wave {
+  z-index: 10 !important;
+}
+#hands-top {
+  z-index: 7 !important;
+  top: 10px !important;
+}
+#hands-bottom {
+  z-index: 7 !important;
+  bottom: 14px !important;
+}
+#hands-top .hand-slot.selected-hand,
+#hands-bottom .hand-slot.selected-hand {
+  z-index: 25 !important;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #hands-top {
+    top: 8px !important;
+  }
+  #hands-bottom {
+    bottom: 10px !important;
+  }
+}
