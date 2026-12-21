@@ -421,7 +421,9 @@
       hideConfirmOpen = false;
       if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
       if (room.phase === 'HIDING' && (lastPhase === 'LOBBY' || lastPhase === 'ROUND_RESULT' || !lastPhase)) {
-        if (lastPhase === 'LOBBY') {
+        if (room.isShahGolRound) {
+          window.SFX.shahGol();
+        } else if (lastPhase === 'LOBBY') {
           window.SFX.matchFound();
         }
         if (room.round === 1 && room.settings.enableCards && cardDealShownForRoom !== room.code) {
@@ -2222,12 +2224,20 @@
     let updateCheckDone = !(window.AppUpdater && typeof window.AppUpdater.checkForLoadingUpdate === 'function');
     let pausedForUpdate = false;
     const startTime = Date.now();
-    const minDuration = 1900;
+    const minDuration = 2200;
+
+    // Start Mehran Modiri "Shah-Gol" traditional Persian loading music!
+    if (window.SFX && typeof window.SFX.startLoadingTheme === 'function') {
+      window.SFX.startLoadingTheme();
+    }
 
     function finishLoading() {
       if (finished) return;
       finished = true;
       barFill.style.width = '100%';
+      if (window.SFX && typeof window.SFX.stopLoadingTheme === 'function') {
+        window.SFX.stopLoadingTheme(1.1);
+      }
       setTimeout(() => {
         screenEl.classList.add('fade-out');
         setTimeout(() => screenEl.remove(), 480);

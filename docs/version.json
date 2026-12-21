@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 36,
-  "latestVersionName": "1.7.7",
+  "latestVersionCode": 37,
+  "latestVersionName": "1.7.8",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "موتور صوتی جدید با افکت‌های اختصاصی الهام‌گرفته از بازی‌های معروف (Clash Royale، Brawl Stars، Hearthstone، Mario و Chess.com) برای تمام کارت‌ها، دست‌ها، ملخ، تایمر و برد و باخت نهایی"
+  "notes": "موسیقی سنتی ایرانی (سنتور، تار، تمبک، دف و نی در دستگاه همایون مشابه شوی شاه‌گل مهران مدیری) برای صفحه لودینگ و راند شاه‌گل + ارتقای حرفه‌ای تمام افکت‌های صوتی با کمپرسور و ریورب استودیویی"
 }
