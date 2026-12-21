@@ -214,6 +214,13 @@
     ['view-home', 'view-main', 'view-mode', 'view-room'].forEach((id) => {
       $(id).classList.toggle('active', id === viewId);
     });
+    if (window.SFX) {
+      if (viewId === 'view-room') {
+        if (typeof window.SFX.stopLoadingTheme === 'function') window.SFX.stopLoadingTheme(0.8);
+      } else {
+        if (typeof window.SFX.startLoadingTheme === 'function') window.SFX.startLoadingTheme();
+      }
+    }
   }
 
   function showToast(text, isError = false) {
@@ -2235,9 +2242,6 @@
       if (finished) return;
       finished = true;
       barFill.style.width = '100%';
-      if (window.SFX && typeof window.SFX.stopLoadingTheme === 'function') {
-        window.SFX.stopLoadingTheme(1.1);
-      }
       setTimeout(() => {
         screenEl.classList.add('fade-out');
         setTimeout(() => screenEl.remove(), 480);
