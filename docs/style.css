@@ -5570,11 +5570,13 @@ body.in-search .stage,
   height: 100%;
   display: block;
 }
-.flat-mode-card-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
+.flat-mode-card-img,
+.mode-comic-card .flat-mode-card-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border-bottom: none !important;
+  display: block !important;
 }
 .flat-mode-card-title {
   position: absolute;
