@@ -27,6 +27,7 @@ if (fs.existsSync(manifestPath)) {
     '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
     '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
     '<uses-permission android:name="android.permission.VIBRATE" />',
+    '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
     '<uses-feature android:name="android.hardware.microphone" android:required="false" />',
   ];
 
@@ -128,17 +129,28 @@ if (fs.existsSync(buildGradlePath)) {
   fs.writeFileSync(buildGradlePath, gradle, 'utf8');
 }
 
-// 3. Patch MainActivity.java: immersive sticky landscape fullscreen, keep screen on, WebView audio autoplay
+// 3. Patch MainActivity.java: immersive sticky landscape fullscreen, keep screen on, WebView audio autoplay, and Native In-App APK Downloader + Installer!
 if (fs.existsSync(mainActivityPath)) {
   const mainActivitySource = `package com.golyapooch.online;
 
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
+import android.webkit.WebView;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -158,8 +170,10 @@ public class MainActivity extends BridgeActivity {
     public void onStart() {
         super.onStart();
         if (this.bridge != null && this.bridge.getWebView() != null) {
-            WebSettings settings = this.bridge.getWebView().getSettings();
+            WebView wv = this.bridge.getWebView();
+            WebSettings settings = wv.getSettings();
             settings.setMediaPlaybackRequiresUserGesture(false);
+            wv.addJavascriptInterface(new InAppUpdaterBridge(), "AndroidNativeUpdater");
         }
     }
 
@@ -182,10 +196,95 @@ public class MainActivity extends BridgeActivity {
                 | View.SYSTEM_UI_FLAG_FULLSCREEN
         );
     }
+
+    private void notifyJs(final String js) {
+        runOnUiThread(() -> {
+            if (bridge != null && bridge.getWebView() != null) {
+                bridge.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    public class InAppUpdaterBridge {
+        @JavascriptInterface
+        public void downloadAndInstall(final String apkUrl) {
+            new Thread(() -> {
+                try {
+                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(5, 'در حال اتصال به سرور...')");
+                    File outFile = new File(getCacheDir(), "gol-ya-pooch-update.apk");
+                    if (outFile.exists()) outFile.delete();
+
+                    HttpURLConnection conn = (HttpURLConnection) new URL(apkUrl).openConnection();
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.connect();
+
+                    int total = conn.getContentLength();
+                    InputStream in = conn.getInputStream();
+                    FileOutputStream out = new FileOutputStream(outFile);
+                    byte[] buffer = new byte[16384];
+                    long downloaded = 0;
+                    int len;
+                    int lastPct = 5;
+
+                    while ((len = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, len);
+                        downloaded += len;
+                        if (total > 0) {
+                            int pct = (int) ((downloaded * 100L) / total);
+                            if (pct > lastPct) {
+                                lastPct = pct;
+                                notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(" + pct + ", 'در حال دانلود نسخه جدید...')");
+                            }
+                        }
+                    }
+                    out.flush();
+                    out.close();
+                    in.close();
+                    conn.disconnect();
+
+                    notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(100, 'دانلود کامل شد! در حال نصب...')");
+
+                    runOnUiThread(() -> {
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                                Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                                permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(permIntent);
+                                notifyJs("window.onNativeUpdateProgress && window.onNativeUpdateProgress(100, 'اجازه نصب را فعال کن و دوباره روی بروزرسانی بزن')");
+                                return;
+                            }
+                            Uri apkUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", outFile);
+                            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(installIntent);
+                        } catch (Exception ex) {
+                            notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('خطا در باز کردن نصاب اندروید')");
+                        }
+                    });
+                } catch (Exception e) {
+                    notifyJs("window.onNativeUpdateError && window.onNativeUpdateError('خطا در دانلود فایل آپدیت')");
+                }
+            }).start();
+        }
+    }
 }
 `;
   fs.writeFileSync(mainActivityPath, mainActivitySource, 'utf8');
-  console.log('Patched MainActivity.java (sensorLandscape + immersive sticky fullscreen)');
+  console.log('Patched MainActivity.java (sensorLandscape + immersive fullscreen + Native In-App APK Updater)');
+}
+
+// 3b. Ensure file_paths.xml allows FileProvider to serve cache/ update APK
+const filePathsXml = path.join(root, 'android', 'app', 'src', 'main', 'res', 'xml', 'file_paths.xml');
+if (fs.existsSync(filePathsXml)) {
+  let xml = fs.readFileSync(filePathsXml, 'utf8');
+  if (!xml.includes('<cache-path')) {
+    xml = xml.replace('</paths>', '    <cache-path name="apk_update_cache" path="." />\n</paths>');
+    fs.writeFileSync(filePathsXml, xml, 'utf8');
+    console.log('Patched res/xml/file_paths.xml with <cache-path> for in-app APK install');
+  }
 }
 
 // 4. Stage icon & splash source for @capacitor/assets

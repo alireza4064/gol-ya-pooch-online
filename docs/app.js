@@ -17,12 +17,63 @@
   let lastVoiceSignature = '';
   let lastWasMyTurn = false;
   let lastDizzyNonce = 0;
+  let cardDealShownForRoom = '';
+  let cardDealTimer = null;
+  let poochCelebrateTimer = null;
+  let tableNoticeTimer = null;
+  let pendingBotMode = null;
 
   const $ = (id) => document.getElementById(id);
 
   function toFaNum(val) {
     const fa = '۰۱۲۳۴۵۶۷۸۹';
     return String(val).replace(/[0-9]/g, (d) => fa[Number(d)]);
+  }
+
+  function showTableNotice(text, isUrgent = false, duration = 3200) {
+    const el = $('table-notice-scroll');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden', 'urgent-notice');
+    if (isUrgent) el.classList.add('urgent-notice');
+    if (tableNoticeTimer) clearTimeout(tableNoticeTimer);
+    tableNoticeTimer = setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('urgent-notice');
+    }, duration);
+  }
+
+  function showCardDealOverlay(me) {
+    const el = $('card-deal-overlay');
+    const pair = $('card-deal-pair');
+    if (!el || !pair || !room || !room.settings.enableCards) return;
+    const isHiding = me.team === room.golTeam;
+    const imgs = isHiding
+      ? [
+          { src: './assets/apk/card-zaman.png', alt: 'زمان' },
+          { src: './assets/card-farib.png', alt: 'فریب' },
+        ]
+      : [
+          { src: './assets/card-separ.png', alt: 'سپر بلا' },
+          { src: './assets/card-joft-pooch.png', alt: 'جفت پوچ' },
+        ];
+    pair.innerHTML = imgs
+      .map((c) => `<img src="${c.src}" alt="${c.alt}" class="deal-card-img" />`)
+      .join('');
+    el.classList.remove('hidden');
+    window.SFX.card();
+    if (cardDealTimer) clearTimeout(cardDealTimer);
+    cardDealTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+  }
+
+  function showPoochCelebrateOverlay(count) {
+    const el = $('pooch-celebrate-overlay');
+    const sub = $('pooch-celebrate-sub');
+    if (!el || !sub) return;
+    sub.textContent = `تونستی ${toFaNum(count || 1)} تا از دستا رو پوچ کنی`;
+    el.classList.remove('hidden');
+    if (poochCelebrateTimer) clearTimeout(poochCelebrateTimer);
+    poochCelebrateTimer = setTimeout(() => el.classList.add('hidden'), 1350);
   }
 
   function syncTurnTimerFromDeadline() {
@@ -40,6 +91,14 @@
         if (turnSecondsLeft > 0 && turnSecondsLeft <= 10) {
           window.SFX.tick();
           if (turnSecondsLeft <= 5 && window.TGApp) window.TGApp.haptic('light');
+          const me = getMe();
+          const myTurn =
+            me &&
+            (((room.phase === 'HIDING' || room.phase === 'SWAPPING') && me.team === room.golTeam) ||
+              (room.phase === 'GUESSING' && me.team === room.guessingTeam));
+          if (myTurn && turnSecondsLeft === 10) {
+            showTableNotice('زمانت داره تموم می‌شه! بازی نکنی امتیازت می‌سوزه!', true, 4200);
+          }
         }
       }
     };
@@ -184,7 +243,11 @@
     if (msg.type === 'error') {
       setBusy(false);
       pendingFriendToInvite = null;
-      showToast(msg.message, true);
+      if (room && room.phase !== 'LOBBY') {
+        showTableNotice(msg.message, true, 3200);
+      } else {
+        showToast(msg.message, true);
+      }
       return;
     }
     if (msg.type === 'state') {
@@ -256,7 +319,10 @@
       const evKey = `${room.round}:${room.phase}:${room.lastEvent.kind}:${room.openedHands.length}`;
       if (evKey !== lastEventKey) {
         lastEventKey = evKey;
-        if (room.lastEvent.kind === 'pooch_ok') window.SFX.pooch();
+        if (room.lastEvent.kind === 'pooch_ok') {
+          window.SFX.pooch();
+          showPoochCelebrateOverlay(room.poochCount);
+        }
         if (room.lastEvent.kind === 'card_double') {
           window.SFX.card();
           showPlayedCardPopup('./assets/card-separ.png');
@@ -292,6 +358,7 @@
     }
 
     document.body.classList.toggle('shahgol-mode', !!room.isShahGolRound && room.phase !== 'LOBBY');
+    document.body.classList.toggle('vs-bot-mode', !!room.settings.vsBot);
 
     const isMyTurnNow =
       ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && me.team === room.golTeam) ||
@@ -306,7 +373,12 @@
       selectedGuessHand = null;
       if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
       if (room.phase === 'HIDING' && (lastPhase === 'LOBBY' || lastPhase === 'ROUND_RESULT' || !lastPhase)) {
-        showRoleIntroBanner(me.team === room.golTeam);
+        if (room.round === 1 && room.settings.enableCards && cardDealShownForRoom !== room.code) {
+          cardDealShownForRoom = room.code;
+          showCardDealOverlay(me);
+        } else {
+          showRoleIntroBanner(me.team === room.golTeam);
+        }
       }
       if ((room.phase === 'ROUND_RESULT' || room.phase === 'GAME_OVER') && room.roundResult) {
         if (room.roundResult.isTakzarb) {
@@ -1183,6 +1255,133 @@
     });
 
     let activeModeTab = 'online'; // 'online' | 'bot'
+
+    function buildComicFistGroup(cx, cy, scale, isBot) {
+      if (!isBot) {
+        return `
+          <g transform="translate(${cx},${cy}) scale(${scale})">
+            <!-- Rolled Teal Comic Sleeve -->
+            <path d="M-24,-140 L24,-140 L27,-88 C18,-83 -18,-83 -27,-88 Z" fill="#3f7a6c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M-32,-92 C-12,-85 12,-85 32,-92 L29,-62 C10,-55 -10,-55 -29,-62 Z" fill="#4b8c7c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M-12,-125 L-12,-100 M12,-122 L11,-98" stroke="#18120c" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            <!-- Forearm -->
+            <path d="M-19,-61 L19,-61 L22,-10 L-22,-10 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M-6,-46 L-12,-34 M8,-40 L14,-28" stroke="#18120c" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Clenched Fist + Zigzag Knuckles -->
+            <path d="M-24,-12 L-38,-6 C-45,4 -44,24 -36,36 C-28,44 -14,44 -4,40 L6,42 C18,45 32,42 38,32 C44,20 42,2 34,-8 L22,-12 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.4" stroke-linejoin="round"/>
+            <!-- Thumb tuck -->
+            <path d="M-34,12 C-24,10 -18,16 -20,26 C-22,32 -30,32 -34,26" fill="#e6a973" stroke="#18120c" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- Iconic Zigzag Knuckle Line -->
+            <path d="M-18,16 L-10,25 L-2,15 L7,25 L16,15 L25,24" fill="none" stroke="#18120c" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Motion ticks -->
+            <path d="M-49,8 C-53,16 -53,26 -48,34 M49,6 C53,15 53,25 48,33" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/>
+          </g>`;
+      }
+      // Half-Human / Half-Robot Cyborg Fist (exact same comic ink style!)
+      return `
+        <g transform="translate(${cx},${cy}) scale(${scale})">
+          <!-- Rolled Teal Sleeve (Right half armored cuff) -->
+          <path d="M-24,-140 L0,-140 L0,-86 C-12,-85 -21,-86 -27,-88 Z" fill="#3f7a6c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+          <path d="M0,-140 L24,-140 L27,-88 C21,-86 12,-85 0,-86 Z" fill="#63747c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+          <path d="M-32,-92 C-16,-86 -6,-86 0,-86 L0,-58 C-10,-57 -20,-58 -29,-62 Z" fill="#4b8c7c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+          <path d="M0,-86 C10,-86 20,-88 32,-92 L29,-62 C18,-58 10,-57 0,-58 Z" fill="#7c8f98" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+          <!-- Split Forearm: Left Human Skin / Right Riveted Robot Steel -->
+          <path d="M-19,-61 L0,-61 L0,-10 L-22,-10 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+          <path d="M0,-61 L19,-61 L22,-10 L0,-10 Z" fill="#9fb0b8" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
+          <!-- Piston & Rivets on Robot Arm -->
+          <line x1="9" y1="-56" x2="10" y2="-16" stroke="#47555c" stroke-width="3"/>
+          <circle cx="15" cy="-46" r="2.4" fill="#18120c"/>
+          <circle cx="16" cy="-24" r="2.4" fill="#18120c"/>
+          <!-- Split Cyborg Fist: Left Human / Right Steel Plate -->
+          <path d="M-24,-12 L-38,-6 C-45,4 -44,24 -36,36 C-28,44 -14,44 0,41 L0,-12 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.4" stroke-linejoin="round"/>
+          <path d="M0,-12 L22,-12 L34,-8 C42,2 44,20 38,32 C32,42 18,45 6,42 L0,41 Z" fill="#94a5ae" stroke="#18120c" stroke-width="4.4" stroke-linejoin="round"/>
+          <!-- Center Cyborg Seam Line -->
+          <path d="M0,-60 L0,41" stroke="#18120c" stroke-width="3.6" stroke-dasharray="7 4"/>
+          <!-- Human Thumb -->
+          <path d="M-34,12 C-24,10 -18,16 -20,26 C-22,32 -30,32 -34,26" fill="#e6a973" stroke="#18120c" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Glowing Red Cyber LED + Bolts on Robot Half -->
+          <circle cx="17" cy="4" r="5.5" fill="#d93838" stroke="#18120c" stroke-width="2.6"/>
+          <circle cx="15.5" cy="2.5" r="1.8" fill="#ffcfcf"/>
+          <circle cx="30" cy="14" r="2.3" fill="#18120c"/>
+          <circle cx="28" cy="30" r="2.3" fill="#18120c"/>
+          <!-- Zigzag Knuckles (Left skin, Right metal gear teeth) -->
+          <path d="M-18,16 L-10,25 L-2,15 L7,25 L16,15 L25,24" fill="none" stroke="#18120c" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Electric Cyber Sparks -->
+          <path d="M46,-6 L54,-14 M49,10 L58,10 M46,26 L54,32" stroke="#f4b838" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M-49,8 C-53,16 -53,26 -48,34" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/>
+        </g>`;
+    }
+
+    function buildModeCardSVG(mode, isBot) {
+      const titles = {
+        '1v1': 'یک به یک',
+        '2v2': 'دو به دو',
+        '3v3': 'سه به سه',
+      };
+      const title = titles[mode] || 'یک به یک';
+      const clipId = `mc-${mode}-${isBot ? 'b' : 'o'}`;
+      let fists = '';
+      if (mode === '1v1') {
+        fists = buildComicFistGroup(120, 124, 1.04, isBot);
+      } else if (mode === '2v2') {
+        fists =
+          buildComicFistGroup(74, 128, 0.84, isBot) +
+          buildComicFistGroup(166, 128, 0.84, isBot);
+      } else {
+        fists =
+          buildComicFistGroup(56, 130, 0.68, isBot) +
+          buildComicFistGroup(120, 122, 0.72, isBot) +
+          buildComicFistGroup(184, 130, 0.68, isBot);
+      }
+
+      const bgMain = isBot ? '#8c3b42' : '#9c3c3c';
+      const bgRay = isBot ? '#d9cbb4' : '#e6d8be';
+
+      return `
+        <svg class="mode-card-svg" viewBox="0 0 240 286" xmlns="http://www.w3.org/2000/svg" aria-label="${title}">
+          <defs>
+            <clipPath id="${clipId}">
+              <path d="M16,16 L224,14 L226,204 L14,206 Z"/>
+            </clipPath>
+          </defs>
+          <!-- Outer Hand-Drawn Card Paper -->
+          <path d="M12,12 L228,10 L230,274 L10,276 Z" fill="#f7ebd5" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
+          <!-- Inner Sunburst Art Panel -->
+          <g clip-path="url(#${clipId})">
+            <rect x="10" y="10" width="220" height="200" fill="${bgMain}"/>
+            <g transform="translate(120, 125)" fill="${bgRay}" opacity="0.46">
+              <polygon points="0,0 -22,-155 22,-155"/>
+              <polygon points="0,0 75,-145 125,-115"/>
+              <polygon points="0,0 148,-40 155,15"/>
+              <polygon points="0,0 125,95 75,135"/>
+              <polygon points="0,0 22,150 -22,150"/>
+              <polygon points="0,0 -75,135 -125,95"/>
+              <polygon points="0,0 -155,15 -148,-40"/>
+              <polygon points="0,0 -125,-115 -75,-145"/>
+            </g>
+            ${fists}
+          </g>
+          <!-- Inner Frame Border & Divider -->
+          <path d="M15,15 L225,14 L226,205 L14,206 Z" fill="none" stroke="#18120c" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Iconic Hand-Drawn Corner + Cross-Hairs -->
+          <path d="M6,15 L24,15 M15,5 L15,24 M216,14 L235,14 M225,4 L225,24 M6,274 L22,274 M12,265 L12,282 M218,274 L236,274 M228,264 L228,282" stroke="#18120c" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Bottom Title -->
+          <text x="120" y="247" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="30" font-weight="900" fill="#231f20">${title}</text>
+        </svg>
+      `;
+    }
+
+    function renderModeCards(isBot) {
+      const row = $('mode-cards-row');
+      if (!row) return;
+      row.querySelectorAll('[data-create-mode]').forEach((btn) => {
+        const mode = btn.dataset.createMode;
+        btn.innerHTML = buildModeCardSVG(mode, isBot);
+      });
+    }
+
+    renderModeCards(false);
+
     if ($('mode-tabs-bar')) {
       $('mode-tabs-bar').querySelectorAll('[data-mode-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1191,58 +1390,79 @@
             b.classList.toggle('active', b.dataset.modeTab === activeModeTab);
           });
           const isBot = activeModeTab === 'bot';
-          if ($('bot-tab-controls')) $('bot-tab-controls').classList.toggle('hidden', !isBot);
           if ($('online-tab-controls')) $('online-tab-controls').classList.toggle('hidden', isBot);
-
-          // Update mode card pills to clearly reflect Online vs Bot!
-          const p1 = document.querySelector('[data-mode-pill="1v1"]');
-          const p2 = document.querySelector('[data-mode-pill="2v2"]');
-          const p3 = document.querySelector('[data-mode-pill="3v3"]');
-          if (p1) p1.textContent = isBot ? '۱v۱ با ربات' : '۲ نفره';
-          if (p2) p2.textContent = isBot ? '۲v۲ با ربات' : '۴ نفره تیمی';
-          if (p3) p3.textContent = isBot ? '۳v۳ با ربات' : '۶ نفره تیمی';
+          renderModeCards(isBot);
           window.SFX.click();
         });
       });
     }
 
-    if ($('bot-diff-select')) {
-      $('bot-diff-select').querySelectorAll('[data-bot-diff]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          $('bot-diff-select').querySelectorAll('[data-bot-diff]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedBotDifficulty = btn.dataset.botDiff === 'hard' ? 'hard' : 'easy';
-          window.SFX.click();
-        });
+    function launchRoomCreation(mode, vsBot, botDifficulty) {
+      const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
+      setBusy(true);
+      send({
+        type: 'create_room',
+        name,
+        avatar: selectedAvatar,
+        settings: {
+          mode,
+          targetScore: selectedTargetScore,
+          enableCards: $('opt-cards').checked,
+          enableTakzarb: $('opt-takzarb').checked,
+          enableShahGol: $('opt-shahgol').checked,
+          blitz: false,
+          vsBot,
+          botDifficulty,
+        },
       });
     }
 
     document.querySelectorAll('[data-create-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const name = $('input-name').value.trim() || localStorage.getItem('gyp_name') || 'بازیکن';
         const mode = btn.dataset.createMode;
         const vsBot = mode !== 'tournament' && activeModeTab === 'bot';
-        const blitzChecked = vsBot
-          ? !!($('opt-blitz-bot') && $('opt-blitz-bot').checked)
-          : !!($('opt-blitz') && $('opt-blitz').checked);
-        setBusy(true);
-        send({
-          type: 'create_room',
-          name,
-          avatar: selectedAvatar,
-          settings: {
-            mode,
-            targetScore: selectedTargetScore,
-            enableCards: $('opt-cards').checked,
-            enableTakzarb: $('opt-takzarb').checked,
-            enableShahGol: $('opt-shahgol').checked,
-            blitz: blitzChecked,
-            vsBot,
-            botDifficulty: selectedBotDifficulty,
-          },
-        });
+        window.SFX.click();
+        if (vsBot) {
+          // Ask Bot Difficulty via Modal AFTER choosing the Bot Mode!
+          pendingBotMode = mode;
+          if ($('bot-difficulty-modal')) {
+            $('bot-difficulty-modal').classList.remove('hidden');
+          } else {
+            launchRoomCreation(mode, true, selectedBotDifficulty);
+          }
+          return;
+        }
+        launchRoomCreation(mode, false, 'easy');
       });
     });
+
+    if ($('btn-close-bot-diff')) {
+      $('btn-close-bot-diff').addEventListener('click', () => {
+        window.SFX.click();
+        pendingBotMode = null;
+        $('bot-difficulty-modal').classList.add('hidden');
+      });
+    }
+    if ($('btn-pick-bot-easy')) {
+      $('btn-pick-bot-easy').addEventListener('click', () => {
+        window.SFX.click();
+        selectedBotDifficulty = 'easy';
+        const mode = pendingBotMode || '1v1';
+        pendingBotMode = null;
+        $('bot-difficulty-modal').classList.add('hidden');
+        launchRoomCreation(mode, true, 'easy');
+      });
+    }
+    if ($('btn-pick-bot-hard')) {
+      $('btn-pick-bot-hard').addEventListener('click', () => {
+        window.SFX.click();
+        selectedBotDifficulty = 'hard';
+        const mode = pendingBotMode || '1v1';
+        pendingBotMode = null;
+        $('bot-difficulty-modal').classList.add('hidden');
+        launchRoomCreation(mode, true, 'hard');
+      });
+    }
 
     if ($('btn-add-bot-easy')) {
       $('btn-add-bot-easy').addEventListener('click', () => {
@@ -1495,8 +1715,8 @@
       });
     }
 
-    // ==================== POST-UPDATE CHANGELOG MODAL (Shows once per new version!) ====================
-    const CURRENT_CHANGELOG_VERSION = '1.2.0';
+    // ==================== POST-UPDATE CHANGELOG MODAL (ONLY shows once after an actual version upgrade!) ====================
+    const CURRENT_CHANGELOG_VERSION = '1.3.0';
     if ($('btn-close-changelog')) {
       $('btn-close-changelog').addEventListener('click', () => {
         window.SFX.click();
@@ -1508,14 +1728,19 @@
     function maybeShowPostUpdateChangelog() {
       try {
         const seen = localStorage.getItem('gyp_seen_changelog');
+        if (!seen) {
+          // Fresh install or first run: record silently, DO NOT annoy the user on launch!
+          localStorage.setItem('gyp_seen_changelog', CURRENT_CHANGELOG_VERSION);
+          return;
+        }
         const hasName = !!localStorage.getItem('gyp_name');
         if (hasName && seen !== CURRENT_CHANGELOG_VERSION && $('changelog-modal')) {
+          localStorage.setItem('gyp_seen_changelog', CURRENT_CHANGELOG_VERSION);
           setTimeout(() => {
             if ($('view-main').classList.contains('active')) {
               $('changelog-modal').classList.remove('hidden');
-              localStorage.setItem('gyp_seen_changelog', CURRENT_CHANGELOG_VERSION);
             }
-          }, 2600);
+          }, 2400);
         }
       } catch {}
     }
@@ -1555,6 +1780,10 @@
       }
       $('btn-update-later').classList.toggle('hidden', !!force);
       $('btn-update-exit').classList.toggle('hidden', !force);
+      if ($('update-progress-wrap')) $('update-progress-wrap').classList.add('hidden');
+      if ($('update-progress-bar')) $('update-progress-bar').style.width = '0%';
+      if ($('btn-update-now')) $('btn-update-now').disabled = false;
+      if ($('btn-update-later')) $('btn-update-later').disabled = false;
       modal.classList.remove('hidden');
       window.SFX.yourTurn();
     };
@@ -1577,10 +1806,36 @@
       });
     }
 
+    window.onNativeUpdateProgress = (pct, msg) => {
+      const wrap = $('update-progress-wrap');
+      const bar = $('update-progress-bar');
+      const txt = $('update-progress-text');
+      if (wrap) wrap.classList.remove('hidden');
+      if (bar) bar.style.width = `${Math.max(4, Math.min(100, Number(pct) || 0))}%`;
+      if (txt) txt.textContent = msg || `در حال دانلود... ${toFaNum(pct)}٪`;
+    };
+
+    window.onNativeUpdateError = (msg) => {
+      const txt = $('update-progress-text');
+      if (txt) txt.textContent = msg || 'خطا در دانلود نسخه جدید';
+      if ($('btn-update-now')) $('btn-update-now').disabled = false;
+      if ($('btn-update-later')) $('btn-update-later').disabled = false;
+      showToast(msg || 'خطا در دانلود بروزرسانی', true);
+    };
+
     if ($('btn-update-now')) {
       $('btn-update-now').addEventListener('click', () => {
         window.SFX.click();
-        window.open(activeUpdateApkUrl, '_blank', 'noopener');
+        if (window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
+          if ($('update-progress-wrap')) $('update-progress-wrap').classList.remove('hidden');
+          if ($('update-progress-bar')) $('update-progress-bar').style.width = '5%';
+          if ($('update-progress-text')) $('update-progress-text').textContent = 'در حال اتصال برای دانلود...';
+          $('btn-update-now').disabled = true;
+          if ($('btn-update-later')) $('btn-update-later').disabled = true;
+          window.AndroidNativeUpdater.downloadAndInstall(activeUpdateApkUrl);
+        } else {
+          window.open(activeUpdateApkUrl, '_blank', 'noopener');
+        }
       });
     }
     if ($('btn-update-later')) {
@@ -1600,20 +1855,21 @@
       });
     }
 
-    if ($('btn-check-update')) {
-      $('btn-check-update').addEventListener('click', () => {
-        window.SFX.click();
-        if (window.AppUpdater && window.AppUpdater.check) {
-          window.AppUpdater.check(true);
-        } else {
-          // On Web/Telegram, show current latest APK update modal for preview/download
-          window.openComicUpdateModal({
-            force: false,
-            notes: 'نسخه جدید اندروید آماده دانلود است!',
-          });
-        }
-      });
+    function triggerManualUpdateCheck() {
+      window.SFX.click();
+      if (window.AppUpdater && window.AppUpdater.check) {
+        window.AppUpdater.check(true);
+      } else {
+        window.openComicUpdateModal({
+          force: false,
+          notes: 'نسخه جدید اندروید آماده دانلود و نصب است!',
+          versionName: '1.3.0',
+        });
+      }
     }
+
+    if ($('btn-check-update')) $('btn-check-update').addEventListener('click', triggerManualUpdateCheck);
+    if ($('btn-main-update')) $('btn-main-update').addEventListener('click', triggerManualUpdateCheck);
 
     // Leave / Exit Room cleanly (uses Comic Exit Modal instead of browser confirm!)
     function leaveCurrentRoom(skipConfirm = false) {
@@ -1631,10 +1887,14 @@
       lastWasMyTurn = false;
       selectedGuessHand = null;
       stopSearchTimers();
-      document.body.classList.remove('in-gameplay', 'in-search', 'shahgol-mode');
+      document.body.classList.remove('in-gameplay', 'in-search', 'shahgol-mode', 'vs-bot-mode');
       $('result-modal').classList.add('hidden');
       $('role-intro-banner').classList.add('hidden');
       if ($('defuse-overlay')) $('defuse-overlay').classList.add('hidden');
+      if ($('card-deal-overlay')) $('card-deal-overlay').classList.add('hidden');
+      if ($('pooch-celebrate-overlay')) $('pooch-celebrate-overlay').classList.add('hidden');
+      if ($('table-notice-scroll')) $('table-notice-scroll').classList.add('hidden');
+      cardDealShownForRoom = '';
       if (window.TGApp) window.TGApp.setClosingGuard(false);
       showView('view-main');
     }

@@ -156,6 +156,11 @@
         inviteModal.classList.add('hidden');
         return;
       }
+      const botDiffModal = document.getElementById('bot-difficulty-modal');
+      if (botDiffModal && !botDiffModal.classList.contains('hidden')) {
+        botDiffModal.classList.add('hidden');
+        return;
+      }
       const viewMode = document.getElementById('view-mode');
       if (viewMode && viewMode.classList.contains('active')) {
         const btn = document.getElementById('btn-mode-back');
