@@ -1587,7 +1587,10 @@
       const el = $('profile-snackbar');
       if (!el) return;
       el.className = `profile-snackbar ${isError ? 'err' : 'ok'}`;
-      el.innerHTML = `<span class="snack-icon">${isError ? '✕' : '✓'}</span><span>${text}</span>`;
+      const ico = isError
+        ? '<svg class="ui-comic-ico sm" viewBox="0 0 24 24"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#fff6e5" stroke-width="3" stroke-linecap="round"/></svg>'
+        : '<svg class="ui-comic-ico sm" viewBox="0 0 24 24"><path d="M5,13 L10,18 L19,7" fill="none" stroke="#fff6e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      el.innerHTML = `<span class="snack-icon">${ico}</span><span>${text}</span>`;
       if (profileSnackTimer) clearTimeout(profileSnackTimer);
       profileSnackTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
@@ -1806,16 +1809,33 @@
       });
     }
 
+    let isLoadingAutoUpdating = false;
+
     window.onNativeUpdateProgress = (pct, msg) => {
+      const p = Math.max(4, Math.min(100, Number(pct) || 0));
+      if (isLoadingAutoUpdating) {
+        const barFill = $('loading-bar-fill');
+        const tipEl = $('loading-tip-text');
+        if (barFill) barFill.style.width = `${p}%`;
+        if (tipEl) tipEl.textContent = msg || `در حال دریافت نسخه جدید... ${toFaNum(p)}٪`;
+        return;
+      }
       const wrap = $('update-progress-wrap');
       const bar = $('update-progress-bar');
       const txt = $('update-progress-text');
       if (wrap) wrap.classList.remove('hidden');
-      if (bar) bar.style.width = `${Math.max(4, Math.min(100, Number(pct) || 0))}%`;
-      if (txt) txt.textContent = msg || `در حال دانلود... ${toFaNum(pct)}٪`;
+      if (bar) bar.style.width = `${p}%`;
+      if (txt) txt.textContent = msg || `در حال دانلود... ${toFaNum(p)}٪`;
     };
 
     window.onNativeUpdateError = (msg) => {
+      if (isLoadingAutoUpdating) {
+        isLoadingAutoUpdating = false;
+        const tipEl = $('loading-tip-text');
+        if (tipEl) tipEl.textContent = msg || 'خطا در دانلود بروزرسانی';
+        if ($('loading-skip-btn')) $('loading-skip-btn').classList.remove('hidden');
+        return;
+      }
       const txt = $('update-progress-text');
       if (txt) txt.textContent = msg || 'خطا در دانلود نسخه جدید';
       if ($('btn-update-now')) $('btn-update-now').disabled = false;
@@ -2097,41 +2117,71 @@
     const screenEl = $('loading-screen');
     const barFill = $('loading-bar-fill');
     const tipEl = $('loading-tip-text');
+    const skipBtn = $('loading-skip-btn');
     if (!screenEl || !barFill) return;
 
-    const tips = [
-      'بازی گل یا پوچ بسیار عالی و زیباست.',
-      'حواست به دست حریف باشه، شاید بلوف می‌زنه!',
-      'با کارت‌های فریب و سپر بازی رو برگردون!',
-      'چت صوتی رو روشن کن تا کل‌کل واقعی بشه!',
-    ];
-    if (tipEl) {
-      tipEl.textContent = tips[0];
-    }
+    if (tipEl) tipEl.textContent = 'بازی گل یا پوچ بسیار عالی و زیباست.';
 
     let progress = 8;
     let finished = false;
+    let updateCheckDone = !(window.AppUpdater && typeof window.AppUpdater.checkForLoadingUpdate === 'function');
+    let pausedForUpdate = false;
     const startTime = Date.now();
-    const minDuration = 2100;
-    const maxDuration = 3400;
+    const minDuration = 1900;
+
+    function finishLoading() {
+      if (finished) return;
+      finished = true;
+      barFill.style.width = '100%';
+      setTimeout(() => {
+        screenEl.classList.add('fade-out');
+        setTimeout(() => screenEl.remove(), 480);
+      }, 220);
+    }
+
+    if (skipBtn) {
+      skipBtn.onclick = () => {
+        pausedForUpdate = false;
+        finishLoading();
+      };
+    }
+
+    // Supercell-style: check & download APK update right inside the loading screen!
+    if (!updateCheckDone) {
+      window.AppUpdater.checkForLoadingUpdate().then((info) => {
+        updateCheckDone = true;
+        if (info && info.hasUpdate && window.AndroidNativeUpdater && typeof window.AndroidNativeUpdater.downloadAndInstall === 'function') {
+          pausedForUpdate = true;
+          barFill.style.width = '8%';
+          if (tipEl) tipEl.textContent = `در حال دریافت نسخه جدید (${info.versionName || 'جدید'})...`;
+          if (!info.force && skipBtn) skipBtn.classList.remove('hidden');
+          // Signal onNativeUpdateProgress to drive the loading bar directly!
+          window.onNativeUpdateProgress = (pct, msg) => {
+            const p = Math.max(6, Math.min(100, Number(pct) || 0));
+            barFill.style.width = `${p}%`;
+            if (tipEl) tipEl.textContent = msg || `در حال دریافت نسخه جدید... ${toFaNum(p)}٪`;
+          };
+          window.onNativeUpdateError = (msg) => {
+            if (tipEl) tipEl.textContent = msg || 'خطا در دانلود نسخه جدید';
+            if (skipBtn) skipBtn.classList.remove('hidden');
+          };
+          window.AndroidNativeUpdater.downloadAndInstall(info.apkUrl);
+        }
+      });
+    }
 
     const tick = setInterval(() => {
+      if (pausedForUpdate) return;
       const elapsed = Date.now() - startTime;
       const docReady = document.readyState === 'complete';
-      const target = docReady ? 100 : 84;
-      const step = docReady ? 6 + Math.random() * 7 : 3 + Math.random() * 4;
-      progress = Math.min(target, progress + step);
+      const cap = updateCheckDone && docReady ? 100 : 72;
+      const step = cap === 100 ? 7 + Math.random() * 7 : 3 + Math.random() * 4;
+      progress = Math.min(cap, progress + step);
       barFill.style.width = `${Math.round(progress)}%`;
 
-      if ((elapsed >= minDuration && progress >= 99) || elapsed >= maxDuration) {
-        if (finished) return;
-        finished = true;
+      if (updateCheckDone && elapsed >= minDuration && progress >= 99) {
         clearInterval(tick);
-        barFill.style.width = '100%';
-        setTimeout(() => {
-          screenEl.classList.add('fade-out');
-          setTimeout(() => screenEl.remove(), 500);
-        }, 220);
+        finishLoading();
       }
     }, 95);
   }

@@ -219,39 +219,48 @@
     });
   }
 
-  async function checkAppUpdate(manual = false) {
+  async function fetchUpdateInfo() {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3800);
     try {
-      const res = await fetch(`${VERSION_CHECK_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`${VERSION_CHECK_URL}?t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(t);
       if (!res.ok) throw new Error('status');
       const data = await res.json();
       const latest = Number(data.latestVersionCode || 0);
       const minSup = Number(data.minSupportedVersionCode || 0);
       const isForce = !!data.forceUpdate || minSup > APP_VERSION_CODE;
       const hasUpdate = latest > APP_VERSION_CODE || isForce;
-
-      if (hasUpdate && window.openComicUpdateModal) {
-        window.openComicUpdateModal({
-          force: isForce,
-          apkUrl: data.apkUrl || DEFAULT_APK_URL,
-          notes: data.notes || '',
-          versionName: data.latestVersionName || '',
-        });
-      } else if (manual) {
-        showNativeToast('✅ نسخه اپلیکیشن شما کاملاً به‌روز است!');
-      }
+      return {
+        hasUpdate,
+        force: isForce,
+        apkUrl: data.apkUrl || DEFAULT_APK_URL,
+        notes: data.notes || '',
+        versionName: data.latestVersionName || '',
+      };
     } catch {
-      if (manual) showNativeToast('خطا در بررسی بروزرسانی؛ اینترنت را چک کنید.');
+      clearTimeout(t);
+      return { hasUpdate: false, offline: true };
+    }
+  }
+
+  async function checkAppUpdate(manual = false) {
+    const info = await fetchUpdateInfo();
+    if (info.hasUpdate && window.openComicUpdateModal) {
+      window.openComicUpdateModal(info);
+    } else if (manual) {
+      showNativeToast(info.offline ? 'خطا در بررسی بروزرسانی؛ اینترنت را چک کنید.' : 'نسخه اپلیکیشن شما کاملاً به‌روز است!');
     }
   }
 
   window.AppUpdater = {
     currentVersionCode: APP_VERSION_CODE,
     check: checkAppUpdate,
+    checkForLoadingUpdate: fetchUpdateInfo,
     exitApp: () => {
       if (Plugins.App && Plugins.App.exitApp) Plugins.App.exitApp();
     },
   };
 
   initStatusBar();
-  setTimeout(() => checkAppUpdate(false), 3200);
 })();
