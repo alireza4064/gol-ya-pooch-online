@@ -5217,3 +5217,92 @@ body.vs-bot-mode #me-badge .corner-avatar-wrap {
     height: 26dvh;
   }
 }
+
+/* ==================== v1.3.2 EXACT ORIGINAL PHOTO MODE CARDS (ZERO REDESIGNED HANDS!) ==================== */
+.exact-photo-mode-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.mode-card-full-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mode-fists-viewport {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  right: 3%;
+  bottom: 15.2%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mode-fist-img {
+  position: absolute;
+  bottom: -2%;
+  height: auto;
+  filter: drop-shadow(0 -2px 5px rgba(24, 18, 12, 0.32));
+  display: block;
+}
+.fist-1v1 {
+  width: 52%;
+  left: 50%;
+  transform: translateX(-48%);
+}
+.fist-2v2-l {
+  width: 46%;
+  left: 6%;
+  bottom: -3%;
+}
+.fist-2v2-r {
+  width: 46%;
+  right: 4%;
+  bottom: -3%;
+}
+.fist-3v3-l {
+  width: 40%;
+  left: -4%;
+  bottom: -10%;
+  z-index: 1;
+}
+.fist-3v3-r {
+  width: 40%;
+  right: -6%;
+  bottom: -10%;
+  z-index: 1;
+}
+.fist-3v3-c {
+  width: 46%;
+  left: 50%;
+  transform: translateX(-48%);
+  bottom: -2%;
+  z-index: 2;
+}
+.mode-card-title-overlay {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 2.5%;
+  height: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Vazirmatn', sans-serif;
+  font-size: clamp(0.92rem, 2.2vw, 1.38rem);
+  font-weight: 900;
+  color: #2f2a27;
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .custom-svg-mode-card {
+    aspect-ratio: 348 / 444 !important;
+  }
+  .mode-card-title-overlay {
+    font-size: 0.92rem;
+  }
+}

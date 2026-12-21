@@ -1332,118 +1332,42 @@
 
     let activeModeTab = 'online'; // 'online' | 'bot'
 
-    function buildComicFistGroup(cx, cy, scale, isBot) {
-      if (!isBot) {
-        return `
-          <g transform="translate(${cx},${cy}) scale(${scale})">
-            <!-- Rolled Teal Comic Sleeve -->
-            <path d="M-24,-140 L24,-140 L27,-88 C18,-83 -18,-83 -27,-88 Z" fill="#3f7a6c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-            <path d="M-32,-92 C-12,-85 12,-85 32,-92 L29,-62 C10,-55 -10,-55 -29,-62 Z" fill="#4b8c7c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-            <path d="M-12,-125 L-12,-100 M12,-122 L11,-98" stroke="#18120c" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-            <!-- Forearm -->
-            <path d="M-19,-61 L19,-61 L22,-10 L-22,-10 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-            <path d="M-6,-46 L-12,-34 M8,-40 L14,-28" stroke="#18120c" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Clenched Fist + Zigzag Knuckles -->
-            <path d="M-24,-12 L-38,-6 C-45,4 -44,24 -36,36 C-28,44 -14,44 -4,40 L6,42 C18,45 32,42 38,32 C44,20 42,2 34,-8 L22,-12 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.4" stroke-linejoin="round"/>
-            <!-- Thumb tuck -->
-            <path d="M-34,12 C-24,10 -18,16 -20,26 C-22,32 -30,32 -34,26" fill="#e6a973" stroke="#18120c" stroke-width="3.6" stroke-linecap="round"/>
-            <!-- Iconic Zigzag Knuckle Line -->
-            <path d="M-18,16 L-10,25 L-2,15 L7,25 L16,15 L25,24" fill="none" stroke="#18120c" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Motion ticks -->
-            <path d="M-49,8 C-53,16 -53,26 -48,34 M49,6 C53,15 53,25 48,33" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/>
-          </g>`;
-      }
-      // Half-Human / Half-Robot Cyborg Fist (exact same comic ink style!)
-      return `
-        <g transform="translate(${cx},${cy}) scale(${scale})">
-          <!-- Rolled Teal Sleeve (Right half armored cuff) -->
-          <path d="M-24,-140 L0,-140 L0,-86 C-12,-85 -21,-86 -27,-88 Z" fill="#3f7a6c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-          <path d="M0,-140 L24,-140 L27,-88 C21,-86 12,-85 0,-86 Z" fill="#63747c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-          <path d="M-32,-92 C-16,-86 -6,-86 0,-86 L0,-58 C-10,-57 -20,-58 -29,-62 Z" fill="#4b8c7c" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-          <path d="M0,-86 C10,-86 20,-88 32,-92 L29,-62 C18,-58 10,-57 0,-58 Z" fill="#7c8f98" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-          <!-- Split Forearm: Left Human Skin / Right Riveted Robot Steel -->
-          <path d="M-19,-61 L0,-61 L0,-10 L-22,-10 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-          <path d="M0,-61 L19,-61 L22,-10 L0,-10 Z" fill="#9fb0b8" stroke="#18120c" stroke-width="4.2" stroke-linejoin="round"/>
-          <!-- Piston & Rivets on Robot Arm -->
-          <line x1="9" y1="-56" x2="10" y2="-16" stroke="#47555c" stroke-width="3"/>
-          <circle cx="15" cy="-46" r="2.4" fill="#18120c"/>
-          <circle cx="16" cy="-24" r="2.4" fill="#18120c"/>
-          <!-- Split Cyborg Fist: Left Human / Right Steel Plate -->
-          <path d="M-24,-12 L-38,-6 C-45,4 -44,24 -36,36 C-28,44 -14,44 0,41 L0,-12 Z" fill="#f3be8d" stroke="#18120c" stroke-width="4.4" stroke-linejoin="round"/>
-          <path d="M0,-12 L22,-12 L34,-8 C42,2 44,20 38,32 C32,42 18,45 6,42 L0,41 Z" fill="#94a5ae" stroke="#18120c" stroke-width="4.4" stroke-linejoin="round"/>
-          <!-- Center Cyborg Seam Line -->
-          <path d="M0,-60 L0,41" stroke="#18120c" stroke-width="3.6" stroke-dasharray="7 4"/>
-          <!-- Human Thumb -->
-          <path d="M-34,12 C-24,10 -18,16 -20,26 C-22,32 -30,32 -34,26" fill="#e6a973" stroke="#18120c" stroke-width="3.6" stroke-linecap="round"/>
-          <!-- Glowing Red Cyber LED + Bolts on Robot Half -->
-          <circle cx="17" cy="4" r="5.5" fill="#d93838" stroke="#18120c" stroke-width="2.6"/>
-          <circle cx="15.5" cy="2.5" r="1.8" fill="#ffcfcf"/>
-          <circle cx="30" cy="14" r="2.3" fill="#18120c"/>
-          <circle cx="28" cy="30" r="2.3" fill="#18120c"/>
-          <!-- Zigzag Knuckles (Left skin, Right metal gear teeth) -->
-          <path d="M-18,16 L-10,25 L-2,15 L7,25 L16,15 L25,24" fill="none" stroke="#18120c" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Electric Cyber Sparks -->
-          <path d="M46,-6 L54,-14 M49,10 L58,10 M46,26 L54,32" stroke="#f4b838" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M-49,8 C-53,16 -53,26 -48,34" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/>
-        </g>`;
-    }
-
-    function buildModeCardSVG(mode, isBot) {
+    function buildModeCardMarkup(mode, isBot) {
       const titles = {
         '1v1': 'یک به یک',
         '2v2': 'دو به دو',
         '3v3': 'سه به سه',
       };
       const title = titles[mode] || 'یک به یک';
-      const clipId = `mc-${mode}-${isBot ? 'b' : 'o'}`;
-      let fists = '';
-      if (mode === '1v1') {
-        fists = buildComicFistGroup(120, 124, 1.04, isBot);
-      } else if (mode === '2v2') {
-        fists =
-          buildComicFistGroup(74, 128, 0.84, isBot) +
-          buildComicFistGroup(166, 128, 0.84, isBot);
-      } else {
-        fists =
-          buildComicFistGroup(56, 130, 0.68, isBot) +
-          buildComicFistGroup(120, 122, 0.72, isBot) +
-          buildComicFistGroup(184, 130, 0.68, isBot);
+
+      // Online 1v1 uses the 100% untouched original artwork directly!
+      if (!isBot && mode === '1v1') {
+        return `<div class="exact-photo-mode-card"><img src="./assets/apk/mode-1v1-card.jpg" alt="${title}" class="mode-card-full-img" /></div>`;
       }
 
-      const bgMain = isBot ? '#8c3b42' : '#9c3c3c';
-      const bgRay = isBot ? '#d9cbb4' : '#e6d8be';
+      const fistSrc = isBot ? './assets/apk/mode-fist-cyborg.png' : './assets/apk/mode-fist-exact.png';
+      let fistsHtml = '';
+      if (mode === '1v1') {
+        fistsHtml = `<img src="${fistSrc}" alt="" class="mode-fist-img fist-1v1" />`;
+      } else if (mode === '2v2') {
+        fistsHtml = `
+          <img src="${fistSrc}" alt="" class="mode-fist-img fist-2v2-l" />
+          <img src="${fistSrc}" alt="" class="mode-fist-img fist-2v2-r" />
+        `;
+      } else {
+        fistsHtml = `
+          <img src="${fistSrc}" alt="" class="mode-fist-img fist-3v3-l" />
+          <img src="${fistSrc}" alt="" class="mode-fist-img fist-3v3-r" />
+          <img src="${fistSrc}" alt="" class="mode-fist-img fist-3v3-c" />
+        `;
+      }
 
       return `
-        <svg class="mode-card-svg" viewBox="0 0 240 286" xmlns="http://www.w3.org/2000/svg" aria-label="${title}">
-          <defs>
-            <clipPath id="${clipId}">
-              <path d="M16,16 L224,14 L226,204 L14,206 Z"/>
-            </clipPath>
-          </defs>
-          <!-- Outer Hand-Drawn Card Paper -->
-          <path d="M12,12 L228,10 L230,274 L10,276 Z" fill="#f7ebd5" stroke="#18120c" stroke-width="5.5" stroke-linejoin="round"/>
-          <!-- Inner Sunburst Art Panel -->
-          <g clip-path="url(#${clipId})">
-            <rect x="10" y="10" width="220" height="200" fill="${bgMain}"/>
-            <g transform="translate(120, 125)" fill="${bgRay}" opacity="0.46">
-              <polygon points="0,0 -22,-155 22,-155"/>
-              <polygon points="0,0 75,-145 125,-115"/>
-              <polygon points="0,0 148,-40 155,15"/>
-              <polygon points="0,0 125,95 75,135"/>
-              <polygon points="0,0 22,150 -22,150"/>
-              <polygon points="0,0 -75,135 -125,95"/>
-              <polygon points="0,0 -155,15 -148,-40"/>
-              <polygon points="0,0 -125,-115 -75,-145"/>
-            </g>
-            ${fists}
-          </g>
-          <!-- Inner Frame Border & Divider -->
-          <path d="M15,15 L225,14 L226,205 L14,206 Z" fill="none" stroke="#18120c" stroke-width="4.5" stroke-linejoin="round"/>
-          <!-- Iconic Hand-Drawn Corner + Cross-Hairs -->
-          <path d="M6,15 L24,15 M15,5 L15,24 M216,14 L235,14 M225,4 L225,24 M6,274 L22,274 M12,265 L12,282 M218,274 L236,274 M228,264 L228,282" stroke="#18120c" stroke-width="3.2" stroke-linecap="round"/>
-          <!-- Bottom Title -->
-          <text x="120" y="247" text-anchor="middle" dominant-baseline="central" font-family="Vazirmatn, sans-serif" font-size="30" font-weight="900" fill="#231f20">${title}</text>
-        </svg>
+        <div class="exact-photo-mode-card">
+          <img src="./assets/apk/mode-card-base.png" alt="" class="mode-card-full-img" />
+          <div class="mode-fists-viewport">${fistsHtml}</div>
+          <div class="mode-card-title-overlay">${title}</div>
+        </div>
       `;
     }
 
@@ -1452,7 +1376,7 @@
       if (!row) return;
       row.querySelectorAll('[data-create-mode]').forEach((btn) => {
         const mode = btn.dataset.createMode;
-        btn.innerHTML = buildModeCardSVG(mode, isBot);
+        btn.innerHTML = buildModeCardMarkup(mode, isBot);
       });
     }
 

@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 12,
-  "latestVersionName": "1.3.1",
+  "latestVersionCode": 13,
+  "latestVersionName": "1.3.2",
   "minSupportedVersionCode": 1,
   "forceUpdate": false,
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "تطبیق دقیق صفحه اصلی (آواتار، تنظیمات، راهنما، آیکون پشتیبانی)، بنر تمام‌عرض برد و باخت راند با دست‌های مشکی و کاغذهای رنگی، و جایگزینی کامل ایموجی‌ها با آیکون کمیک"
+  "notes": "استفاده از تصویر دقیق و اورجینال دست‌های دیزاین‌شده برای همه کارت‌های آنلاین (۱v۱، ۲v۲، ۳v۳) و نسخه نیمه‌انسان/نیمه‌ربات دقیقاً روی همان دست اورجینال"
 }
