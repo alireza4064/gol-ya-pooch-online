@@ -1944,10 +1944,10 @@
       let isJumping = false;
 
       function updatePupils(xPct, yOffset = 0) {
-        // Map xPct (8..90) -> horizontal eye shift (-115..+95 SVG units)
-        const norm = (xPct - 50) / 42;
-        const dx = Math.max(-115, Math.min(95, norm * 105));
-        const dy = Math.max(-36, Math.min(48, 22 + yOffset));
+        // Track the grasshopper clearly along the bottom ledge (and look UP when it leaps!)
+        const norm = (xPct - 50) / 40;
+        const dx = Math.max(-118, Math.min(118, norm * 112));
+        const dy = Math.max(-32, Math.min(58, 38 + yOffset));
         const tf = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
         pupilL.style.transform = tf;
         pupilR.style.transform = tf;
