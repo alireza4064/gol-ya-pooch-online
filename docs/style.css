@@ -6127,3 +6127,147 @@ body.vs-bot-mode .timer-digits {
     font-size: 0.94rem !important;
   }
 }
+
+/* ==================== v1.5.7 BIGGER EDGE-EMERGING HANDS, EXACT POOCH NOTE & CENTER HIDE CONFIRMATION ==================== */
+#result-modal.match-over-win {
+  background-image: url('./assets/apk/match-win-bg.jpg') !important;
+}
+#result-modal.match-over-lose {
+  background-image: url('./assets/apk/match-lose-bg.jpg') !important;
+}
+
+/* Bigger, Bold Hands Emerging Directly from the Top Red Wave & Bottom Sage Wave! */
+#hands-top {
+  position: absolute !important;
+  top: -8px !important;
+  left: 0 !important;
+  right: 0 !important;
+  padding: 0 88px !important;
+  z-index: 8 !important;
+  pointer-events: auto;
+}
+#hands-bottom {
+  position: absolute !important;
+  bottom: -8px !important;
+  left: 0 !important;
+  right: 0 !important;
+  padding: 0 88px !important;
+  z-index: 8 !important;
+  pointer-events: auto;
+}
+.hand-slot {
+  width: clamp(82px, 12vw, 118px) !important;
+  padding: 0 !important;
+}
+.player-hand-pair .pair-label {
+  display: none !important;
+}
+.table-mid-band {
+  margin: auto 0 !important;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .hand-slot {
+    width: clamp(72px, 11.2vw, 96px) !important;
+  }
+  #hands-top {
+    top: -10px !important;
+    padding: 0 74px !important;
+  }
+  #hands-bottom {
+    bottom: -10px !important;
+    padding: 0 74px !important;
+  }
+}
+
+/* Exact Figma "تعداد پوچز" Tilted Kraft Note — NEVER overlaps Avatar! */
+.pooch-note {
+  position: absolute !important;
+  left: 102px !important;
+  bottom: 14px !important;
+  z-index: 9 !important;
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: #efb883 !important;
+  border: 2.5px solid #18120c !important;
+  border-radius: 3px 6px 4px 5px !important;
+  padding: 7px 10px !important;
+  transform: rotate(-14deg) !important;
+  box-shadow: 3px 4px 0 rgba(24, 18, 12, 0.28) !important;
+}
+body.vs-bot-mode .pooch-note {
+  left: 16px !important;
+  bottom: 22px !important;
+}
+.pooch-note-title {
+  font-size: 0.84rem !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  max-width: 46px;
+  margin: 0 !important;
+  color: #18120c !important;
+}
+.pooch-dots {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  align-items: center !important;
+}
+.pooch-dot {
+  width: 17px !important;
+  height: 17px !important;
+  border: 2px solid #18120c !important;
+  background: #c13e3e !important;
+}
+.pooch-dot.used {
+  background: #8e8a84 !important;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .pooch-note {
+    left: 84px !important;
+    bottom: 10px !important;
+    padding: 5px 8px !important;
+    transform: rotate(-14deg) scale(0.88) !important;
+  }
+  body.vs-bot-mode .pooch-note {
+    left: 12px !important;
+    bottom: 16px !important;
+  }
+}
+
+/* Clean Centered Hide Confirmation Popup (ONLY appears AFTER user taps a hand!) */
+body.phase-hiding-confirm #action-bar {
+  position: absolute !important;
+  top: 44% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 30 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+.hide-confirm-modal-box {
+  background: #f8eed9;
+  border: 3.5px solid #18120c;
+  border-radius: 14px 20px 14px 18px;
+  padding: 14px 22px;
+  text-align: center;
+  box-shadow: 0 8px 0 rgba(24, 18, 12, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.hide-confirm-modal-box .hide-prompt-title {
+  font-size: clamp(1rem, 2.5vw, 1.25rem) !important;
+  font-weight: 900;
+  color: #18120c;
+  margin: 0 !important;
+}
+.hide-confirm-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}

@@ -1033,6 +1033,11 @@
         }
         const bot = this._createBotPlayer(targetTeam, diff, r.players);
         r.players.push(bot);
+        const humanCount = r.players.filter((p) => !p.isBot).length;
+        if (humanCount <= 1) {
+          r.settings.vsBot = true;
+          r.settings.botDifficulty = diff;
+        }
         this._broadcastState();
         this._broadcastSystemChat(`🤖 ${bot.name} (${diff === 'hard' ? 'حرفه‌ای' : 'آسان'}) به ${targetTeam === 'A' ? 'تیم یاقوت' : 'تیم فیروزه'} اضافه شد.`);
         return;

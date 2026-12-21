@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 22,
-  "latestVersionName": "1.5.6",
+  "latestVersionCode": 23,
+  "latestVersionName": "1.5.7",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 16,
   "forceUpdate": false,
   "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "ورود جداگانه و انیمیشنی دست‌های صفحه لودینگ از کناره‌ها، اصلاح جهت چپ/راست دست‌ها، بسته شدن خودکار بنر برد/باخت راند، بازطراحی دقیق صفحه بازی با ربات و بزرگ‌تر شدن دکمه‌ها"
+  "notes": "اعمال حالت گیم‌پلی ربات هنگام افزودن ربات از صفحه انتظار، دست‌های بزرگ‌تر و چسبیده به لبه‌های بالا/پایین، اصلاح آینه دست‌های باز، اصلاح جایگاه و ظاهر دقیق تعداد پوچز، پاپ‌آپ تأیید قایم کردن بعد از انتخاب دست و بهینه‌سازی حجم تصاویر"
 }

@@ -17,6 +17,7 @@
   let lastVoiceSignature = '';
   let lastWasMyTurn = false;
   let lastDizzyNonce = 0;
+  let hideConfirmOpen = false;
   let cardDealShownForRoom = '';
   let cardDealTimer = null;
   let poochCelebrateTimer = null;
@@ -399,7 +400,10 @@
     }
 
     document.body.classList.toggle('shahgol-mode', !!room.isShahGolRound && room.phase !== 'LOBBY');
-    document.body.classList.toggle('vs-bot-mode', !!room.settings.vsBot);
+    const isBotMatch =
+      !!room.settings.vsBot ||
+      (room.players.length > 1 && room.players.filter((p) => p.id !== me.id).every((p) => p.isBot));
+    document.body.classList.toggle('vs-bot-mode', isBotMatch);
 
     const isMyTurnNow =
       ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && me.team === room.golTeam) ||
@@ -412,6 +416,7 @@
 
     if (room.phase !== lastPhase) {
       selectedGuessHand = null;
+      hideConfirmOpen = false;
       if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
       if (room.phase === 'HIDING' && (lastPhase === 'LOBBY' || lastPhase === 'ROUND_RESULT' || !lastPhase)) {
         if (room.round === 1 && room.settings.enableCards && cardDealShownForRoom !== room.code) {
@@ -706,6 +711,7 @@
         const hand = btn.dataset.hand;
         if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
           window.SFX.click();
+          hideConfirmOpen = true;
           send({ type: 'select_gol', playerId, hand });
         } else if (room.phase === 'GUESSING' && iAmGuessing) {
           window.SFX.click();
@@ -774,24 +780,35 @@
     // Dimmer & Action Bar
     const showSelectDim = room.phase === 'GUESSING' && iAmGuessing && !!selectedGuessHand;
     const isHidingPrompt = (room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding;
+    const showHideConfirm = isHidingPrompt && !!room.golHolder && hideConfirmOpen;
     document.body.classList.toggle('phase-hiding', isHidingPrompt);
-    $('select-dimmer').classList.toggle('hidden', !showSelectDim);
+    document.body.classList.toggle('phase-hiding-confirm', showHideConfirm);
+    $('select-dimmer').classList.toggle('hidden', !showSelectDim && !showHideConfirm);
 
     const actionBar = $('action-bar');
-    if (isHidingPrompt) {
-      const promptText = room.phase === 'SWAPPING' ? 'دوباره گل رو قایم کن!' : 'گل رو قایم کن!';
+    if (showHideConfirm) {
+      const promptText = room.phase === 'SWAPPING' ? 'گل رو تو این دست جابه‌جا کنی؟' : 'گل رو تو این دست قایم کنی؟';
       actionBar.innerHTML = `
-        <div class="hide-prompt-box">
+        <div class="hide-confirm-modal-box">
           <div class="hide-prompt-title">${promptText}</div>
-          <button type="button" id="btn-confirm-hide" class="btn btn-teal ${room.golHolder ? 'btn-pulse-ready' : ''}" style="min-width:190px;" ${
-            room.golHolder ? '' : 'disabled'
-          }>قایم کردم ✓</button>
+          <div class="hide-confirm-btns">
+            <button type="button" id="btn-confirm-hide" class="btn btn-teal btn-pulse-ready">آره، قایم کردم!</button>
+            <button type="button" id="btn-cancel-hide" class="btn btn-kraft">عوضش کن</button>
+          </div>
         </div>
       `;
       $('btn-confirm-hide').onclick = () => {
         window.SFX.click();
+        hideConfirmOpen = false;
         send({ type: 'confirm_hide' });
       };
+      $('btn-cancel-hide').onclick = () => {
+        window.SFX.click();
+        hideConfirmOpen = false;
+        renderGame(me);
+      };
+    } else if (isHidingPrompt) {
+      actionBar.innerHTML = '';
     } else if (showSelectDim) {
       actionBar.innerHTML = `
         <button type="button" id="btn-guess-gol" class="btn-apk-img"><img src="./assets/apk/btn-gol.png" alt="گُل" /></button>
@@ -1033,23 +1050,24 @@
     const isBluffing = room.bluffHand && room.bluffHand.key === key && Date.now() - room.bluffHand.ts < 2400;
     const isEagleSafe = room.eagleSafePlayerId && room.eagleSafePlayerId === player.id && !iAmHiding;
 
-    const mirror = hand === 'left';
+    const fistMirror = hand === 'left';
+    const openMirror = hand === 'right';
     if (isCut) {
-      svg = window.HandsArt.choppedBone ? window.HandsArt.choppedBone(sleeveColor) : window.HandsArt.openPooch(sleeveColor, mirror);
+      svg = window.HandsArt.choppedBone ? window.HandsArt.choppedBone(sleeveColor) : window.HandsArt.openPooch(sleeveColor, openMirror);
       cls += ' opened-pooch cut-bone-hand';
     } else if (isRevealed) {
-      svg = isGol ? window.HandsArt.openGol(sleeveColor, mirror) : window.HandsArt.openPooch(sleeveColor, mirror);
+      svg = isGol ? window.HandsArt.openGol(sleeveColor, openMirror) : window.HandsArt.openPooch(sleeveColor, openMirror);
       if (!isGol) cls += ' opened-pooch';
     } else if (isOpened) {
-      svg = window.HandsArt.openPooch(sleeveColor, mirror);
+      svg = window.HandsArt.openPooch(sleeveColor, openMirror);
       cls += ' opened-pooch';
     } else if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
       disabled = false;
-      svg = isGol ? window.HandsArt.openGol(sleeveColor, mirror) : window.HandsArt.openPooch(sleeveColor, mirror);
+      svg = isGol ? window.HandsArt.openGol(sleeveColor, openMirror) : window.HandsArt.openPooch(sleeveColor, openMirror);
       cls += isGol ? ' selected-hand' : ' hand-attention-pulse';
     } else {
       const showSecretGol = iAmHiding && isGol;
-      svg = window.HandsArt.fist(sleeveColor, showSecretGol, mirror);
+      svg = window.HandsArt.fist(sleeveColor, showSecretGol, fistMirror);
       if (isBluffing) cls += ' hand-bluff-wiggle';
       if (isEagleSafe) cls += ' eagle-safe-hand';
       if (room.phase === 'GUESSING' && iAmGuessing) {
