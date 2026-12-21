@@ -566,8 +566,9 @@
     if ($('search-opp-name')) $('search-opp-name').textContent = opp.name;
     if ($('search-status-title')) $('search-status-title').textContent = 'حریف پیدا شد، آماده باش!';
     if ($('btn-search-cancel')) $('btn-search-cancel').classList.add('hidden');
-    if ($('search-invite-strip')) $('search-invite-strip').classList.add('hidden');
-    if ($('lobby-bot-bar')) $('lobby-bot-bar').classList.add('hidden');
+    if ($('btn-lobby-open-bot-diff')) $('btn-lobby-open-bot-diff').classList.add('hidden');
+    if ($('btn-invite-tg')) $('btn-invite-tg').classList.add('hidden');
+    if ($('btn-copy-code-only')) $('btn-copy-code-only').classList.add('hidden');
 
     window.SFX.golWin();
     if (window.TGApp) window.TGApp.haptic('success');
@@ -595,8 +596,9 @@
     if ($('search-me-name')) $('search-me-name').textContent = me.name;
     if ($('lobby-code-pill')) $('lobby-code-pill').textContent = room.code;
 
-    const botBar = $('lobby-bot-bar');
-    const inviteStrip = $('search-invite-strip');
+    const botBtn = $('btn-lobby-open-bot-diff');
+    const inviteBtn = $('btn-invite-tg');
+    const codeBadge = $('btn-copy-code-only');
     const cancelBtn = $('btn-search-cancel');
 
     if (isFullAndBalanced && opp) {
@@ -605,8 +607,9 @@
         if (room.settings.vsBot) {
           if ($('search-status-title')) $('search-status-title').textContent = 'در انتظار پیدا کردن حریف...';
           if ($('search-opp-name')) $('search-opp-name').textContent = '؟';
-          if (inviteStrip) inviteStrip.classList.add('hidden');
-          if (botBar) botBar.classList.add('hidden');
+          if (botBtn) botBtn.classList.add('hidden');
+          if (inviteBtn) inviteBtn.classList.add('hidden');
+          if (codeBadge) codeBadge.classList.add('hidden');
           if (cancelBtn) cancelBtn.classList.remove('hidden');
           startOpponentAvatarSpin();
           searchLockTimer = setTimeout(() => {
@@ -625,15 +628,9 @@
       }
       if ($('search-opp-name')) $('search-opp-name').textContent = '؟';
       if (cancelBtn) cancelBtn.classList.remove('hidden');
-      if (inviteStrip) inviteStrip.classList.toggle('hidden', !!room.settings.vsBot);
-      if (botBar) {
-        botBar.classList.toggle('hidden', !isHost || !!room.settings.vsBot);
-        const hasBots = room.players.some((p) => p.isBot);
-        const isFull = room.players.length >= room.settings.teamSize * 2;
-        if ($('btn-add-bot-easy')) $('btn-add-bot-easy').disabled = isFull;
-        if ($('btn-add-bot-hard')) $('btn-add-bot-hard').disabled = isFull;
-        if ($('btn-remove-bot')) $('btn-remove-bot').classList.toggle('hidden', !hasBots);
-      }
+      if (codeBadge) codeBadge.classList.toggle('hidden', !!room.settings.vsBot);
+      if (inviteBtn) inviteBtn.classList.toggle('hidden', !!room.settings.vsBot);
+      if (botBtn) botBtn.classList.toggle('hidden', !isHost || !!room.settings.vsBot);
       startOpponentAvatarSpin();
     }
   }
@@ -1331,6 +1328,7 @@
     });
 
     let activeModeTab = 'online'; // 'online' | 'bot'
+    let botDiffModalContext = 'mode'; // 'mode' | 'lobby'
 
     function buildModeCardMarkup(mode, isBot) {
       const titles = {
@@ -1339,34 +1337,14 @@
         '3v3': 'سه به سه',
       };
       const title = titles[mode] || 'یک به یک';
-
-      // Online 1v1 uses the 100% untouched original artwork directly!
-      if (!isBot && mode === '1v1') {
-        return `<div class="exact-photo-mode-card"><img src="./assets/apk/mode-1v1-card.jpg" alt="${title}" class="mode-card-full-img" /></div>`;
-      }
-
-      const fistSrc = isBot ? './assets/apk/mode-fist-cyborg.png' : './assets/apk/mode-fist-exact.png';
-      let fistsHtml = '';
-      if (mode === '1v1') {
-        fistsHtml = `<img src="${fistSrc}" alt="" class="mode-fist-img fist-1v1" />`;
-      } else if (mode === '2v2') {
-        fistsHtml = `
-          <img src="${fistSrc}" alt="" class="mode-fist-img fist-2v2-l" />
-          <img src="${fistSrc}" alt="" class="mode-fist-img fist-2v2-r" />
-        `;
-      } else {
-        fistsHtml = `
-          <img src="${fistSrc}" alt="" class="mode-fist-img fist-3v3-l" />
-          <img src="${fistSrc}" alt="" class="mode-fist-img fist-3v3-r" />
-          <img src="${fistSrc}" alt="" class="mode-fist-img fist-3v3-c" />
-        `;
-      }
+      const suffix = isBot ? 'bot' : 'online';
+      const imgSrc = `./assets/apk/mode-${mode}-${suffix}.png`;
+      const needsTitleOverlay = isBot || mode !== '1v1';
 
       return `
-        <div class="exact-photo-mode-card">
-          <img src="./assets/apk/mode-card-base.png" alt="" class="mode-card-full-img" />
-          <div class="mode-fists-viewport">${fistsHtml}</div>
-          <div class="mode-card-title-overlay">${title}</div>
+        <div class="flat-mode-card-wrap">
+          <img src="${imgSrc}" alt="${title}" class="flat-mode-card-img" />
+          ${needsTitleOverlay ? `<span class="flat-mode-card-title">${title}</span>` : ''}
         </div>
       `;
     }
@@ -1424,6 +1402,7 @@
         window.SFX.click();
         if (vsBot) {
           // Ask Bot Difficulty via Modal AFTER choosing the Bot Mode!
+          botDiffModalContext = 'mode';
           pendingBotMode = mode;
           if ($('bot-difficulty-modal')) {
             $('bot-difficulty-modal').classList.remove('hidden');
@@ -1436,6 +1415,14 @@
       });
     });
 
+    if ($('btn-lobby-open-bot-diff')) {
+      $('btn-lobby-open-bot-diff').addEventListener('click', () => {
+        window.SFX.click();
+        botDiffModalContext = 'lobby';
+        if ($('bot-difficulty-modal')) $('bot-difficulty-modal').classList.remove('hidden');
+      });
+    }
+
     if ($('btn-close-bot-diff')) {
       $('btn-close-bot-diff').addEventListener('click', () => {
         window.SFX.click();
@@ -1447,9 +1434,13 @@
       $('btn-pick-bot-easy').addEventListener('click', () => {
         window.SFX.click();
         selectedBotDifficulty = 'easy';
+        $('bot-difficulty-modal').classList.add('hidden');
+        if (botDiffModalContext === 'lobby') {
+          send({ type: 'add_bot', difficulty: 'easy' });
+          return;
+        }
         const mode = pendingBotMode || '1v1';
         pendingBotMode = null;
-        $('bot-difficulty-modal').classList.add('hidden');
         launchRoomCreation(mode, true, 'easy');
       });
     }
@@ -1457,9 +1448,13 @@
       $('btn-pick-bot-hard').addEventListener('click', () => {
         window.SFX.click();
         selectedBotDifficulty = 'hard';
+        $('bot-difficulty-modal').classList.add('hidden');
+        if (botDiffModalContext === 'lobby') {
+          send({ type: 'add_bot', difficulty: 'hard' });
+          return;
+        }
         const mode = pendingBotMode || '1v1';
         pendingBotMode = null;
-        $('bot-difficulty-modal').classList.add('hidden');
         launchRoomCreation(mode, true, 'hard');
       });
     }

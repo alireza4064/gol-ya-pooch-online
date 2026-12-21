@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 14,
-  "latestVersionName": "1.4.0",
+  "latestVersionCode": 15,
+  "latestVersionName": "1.4.1",
   "minSupportedVersionCode": 1,
   "forceUpdate": false,
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "آپدیت خودکار روی صفحه لودینگ (سبک سوپرسل)، حذف کامل بکگراند مسکات‌ها و آواتارها، اصلاح جهت دست‌ها هنگام قایم کردن گل، رفع برش کارت‌ها و بج قرمز، بهبود پروفایل و صفحه جستجوی حریف"
+  "notes": "اصلاح کامل کارت‌های حالت بازی با تصاویر یکپارچه، بازطراحی خلوت و دقیق صفحه در انتظار حریف با بکگراند اصلی، کد اتاق درشت زیر VS، دکمه واحد بازی با ربات و انیمیشن راه‌رفتن پاهای ملخ"
 }
