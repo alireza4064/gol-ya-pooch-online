@@ -5991,3 +5991,139 @@ body.phase-hiding .table-mid-band {
   height: 32dvh !important;
   z-index: 11 !important;
 }
+
+/* ==================== v1.5.6 SEPARATE ANIMATED SPLASH HANDS, EXACT VS-BOT GAMEPLAY & LARGER BUTTONS ==================== */
+
+/* 1. Animated Loading Screen: Clean Sunburst Backdrop + 3 Pure-Transparent Hands Entering from Screen Edges */
+.loading-sunburst-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 66% 52%, rgba(155, 121, 114, 0.92) 0%, rgba(155, 121, 114, 0.86) 18%, transparent 19%),
+    repeating-conic-gradient(from 4deg at 66% 52%, #cfc0a9 0deg 14deg, #9b7972 14deg 28deg);
+  pointer-events: none;
+}
+.loading-hands-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 24%;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.splash-hand-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  will-change: transform;
+}
+.splash-hand-left {
+  animation: splashEnterLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             splashSwayLeft 2.4s ease-in-out 0.75s infinite alternate;
+}
+.splash-hand-topfist {
+  animation: splashEnterTopFist 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both,
+             splashBobFist 1.9s ease-in-out 0.85s infinite alternate;
+}
+.splash-hand-bottom {
+  animation: splashEnterBottom 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both,
+             splashSwayBottom 2.2s ease-in-out 1s infinite alternate;
+}
+@keyframes splashEnterLeft {
+  0% { transform: translate3d(-45%, 0, 0); opacity: 0.2; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes splashSwayLeft {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(10px, -4px, 0) rotate(1.2deg); }
+}
+@keyframes splashEnterTopFist {
+  0% { transform: translate3d(18%, -55%, 0); opacity: 0.2; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes splashBobFist {
+  0% { transform: translate3d(0, 0, 0) rotate(-1.4deg); }
+  100% { transform: translate3d(-6px, 8px, 0) rotate(1.6deg); }
+}
+@keyframes splashEnterBottom {
+  0% { transform: translate3d(20%, 50%, 0); opacity: 0.2; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes splashSwayBottom {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-8px, -6px, 0); }
+}
+
+/* 2. EXACT VS-BOT GAMEPLAY SCREEN (Clean table, no opponent badge, no mid dashed divider, centered player on bottom sage hill!) */
+body.vs-bot-mode #opponent-badge,
+body.vs-bot-mode #role-pill,
+body.vs-bot-mode #chat-drawer,
+body.vs-bot-mode .topbar {
+  display: none !important;
+}
+body.vs-bot-mode .workspace {
+  grid-template-columns: 1fr !important;
+}
+body.vs-bot-mode .room-layout {
+  padding: 0 !important;
+  gap: 0 !important;
+}
+body.vs-bot-mode .game-table {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+body.vs-bot-mode .table-mid-band::before {
+  display: none !important;
+}
+body.vs-bot-mode .center-status-pill {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+body.vs-bot-mode .timer-digits {
+  font-size: clamp(2rem, 8dvh, 3.4rem) !important;
+}
+
+/* 3. BIGGER, CHUNKIER, MORE COMFORTABLE MOBILE BUTTONS */
+.btn {
+  font-size: clamp(0.95rem, 2.2vw, 1.12rem);
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .main-start-btn {
+    padding: 9px 44px !important;
+    font-size: 1.18rem !important;
+  }
+  .main-join-code-btn {
+    padding: 6px 22px !important;
+    font-size: 0.92rem !important;
+  }
+  .main-bottom-left.exact-two-btns .btn {
+    min-width: 128px !important;
+    padding: 8px 20px !important;
+    font-size: 0.96rem !important;
+  }
+  .search-action-btn {
+    min-width: 138px !important;
+    padding: 9px 20px !important;
+    font-size: 0.98rem !important;
+  }
+  .comic-action-btn {
+    min-width: 144px !important;
+    padding: 9px 22px !important;
+    font-size: 0.98rem !important;
+  }
+  body.phase-hiding #btn-confirm-hide {
+    min-width: 138px !important;
+    padding: 7px 18px !important;
+    font-size: 0.94rem !important;
+  }
+}

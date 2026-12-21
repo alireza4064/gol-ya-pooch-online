@@ -7,14 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=155" />
+  <link rel="stylesheet" href="./style.css?v=156" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
 </head>
 <body>
-  <!-- ==================== ANIMATED COMIC HANDS LOADING SCREEN (SplachScreen.png 1:1) ==================== -->
+  <!-- ==================== ANIMATED COMIC HANDS LOADING SCREEN (Separate Edge-Entering Hands!) ==================== -->
   <div id="loading-screen" class="loading-screen" aria-label="در حال بارگذاری">
-    <img src="./assets/apk/splash-bg.jpg" alt="" class="loading-exact-bg" aria-hidden="true" />
+    <div class="loading-sunburst-bg" aria-hidden="true"></div>
+    <div class="loading-hands-stage" aria-hidden="true">
+      <img src="./assets/apk/splash-hand-left.png" alt="" class="splash-hand-layer splash-hand-left" />
+      <img src="./assets/apk/splash-hand-topfist.png" alt="" class="splash-hand-layer splash-hand-topfist" />
+      <img src="./assets/apk/splash-hand-bottom.png" alt="" class="splash-hand-layer splash-hand-bottom" />
+    </div>
     <div class="loading-bottom-ui">
       <div class="loading-tip-scroll">
         <span id="loading-tip-text">بازی گل یا پوچ بسیار عالی و زیباست.</span>
@@ -33,7 +38,7 @@
       </div>
       <button type="button" id="loading-skip-btn" class="btn btn-kraft btn-sm hidden" style="margin-top:4px;">ادامه بدون بروزرسانی</button>
     </div>
-    <div class="app-version-tag" id="loading-version-tag">v1.5.5</div>
+    <div class="app-version-tag" id="loading-version-tag">v1.5.6</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -213,7 +218,7 @@
       </svg>
     </button>
 
-    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.5.5</div>
+    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.5.6</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -717,7 +722,7 @@
         </div>
         <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">بررسی آپدیت (v1.5.5)</button>
+          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">بررسی آپدیت (v1.5.6)</button>
           <button type="button" id="btn-logout-account" class="btn btn-red btn-sm">خروج از حساب</button>
         </div>
       </div>
@@ -878,12 +883,12 @@
 
   <div id="remote-audios" style="position:fixed;width:0;height:0;opacity:0;pointer-events:none;"></div>
 
-  <script src="./telegram.js?v=155"></script>
-  <script src="./android.js?v=155"></script>
-  <script src="./social.js?v=155"></script>
-  <script src="./sfx.js?v=155"></script>
-  <script src="./hands-svg.js?v=155"></script>
-  <script src="./p2p-engine.js?v=155"></script>
-  <script src="./app.js?v=155"></script>
+  <script src="./telegram.js?v=156"></script>
+  <script src="./android.js?v=156"></script>
+  <script src="./social.js?v=156"></script>
+  <script src="./sfx.js?v=156"></script>
+  <script src="./hands-svg.js?v=156"></script>
+  <script src="./p2p-engine.js?v=156"></script>
+  <script src="./app.js?v=156"></script>
 </body>
 </html>

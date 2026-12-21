@@ -1033,7 +1033,7 @@
     const isBluffing = room.bluffHand && room.bluffHand.key === key && Date.now() - room.bluffHand.ts < 2400;
     const isEagleSafe = room.eagleSafePlayerId && room.eagleSafePlayerId === player.id && !iAmHiding;
 
-    const mirror = hand === 'right';
+    const mirror = hand === 'left';
     if (isCut) {
       svg = window.HandsArt.choppedBone ? window.HandsArt.choppedBone(sleeveColor) : window.HandsArt.openPooch(sleeveColor, mirror);
       cls += ' opened-pooch cut-bone-hand';
@@ -1064,11 +1064,17 @@
     }>${svg}</button>`;
   }
 
+  let roundAutoAdvanceTimer = null;
+
   function renderResultModal(me) {
     const modal = $('result-modal');
     const confettiLayer = $('win-confetti-layer');
     const crowdHands = $('win-crowd-hands');
     if (room.phase !== 'ROUND_RESULT' && room.phase !== 'GAME_OVER') {
+      if (roundAutoAdvanceTimer) {
+        clearTimeout(roundAutoAdvanceTimer);
+        roundAutoAdvanceTimer = null;
+      }
       modal.classList.add('hidden');
       modal.classList.remove('round-win-mode', 'round-lose-mode', 'match-over-win', 'match-over-lose');
       if (confettiLayer) confettiLayer.classList.add('hidden');
@@ -1123,6 +1129,26 @@
         if (confettiLayer) confettiLayer.classList.add('hidden');
         if (crowdHands) crowdHands.classList.add('hidden');
       }
+
+      // Auto-dismiss Round Win/Lose banner after 2.6s (and allow tapping anywhere on banner to continue!)
+      if (!roundAutoAdvanceTimer && (me.id === room.hostId || room.settings.vsBot)) {
+        roundAutoAdvanceTimer = setTimeout(() => {
+          roundAutoAdvanceTimer = null;
+          if (room && room.phase === 'ROUND_RESULT') {
+            send({ type: 'next_round' });
+          }
+        }, 2600);
+      }
+      modal.onclick = (e) => {
+        if (room && room.phase === 'ROUND_RESULT' && e.target !== $('btn-play-again')) {
+          if (roundAutoAdvanceTimer) {
+            clearTimeout(roundAutoAdvanceTimer);
+            roundAutoAdvanceTimer = null;
+          }
+          window.SFX.click();
+          send({ type: 'next_round' });
+        }
+      };
     }
   }
 
