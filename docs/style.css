@@ -6499,3 +6499,56 @@ body.vs-bot-mode #opponent-badge {
     bottom: 12px !important;
   }
 }
+
+/* ==================== v1.7.1 LONGER HANDS, WIDER HAND SPACING & SMART NON-BLOCKING TOASTS ==================== */
+
+/* 1. Taller, more elongated hands emerging clearly out of red/green waves without hitting center timer */
+.hand-slot {
+  height: clamp(132px, 39dvh, 180px) !important;
+  aspect-ratio: 130 / 238 !important;
+}
+.pair-hands-row {
+  gap: clamp(16px, 3.2vw, 34px) !important;
+}
+/* In VS-Bot mode when hiding at the bottom, spread the two hands nicely around the centered player avatar! */
+body.vs-bot-mode #hands-bottom .pair-hands-row {
+  gap: clamp(74px, 15vw, 128px) !important;
+}
+#hands-top {
+  top: -4px !important;
+}
+#hands-bottom {
+  bottom: -4px !important;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .hand-slot {
+    height: clamp(124px, 38dvh, 154px) !important;
+  }
+  .pair-hands-row {
+    gap: 18px !important;
+  }
+  body.vs-bot-mode #hands-bottom .pair-hands-row {
+    gap: 78px !important;
+  }
+}
+
+/* 2. Smart Non-Blocking Toast Placement: NEVER covers active hands or user actions! */
+body.phase-hiding #table-notice-scroll {
+  top: 48px !important;
+  bottom: auto !important;
+}
+body:not(.phase-hiding) #table-notice-scroll {
+  top: auto !important;
+  bottom: 64px !important;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  body.phase-hiding #table-notice-scroll {
+    top: 44px !important;
+    bottom: auto !important;
+  }
+  body:not(.phase-hiding) #table-notice-scroll {
+    top: auto !important;
+    bottom: 56px !important;
+  }
+}
