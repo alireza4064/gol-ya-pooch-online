@@ -5733,3 +5733,67 @@ body.in-search .stage,
   0% { transform: rotate(-6deg); }
   100% { transform: rotate(6deg); }
 }
+
+/* ==================== v1.5.3 EXACT ORIGINAL TORN-PARCHMENT ROUND WIN / LOSE BANNER (ANDROID LANDSCAPE 1:1) ==================== */
+#result-modal.round-win-mode .round-banner-strip,
+#result-modal.round-lose-mode .round-banner-strip {
+  width: 100vw !important;
+  max-width: none !important;
+  min-height: clamp(205px, 60dvh, 360px) !important;
+  background: url('./assets/apk/round-result-banner.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 26px 24px 28px !important;
+}
+
+#result-modal.round-win-mode .result-mascot-img,
+#result-modal.round-lose-mode .result-mascot-img {
+  height: clamp(120px, 34dvh, 195px) !important;
+  width: auto !important;
+  margin: -86px auto 0 !important;
+  filter: drop-shadow(0 4px 6px rgba(24, 18, 12, 0.25));
+}
+
+#result-modal.round-win-mode .result-actions-row,
+#result-modal.round-lose-mode .result-actions-row {
+  margin-top: 2px;
+}
+
+#result-modal.round-win-mode #btn-next-round,
+#result-modal.round-lose-mode #btn-next-round {
+  padding: 6px 26px !important;
+  font-size: 0.96rem !important;
+  min-width: 145px;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  #result-modal.round-win-mode .round-banner-strip,
+  #result-modal.round-lose-mode .round-banner-strip {
+    min-height: 62dvh !important;
+    padding: 18px 18px 20px !important;
+  }
+  #result-modal.round-win-mode .result-mascot-img,
+  #result-modal.round-lose-mode .result-mascot-img {
+    height: 118px !important;
+    margin: -64px auto -2px !important;
+  }
+  #result-modal.round-win-mode .result-headline,
+  #result-modal.round-lose-mode .result-headline {
+    font-size: 2.15rem !important;
+  }
+  #result-modal.round-win-mode .round-score-line,
+  #result-modal.round-lose-mode .round-score-line {
+    font-size: 1.15rem !important;
+    margin-bottom: 6px !important;
+  }
+  #result-modal.round-win-mode #btn-next-round,
+  #result-modal.round-lose-mode #btn-next-round {
+    padding: 5px 22px !important;
+    font-size: 0.86rem !important;
+  }
+}

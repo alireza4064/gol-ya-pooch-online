@@ -80,23 +80,30 @@
     const el = $('card-deal-overlay');
     const pair = $('card-deal-pair');
     if (!el || !pair || !room || !room.settings.enableCards) return;
-    const isHiding = me.team === room.golTeam;
-    const imgs = isHiding
-      ? [
-          { src: './assets/apk/card-zaman.png', alt: 'زمان' },
-          { src: './assets/card-farib.png', alt: 'فریب' },
-        ]
-      : [
-          { src: './assets/card-separ.png', alt: 'سپر بلا' },
-          { src: './assets/card-joft-pooch.png', alt: 'جفت پوچ' },
-        ];
-    pair.innerHTML = imgs
-      .map((c) => `<img src="${c.src}" alt="${c.alt}" class="deal-card-img" />`)
+    const myCards = (room.cards && room.cards[me.team]) || {};
+    const keyMap = {
+      burnPooch: 'burnPooch',
+      cutHand: 'cutHand',
+      eagleEye: 'eagleEye',
+      swapHand: 'swapHand',
+      dizzy: 'dizzy',
+      timeCut: 'timeCut',
+      double: 'double_guesser',
+      defuse: 'defuse',
+    };
+    const dealt = Object.keys(keyMap)
+      .filter((k) => (myCards[k] || 0) > 0)
+      .slice(0, 3)
+      .map((k) => CARD_CATALOG[keyMap[k]])
+      .filter(Boolean);
+    if (dealt.length === 0) return;
+    pair.innerHTML = dealt
+      .map((c) => `<img src="${c.img}" alt="${c.title}" class="deal-card-img" />`)
       .join('');
     el.classList.remove('hidden');
     window.SFX.card();
     if (cardDealTimer) clearTimeout(cardDealTimer);
-    cardDealTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    cardDealTimer = setTimeout(() => el.classList.add('hidden'), 2400);
   }
 
   function showPoochCelebrateOverlay(count) {

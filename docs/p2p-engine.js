@@ -71,18 +71,53 @@
     return s;
   }
 
-  function createInitialCards(enabled) {
-    const n = enabled ? 1 : 0;
+  function createEmptyCards() {
     return {
-      double: n,
-      burnPooch: n,
-      swapHand: n,
-      timeCut: n,
-      dizzy: n,
-      defuse: n,
-      cutHand: n,
-      eagleEye: n,
+      double: 0,
+      burnPooch: 0,
+      swapHand: 0,
+      timeCut: 0,
+      dizzy: 0,
+      defuse: 0,
+      cutHand: 0,
+      eagleEye: 0,
     };
+  }
+
+  // Smart Balanced Random 3-Card Deal (Max 3 cards per team, balanced strategically against opponent!)
+  function createBalancedCardsPair(enabled) {
+    if (!enabled) {
+      return { A: createEmptyCards(), B: createEmptyCards() };
+    }
+    const offensePool = ['burnPooch', 'cutHand', 'eagleEye'];
+    const defensePool = ['swapHand', 'dizzy', 'timeCut'];
+    const tacticalPool = ['double', 'defuse'];
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const pickCounter = (arr, oppPick) => {
+      // 65% chance to give a distinct complementary card, 35% mirror match
+      const others = arr.filter((x) => x !== oppPick);
+      return others.length > 0 && Math.random() < 0.65 ? pick(others) : oppPick;
+    };
+
+    const aOff = pick(offensePool);
+    const aDef = pick(defensePool);
+    const aTac = pick(tacticalPool);
+
+    const bOff = pickCounter(offensePool, aOff);
+    const bDef = pickCounter(defensePool, aDef);
+    // Smart tactical counter: if A has Double (2x), give B high chance of Defuse or Double!
+    const bTac = aTac === 'double' ? (Math.random() < 0.6 ? 'defuse' : 'double') : pick(tacticalPool);
+
+    const A = createEmptyCards();
+    const B = createEmptyCards();
+    A[aOff] = 1;
+    A[aDef] = 1;
+    A[aTac] = 1;
+    B[bOff] = 1;
+    B[bDef] = 1;
+    B[bTac] = 1;
+    return { A, B };
   }
 
   function otherTeam(t) {
@@ -363,10 +398,7 @@
           phase: 'LOBBY',
           players,
           scores: { A: 0, B: 0 },
-          cards: {
-            A: createInitialCards(enableCards),
-            B: createInitialCards(enableCards),
-          },
+          cards: createBalancedCardsPair(enableCards),
           round: 0,
           golTeam: 'A',
           golHolder: null,
@@ -1023,10 +1055,7 @@
           return;
         }
         r.scores = { A: 0, B: 0 };
-        r.cards = {
-          A: createInitialCards(r.settings.enableCards),
-          B: createInitialCards(r.settings.enableCards),
-        };
+        r.cards = createBalancedCardsPair(r.settings.enableCards);
         r.round = 0;
         r.golTeam = Math.random() < 0.5 ? 'A' : 'B';
         r.winnerTeam = null;

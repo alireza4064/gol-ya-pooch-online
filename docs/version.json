@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 18,
-  "latestVersionName": "1.5.2",
+  "latestVersionCode": 19,
+  "latestVersionName": "1.5.3",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 16,
   "forceUpdate": false,
   "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "پایین‌تر آوردن سفیدی چشم و واضح‌تر شدن تعقیب مردمک‌ها به سمت ملخ در صفحه در انتظار حریف"
+  "notes": "سیستم هوشمند و تصادفی حداکثر ۳ کارت متوازن برای هر تیم + بنر تمام‌عرض پاره‌شده اصلی برای برد و باخت راند در نسخه اندروید"
 }
