@@ -6404,3 +6404,98 @@ body.phase-hiding-confirm #action-bar {
   0% { transform: translate(140px, 0); }
   100% { transform: translate(0, 0); }
 }
+
+/* ==================== v1.6.2 EXACT Z-INDEX HIERARCHY, PROPER HAND SIZE & VISIBLE BOT AVATAR ==================== */
+
+/* Restore Opponent (Bot) Avatar in VS-Bot Mode so it is ALWAYS visible! */
+body.vs-bot-mode #opponent-badge {
+  display: inline-flex !important;
+  z-index: 18 !important;
+}
+
+/* 1. BOTTOM-MOST LAYER (z-index: 4): Hands with exact viewport-proportional height (NEVER hits center timer!) */
+#hands-top {
+  z-index: 4 !important;
+  top: 4px !important;
+  padding: 0 76px !important;
+}
+#hands-bottom {
+  z-index: 4 !important;
+  bottom: 4px !important;
+  padding: 0 76px !important;
+}
+.hand-slot {
+  width: auto !important;
+  height: clamp(104px, 31dvh, 152px) !important;
+  aspect-ratio: 130 / 225 !important;
+  padding: 0 !important;
+}
+.hand-art-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+/* 2. MIDDLE LAYER (z-index: 8): Top Red Wave & Bottom Sage-Green Wave cleanly over hand sleeves */
+.table-top-wave {
+  z-index: 8 !important;
+  min-height: 50px !important;
+  height: 50px !important;
+}
+.table-bottom-wave {
+  z-index: 8 !important;
+  min-height: 54px !important;
+  height: 54px !important;
+}
+
+/* 3. TOP LAYER (z-index: 15-24): EVERYTHING ELSE ALWAYS ABOVE WAVES & HANDS! */
+.table-mid-band {
+  z-index: 15 !important;
+}
+.score-dashed-box {
+  z-index: 16 !important;
+}
+.pooch-note {
+  z-index: 18 !important;
+  bottom: 18px !important;
+}
+#opponent-badge,
+#me-badge {
+  z-index: 18 !important;
+}
+.table-cards-dock {
+  z-index: 18 !important;
+}
+#btn-table-exit.table-exit-btn {
+  z-index: 20 !important;
+}
+#hands-top .hand-slot.selected-hand,
+#hands-bottom .hand-slot.selected-hand {
+  z-index: 25 !important;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .table-top-wave {
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+  .table-bottom-wave {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+  .hand-slot {
+    height: clamp(96px, 30dvh, 122px) !important;
+  }
+  #hands-top {
+    top: 2px !important;
+  }
+  #hands-bottom {
+    bottom: 2px !important;
+  }
+  body.vs-bot-mode .timer-digits {
+    font-size: 2rem !important;
+  }
+  .pooch-note {
+    bottom: 12px !important;
+  }
+}

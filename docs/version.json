@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 27,
-  "latestVersionName": "1.6.1",
+  "latestVersionCode": 28,
+  "latestVersionName": "1.6.2",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 16,
   "forceUpdate": false,
   "otaUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "بازسازی کامل صفحه لودینگ با ۶ دست جداگانه وکتوری ۱ به ۱ بدون بکگراند و بدون برش که هرکدام از لبه خودشان وارد صفحه می‌شوند و کشیده می‌شوند"
+  "notes": "اصلاح کامل ترتیب لایه‌های z-index (دست‌ها زیرین‌ترین، بعد نوار قرمز/سبز، بعد تعداد پوچز و آواتارها و بقیه المان‌ها روی همه)، تنظیم دقیق اندازه دست‌ها برای عدم برخورد با تایمر وسط، و نمایش آواتار ربات"
 }
