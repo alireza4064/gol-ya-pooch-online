@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=175" />
+  <link rel="stylesheet" href="./style.css?v=176" />
   <style>
     body { margin: 0; overflow: hidden; background: #1c1917; font-family: 'Vazirmatn', sans-serif; }
     .preview-switcher {
@@ -92,7 +92,10 @@
   <div id="match-lose-scene" class="match-final-scene hidden">
     <img src="./assets/figma/lose-final-back.png" alt="" class="mf-lose-bg" />
     <img src="./assets/figma/web.png" alt="" class="mf-lose-web" />
-    <img src="./assets/figma/spider.png" alt="" class="mf-lose-spider" />
+    <div class="mf-spider-rig" aria-hidden="true">
+      <div class="mf-spider-silk"></div>
+      <img src="./assets/figma/spider-body.png" alt="" class="mf-spider-body" />
+    </div>
     <div class="mf-stage">
       <div class="mf-scroll-group lose">
         <img src="./assets/figma/scroll-lose.png" alt="" class="mf-layer mf-scroll-img lose" />
@@ -127,7 +130,7 @@
       loseScene.classList.remove('hidden');
       winScene.classList.add('hidden');
       // Retrigger spider drop & gravestone rise animation cleanly
-      loseScene.querySelectorAll('.mf-lose-spider, .mf-grave-left, .mf-grave-right').forEach((el) => {
+      loseScene.querySelectorAll('.mf-spider-rig, .mf-spider-silk, .mf-spider-body, .mf-grave-left, .mf-grave-right').forEach((el) => {
         el.style.animation = 'none';
         void el.offsetWidth;
         el.style.animation = '';
