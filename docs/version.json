@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 41,
-  "latestVersionName": "1.8.2",
+  "latestVersionCode": 42,
+  "latestVersionName": "1.8.3",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "تغییر تمپو و هیجان موسیقی در امتیاز حساس و شاه‌گل، اسلایدر جداگانه موسیقی و افکت‌ها در تنظیمات، صدای سکه طلایی گل و پوف پوچ، صدای ورق خوردن کاغذ مودال‌ها و آه جمعی تماشاگران در لحظات حساس"
+  "notes": "رفع فوری باگ قطع شدن صدا در موتور Karplus-Strong (خطای NaN در اندیس سیم) و مقدار اولیه ولوم در localStorage"
 }

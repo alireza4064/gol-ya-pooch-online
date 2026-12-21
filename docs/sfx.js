@@ -16,12 +16,14 @@
   let sfxVolBus = null;
   let enabled = true;
 
-  // Persisted independent Music & SFX volumes (0.0 .. 1.0)
-  let musicVol = Number(localStorage.getItem('gyp_music_vol'));
-  if (!Number.isFinite(musicVol)) musicVol = 0.8;
+  // Persisted independent Music & SFX volumes (0.0 .. 1.0) — guard against Number(null) === 0!
+  const rawMusicVol = localStorage.getItem('gyp_music_vol');
+  let musicVol = rawMusicVol !== null && rawMusicVol !== '' ? Number(rawMusicVol) : 0.85;
+  if (!Number.isFinite(musicVol)) musicVol = 0.85;
   musicVol = Math.max(0, Math.min(1, musicVol));
 
-  let sfxVol = Number(localStorage.getItem('gyp_sfx_vol'));
+  const rawSfxVol = localStorage.getItem('gyp_sfx_vol');
+  let sfxVol = rawSfxVol !== null && rawSfxVol !== '' ? Number(rawSfxVol) : 1.0;
   if (!Number.isFinite(sfxVol)) sfxVol = 1.0;
   sfxVol = Math.max(0, Math.min(1, sfxVol));
 
@@ -92,34 +94,27 @@
       sfxVolBus.gain.setValueAtTime(sfxVol, ctx.currentTime);
       sfxVolBus.connect(masterComp);
 
-      // Warm Concert Hall / Studio Stage Reverb Bus
+      // Clean Feedforward Multi-Tap Hall Reverb (100% NaN-safe, zero feedback runaway risk!)
       reverbIn = ctx.createGain();
       reverbIn.gain.setValueAtTime(0.32, ctx.currentTime);
-      const d1 = ctx.createDelay(0.5);
-      const d2 = ctx.createDelay(0.5);
-      const d3 = ctx.createDelay(0.5);
-      d1.delayTime.setValueAtTime(0.071, ctx.currentTime);
-      d2.delayTime.setValueAtTime(0.137, ctx.currentTime);
-      d3.delayTime.setValueAtTime(0.213, ctx.currentTime);
-      const fb1 = ctx.createGain();
-      const fb2 = ctx.createGain();
-      fb1.gain.setValueAtTime(0.34, ctx.currentTime);
-      fb2.gain.setValueAtTime(0.30, ctx.currentTime);
       const rvFilter = ctx.createBiquadFilter();
       rvFilter.type = 'lowpass';
       rvFilter.frequency.setValueAtTime(2200, ctx.currentTime);
+      reverbIn.connect(rvFilter);
 
-      reverbIn.connect(d1);
-      reverbIn.connect(d2);
-      reverbIn.connect(d3);
-      d1.connect(rvFilter);
-      d2.connect(rvFilter);
-      d3.connect(rvFilter);
-      rvFilter.connect(fb1);
-      rvFilter.connect(fb2);
-      fb1.connect(d2);
-      fb2.connect(d3);
-      rvFilter.connect(masterComp);
+      [
+        { t: 0.068, g: 0.55 },
+        { t: 0.135, g: 0.36 },
+        { t: 0.215, g: 0.22 },
+      ].forEach((tap) => {
+        const d = ctx.createDelay(0.5);
+        d.delayTime.setValueAtTime(tap.t, ctx.currentTime);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(tap.g, ctx.currentTime);
+        rvFilter.connect(d);
+        d.connect(g);
+        g.connect(masterComp);
+      });
 
       masterComp.connect(masterGain);
       masterGain.connect(ctx.destination);
@@ -169,6 +164,8 @@
   }
   document.addEventListener('pointerdown', unlockAudio, { passive: true });
   document.addEventListener('touchstart', unlockAudio, { passive: true });
+  document.addEventListener('touchend', unlockAudio, { passive: true });
+  document.addEventListener('click', unlockAudio, { passive: true });
 
   // ==================== KARPLUS-STRONG PHYSICAL STRING MODEL (REAL TAR / SETAR / SANTUR!) ====================
   function getPluckedStringBuffer(c, freq, dur, decay = 0.9965, brightness = 0.52) {
@@ -189,9 +186,11 @@
       prev = prev * (1 - brightness) + n * brightness;
       out[i] = prev;
     }
-    // Karplus-Strong waveguide feedback loop
+    // Karplus-Strong waveguide feedback loop (safe index bounds — zero NaN!)
     for (let i = period; i < totalSamples; i++) {
-      out[i] = decay * 0.5 * (out[i - period] + out[i - period - 1]);
+      const a = out[i - period];
+      const b = i - period - 1 >= 0 ? out[i - period - 1] : out[0];
+      out[i] = decay * 0.5 * (a + b);
     }
     ksCache.set(key, buf);
     return buf;
