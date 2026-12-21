@@ -102,7 +102,7 @@
   function patchAndroidUI() {
     const inviteBtn = document.getElementById('btn-invite-tg');
     if (inviteBtn) {
-      inviteBtn.textContent = '📤 اشتراک‌گذاری لینک دعوت';
+      inviteBtn.textContent = 'اشتراک‌گذاری لینک دعوت';
     }
   }
 
@@ -154,6 +154,11 @@
       const inviteModal = document.getElementById('incoming-invite-modal');
       if (inviteModal && !inviteModal.classList.contains('hidden')) {
         inviteModal.classList.add('hidden');
+        return;
+      }
+      const settingsModal = document.getElementById('settings-modal');
+      if (settingsModal && !settingsModal.classList.contains('hidden')) {
+        settingsModal.classList.add('hidden');
         return;
       }
       const botDiffModal = document.getElementById('bot-difficulty-modal');

@@ -4908,3 +4908,312 @@ body.vs-bot-mode #me-badge .corner-avatar-wrap {
     padding: 5px 16px;
   }
 }
+
+/* ==================== v1.3.1 EXACT 1:1 MAIN SCREEN (AVATAR, 2 BUTTONS & HEADSET ICON) ==================== */
+.exact-profile-corner {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0 !important;
+  top: 14px !important;
+  right: 16px !important;
+}
+.exact-profile-corner .main-stitched-avatar {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #f5e6ca;
+  border: 3px solid #18120c;
+  box-shadow: 0 0 0 4px rgba(215, 196, 164, 0.72), 0 4px 10px rgba(0, 0, 0, 0.25);
+  z-index: 3;
+  flex-shrink: 0;
+}
+.exact-profile-corner .main-cloud-bubble {
+  margin-right: -14px;
+  padding: 6px 20px 6px 18px !important;
+  background: #f8f0df !important;
+  border: 2.6px solid #18120c !important;
+  border-radius: 18px 8px 8px 18px / 22px 12px 12px 22px !important;
+  font-size: 0.96rem !important;
+  font-weight: 900 !important;
+  color: #18120c !important;
+  box-shadow: 0 3px 0 rgba(24, 18, 12, 0.25);
+  z-index: 2;
+}
+
+.main-bottom-left.exact-two-btns {
+  gap: 10px !important;
+}
+.main-bottom-left.exact-two-btns .btn {
+  min-width: 138px;
+  padding: 9px 22px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.main-headset-btn {
+  position: fixed;
+  bottom: 18px;
+  right: 22px;
+  z-index: 6;
+  width: 72px;
+  height: 72px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 0 rgba(24, 18, 12, 0.28));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.main-headset-btn:hover {
+  transform: scale(1.09) rotate(-4deg);
+}
+.main-headset-btn:active {
+  transform: scale(0.95);
+}
+.main-headset-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .exact-profile-corner .main-stitched-avatar {
+    width: 52px;
+    height: 52px;
+  }
+  .exact-profile-corner .main-cloud-bubble {
+    font-size: 0.82rem !important;
+    padding: 4px 16px 4px 14px !important;
+  }
+  .main-bottom-left.exact-two-btns .btn {
+    min-width: 112px;
+    padding: 6px 16px;
+    font-size: 0.86rem;
+  }
+  .main-headset-btn {
+    width: 56px;
+    height: 56px;
+    bottom: 10px;
+    right: 14px;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .main-headset-btn {
+    width: 56px;
+    height: 56px;
+    bottom: 14px;
+    right: 14px;
+  }
+}
+
+/* ==================== SETTINGS MODAL ==================== */
+.settings-modal-card {
+  position: relative;
+  max-width: 440px;
+}
+.settings-menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.settings-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px !important;
+  font-size: 0.9rem !important;
+}
+
+/* ==================== TABLE MIC SVG ==================== */
+.table-mic-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+/* ==================== EXACT 1:1 FULL-WIDTH ROUND WIN / LOSE TORN BANNER + CHEERING HANDS + CONFETTI ==================== */
+#result-modal.round-win-mode,
+#result-modal.round-lose-mode {
+  padding: 0 !important;
+  background: rgba(24, 20, 16, 0.42);
+  overflow: hidden;
+}
+
+#result-modal.round-win-mode .round-banner-strip,
+#result-modal.round-lose-mode .round-banner-strip {
+  width: 100vw !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: 4px solid #18120c !important;
+  border-bottom: 4px solid #18120c !important;
+  background:
+    radial-gradient(ellipse at center, #fbf3e1 52%, #e6d7bd 100%) !important;
+  padding: 20px 24px 18px !important;
+  position: relative;
+  z-index: 6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32) !important;
+  animation: bannerSlipIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#result-modal.round-win-mode .result-mascot-img,
+#result-modal.round-lose-mode .result-mascot-img {
+  width: clamp(110px, 24dvh, 175px);
+  margin: -72px auto 2px;
+  border-radius: 0;
+  filter: drop-shadow(0 6px 8px rgba(24, 18, 12, 0.28));
+  animation: mascotBounceIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#result-modal.round-win-mode .result-headline,
+#result-modal.round-lose-mode .result-headline {
+  font-size: clamp(2.1rem, 6.2vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  -webkit-text-stroke: 2.6px #18120c;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #18120c;
+  margin-bottom: 6px;
+}
+#result-modal.round-win-mode .result-headline.win {
+  color: #3d7c6d;
+}
+#result-modal.round-lose-mode .result-headline.lose {
+  color: #c13e3e;
+}
+
+.round-score-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 4vw, 32px);
+  font-size: clamp(1.1rem, 3.2vw, 1.75rem) !important;
+  font-weight: 900 !important;
+  margin-bottom: 12px !important;
+}
+.round-score-line .res-my-team {
+  color: #2b241d;
+}
+.round-score-line .res-sep {
+  color: #5c5348;
+}
+.round-score-line .res-opp-team {
+  color: #847a6e;
+}
+
+.result-actions-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  position: relative;
+  z-index: 8;
+}
+
+/* Rising Black Silhouette Cheering Hands on WIN */
+.win-crowd-hands {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  height: clamp(110px, 30dvh, 220px);
+  z-index: 9;
+  pointer-events: none;
+  animation: crowdRiseUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.win-crowd-hands svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.crowd-wave-front {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: crowdCheerBob 1.15s ease-in-out infinite alternate;
+}
+.crowd-wave-back {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: crowdCheerBob 1.45s ease-in-out 0.25s infinite alternate;
+}
+
+@keyframes crowdRiseUp {
+  from { transform: translateY(110%); opacity: 0.4; }
+  to { transform: translateY(0%); opacity: 1; }
+}
+@keyframes crowdCheerBob {
+  0% { transform: translateY(0px) rotate(-0.8deg); }
+  100% { transform: translateY(-10px) rotate(0.8deg); }
+}
+
+/* Falling Torn-Paper Confetti on WIN */
+.win-confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti-scrap {
+  position: absolute;
+  top: -12%;
+  border: 1.5px solid rgba(24, 18, 12, 0.45);
+  border-radius: 2px 4px 1px 3px;
+  opacity: 0.95;
+  animation-name: confettiFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10vh) translateX(0px) rotate(var(--start-rot, 0deg));
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  50% {
+    transform: translateY(52vh) translateX(22px) rotate(calc(var(--start-rot, 0deg) + 210deg));
+  }
+  90% { opacity: 0.95; }
+  100% {
+    transform: translateY(112vh) translateX(-18px) rotate(calc(var(--start-rot, 0deg) + 420deg));
+    opacity: 0;
+  }
+}
+
+@keyframes bannerSlipIn {
+  from { transform: scaleY(0.82); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes mascotBounceIn {
+  0% { transform: translateY(28px) scale(0.7); opacity: 0; }
+  65% { transform: translateY(-6px) scale(1.06); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  #result-modal.round-win-mode .round-banner-strip,
+  #result-modal.round-lose-mode .round-banner-strip {
+    padding: 12px 18px 12px !important;
+  }
+  #result-modal.round-win-mode .result-mascot-img,
+  #result-modal.round-lose-mode .result-mascot-img {
+    width: 104px;
+    margin: -54px auto 0;
+  }
+  #result-modal.round-win-mode .result-headline,
+  #result-modal.round-lose-mode .result-headline {
+    font-size: 2rem;
+    margin-bottom: 2px;
+  }
+  .round-score-line {
+    font-size: 1.08rem !important;
+    margin-bottom: 8px !important;
+  }
+  .win-crowd-hands {
+    height: 26dvh;
+  }
+}

@@ -25,6 +25,39 @@
 
   const $ = (id) => document.getElementById(id);
 
+  const ICO = {
+    mic: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="11" rx="3.5" fill="#7c878e" stroke="#18120c" stroke-width="2"/><path d="M5.5,11 C5.5,15 8.5,17.5 12,17.5 C15.5,17.5 18.5,15 18.5,11 M12,17.5 L12,21 M8.5,21 L15.5,21" fill="none" stroke="#18120c" stroke-width="2" stroke-linecap="round"/></svg>',
+    micOff: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="11" rx="3.5" fill="#d97777" stroke="#18120c" stroke-width="2"/><path d="M5.5,11 C5.5,15 8.5,17.5 12,17.5 C15.5,17.5 18.5,15 18.5,11 M12,17.5 L12,21 M4,4 L20,20" fill="none" stroke="#18120c" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    bell: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6,16 L18,16 L16.5,10 C16.5,6.8 14.5,5 12,5 C9.5,5 7.5,6.8 7.5,10 Z" fill="#f4b838" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="18.5" r="2" fill="#18120c"/></svg>',
+    bellOff: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6,16 L18,16 L16.5,10 C16.5,6.8 14.5,5 12,5 C9.5,5 7.5,6.8 7.5,10 Z" fill="#b7aa97" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/><path d="M4,4 L20,20" stroke="#b53c3c" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    fist: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6,10 C6,7 8,6 10,7 L14,6 C17,6 19,8 19,12 L18,17 C17,19 14,20 11,19 L7,18 C5.5,17 5.5,13 6,10 Z" fill="#f3be8d" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/><path d="M9,12 L11,14 L13,12 L15,14" fill="none" stroke="#18120c" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    eye: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5,12 C5.5,7 18.5,7 21.5,12 C18.5,17 5.5,17 2.5,12 Z" fill="#f8eed9" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="#18120c"/></svg>',
+    trophy: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6,4 L18,4 L16.5,12 C16,15 14,16.5 12,16.5 C10,16.5 8,15 7.5,12 Z" fill="#f4b838" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/><path d="M12,16.5 L12,20 M8,20 L16,20" stroke="#18120c" stroke-width="2" stroke-linecap="round"/></svg>',
+    send: '<svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3,12 L21,4 L17,20 L11,14 Z" fill="#3d786a" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/></svg>',
+  };
+
+  function spawnWinConfetti() {
+    const layer = $('win-confetti-layer');
+    if (!layer) return;
+    const colors = ['#c43d3d', '#2b8a7e', '#f4b838', '#f8eed9', '#b53c3c', '#3d7c6d'];
+    const pieces = [];
+    for (let i = 0; i < 30; i++) {
+      const left = (Math.random() * 98).toFixed(1);
+      const delay = (Math.random() * 2.4).toFixed(2);
+      const dur = (2.6 + Math.random() * 2.4).toFixed(2);
+      const size = Math.round(9 + Math.random() * 9);
+      const rot = Math.round(Math.random() * 360);
+      const color = colors[i % colors.length];
+      pieces.push(
+        `<span class="confetti-scrap" style="left:${left}%;width:${size}px;height:${Math.round(
+          size * 1.35
+        )}px;background:${color};animation-delay:-${delay}s;animation-duration:${dur}s;--start-rot:${rot}deg;"></span>`
+      );
+    }
+    layer.innerHTML = pieces.join('');
+    layer.classList.remove('hidden');
+  }
+
   function toFaNum(val) {
     const fa = '۰۱۲۳۴۵۶۷۸۹';
     return String(val).replace(/[0-9]/g, (d) => fa[Number(d)]);
@@ -621,7 +654,7 @@
 
     const iAmHiding = me.team === room.golTeam;
     const iAmGuessing = me.team === room.guessingTeam;
-    $('role-pill').textContent = iAmHiding ? '✊ گل‌دار' : '👀 جوینده';
+    $('role-pill').innerHTML = iAmHiding ? `${ICO.fist} گل‌دار` : `${ICO.eye} جوینده`;
 
     let banner = room.lastEvent ? room.lastEvent.text : '';
     if (room.phase === 'HIDING') {
@@ -689,22 +722,22 @@
       if (room.phase === 'HIDING' && iAmHiding) {
         callout.className = 'turn-callout your-turn';
         callout.textContent = room.golHolder
-          ? '🟢 عالی! حالا دکمه «قایم کردم» رو بزن 👇'
-          : '🟢 نوبت توئه! روی یکی از دست‌های پایین بزن تا گل رو قایم کنی 👇';
+          ? 'عالی! حالا دکمه «قایم کردم» رو بزن'
+          : 'نوبت توئه! روی یکی از دست‌های پایین بزن تا گل رو قایم کنی';
       } else if (room.phase === 'SWAPPING' && iAmHiding) {
         callout.className = 'turn-callout your-turn';
-        callout.textContent = '🔀 کارت فریب! گل رو جابه‌جا کن و «قایم کردم» رو بزن 👇';
+        callout.textContent = 'کارت فریب! گل رو جابه‌جا کن و «قایم کردم» رو بزن';
       } else if (room.phase === 'GUESSING' && iAmGuessing) {
         callout.className = 'turn-callout your-turn';
         callout.textContent = selectedGuessHand
-          ? '🎯 حالا بگو «گُل» یا «پوچ»!'
-          : '🎯 نوبت توئه! روی یکی از مشت‌های بالا بزن تا حدس بزنی 👆';
+          ? 'حالا بگو «گُل» یا «پوچ»!'
+          : 'نوبت توئه! روی یکی از مشت‌های بالا بزن تا حدس بزنی';
       } else if (room.phase === 'HIDING' || room.phase === 'SWAPPING') {
         callout.className = 'turn-callout waiting-turn';
-        callout.textContent = '⏳ تیم حریف داره گل رو قایم می‌کنه...';
+        callout.textContent = 'تیم حریف داره گل رو قایم می‌کنه...';
       } else if (room.phase === 'GUESSING') {
         callout.className = 'turn-callout waiting-turn';
-        callout.textContent = '👀 تیم حریف داره حدس می‌زنه — می‌تونی بلوف بزنی!';
+        callout.textContent = 'تیم حریف داره حدس می‌زنه — می‌تونی بلوف بزنی!';
       } else {
         callout.className = 'turn-callout hidden';
       }
@@ -774,7 +807,7 @@
     } else if (room.phase === 'GUESSING' && iAmHiding) {
       // Holder can trigger a cheeky bluff wiggle on a random closed hand!
       actionBar.innerHTML = `
-        <button type="button" id="btn-bluff-wiggle" class="btn btn-kraft btn-sm">🎭 بلوف بزن (لرزش دست)</button>
+        <button type="button" id="btn-bluff-wiggle" class="btn btn-kraft btn-sm">بلوف بزن (لرزش دست)</button>
       `;
       $('btn-bluff-wiggle').onclick = () => {
         const myClosed = ['right', 'left'].filter((h) => !room.openedHands.includes(`${me.id}:${h}`));
@@ -1020,15 +1053,22 @@
 
   function renderResultModal(me) {
     const modal = $('result-modal');
+    const confettiLayer = $('win-confetti-layer');
+    const crowdHands = $('win-crowd-hands');
     if (room.phase !== 'ROUND_RESULT' && room.phase !== 'GAME_OVER') {
       modal.classList.add('hidden');
+      modal.classList.remove('round-win-mode', 'round-lose-mode', 'match-over-win', 'match-over-lose');
+      if (confettiLayer) confettiLayer.classList.add('hidden');
+      if (crowdHands) crowdHands.classList.add('hidden');
       return;
     }
 
-    modal.classList.remove('hidden', 'match-over-win', 'match-over-lose');
+    modal.classList.remove('hidden', 'match-over-win', 'match-over-lose', 'round-win-mode', 'round-lose-mode');
     const res = room.roundResult || {};
     const isOver = room.phase === 'GAME_OVER';
     const didIWin = (isOver ? room.winnerTeam : res.winnerTeam) === me.team;
+    const myScore = me.team === 'A' ? room.scores.A : room.scores.B;
+    const oppScore = me.team === 'A' ? room.scores.B : room.scores.A;
 
     const mascot = $('modal-mascot');
     const title = $('modal-title');
@@ -1036,10 +1076,10 @@
 
     if (isOver) {
       modal.classList.add(didIWin ? 'match-over-win' : 'match-over-lose');
+      if (confettiLayer) confettiLayer.classList.add('hidden');
+      if (crowdHands) crowdHands.classList.add('hidden');
       mascot.src = didIWin ? './assets/mascot-win.png' : './assets/mascot-lose.png';
       title.textContent = didIWin ? 'بُرد!' : 'باخت';
-      const myScore = me.team === 'A' ? room.scores.A : room.scores.B;
-      const oppScore = me.team === 'A' ? room.scores.B : room.scores.A;
       $('modal-desc').textContent = `${toFaNum(oppScore)} - ${toFaNum(myScore)} نتیجه`;
       const statsEl = $('modal-stats');
       statsEl.classList.add('hidden');
@@ -1047,20 +1087,29 @@
       $('btn-play-again').textContent = 'صفحه اصلی';
       $('btn-play-again').classList.remove('hidden');
     } else {
+      modal.classList.add(didIWin ? 'round-win-mode' : 'round-lose-mode');
       if (res.isTakzarb && didIWin) {
         mascot.src = './assets/mascot-takgol.png';
-        title.textContent = 'تک گل زدی، ۲ امتیاز تو جیبته!';
+        title.textContent = 'تک گل زدی!';
       } else if (didIWin) {
         mascot.src = './assets/mascot-win.png';
-        title.textContent = 'دست خوش!';
+        title.textContent = 'دست خوش';
       } else {
         mascot.src = './assets/mascot-lose.png';
-        title.textContent = 'نشد که بشه!';
+        title.textContent = 'نشد که بشه';
       }
-      $('modal-desc').textContent = `${res.reason || ''}  (یاقوت ${room.scores.A} - ${room.scores.B} فیروزه)`;
+      $('modal-desc').innerHTML = `<span class="res-my-team">تیم شما &nbsp;${toFaNum(myScore)}</span><span class="res-sep">-</span><span class="res-opp-team">${toFaNum(oppScore)}&nbsp; تیم حریف</span>`;
       $('modal-stats').classList.add('hidden');
       $('btn-next-round').classList.remove('hidden');
       $('btn-play-again').classList.add('hidden');
+
+      if (didIWin) {
+        spawnWinConfetti();
+        if (crowdHands) crowdHands.classList.remove('hidden');
+      } else {
+        if (confettiLayer) confettiLayer.classList.add('hidden');
+        if (crowdHands) crowdHands.classList.add('hidden');
+      }
     }
   }
 
@@ -1070,23 +1119,23 @@
     const tableMic = $('table-mic-btn');
 
     if (window.P2P.voiceActive) {
-      topVoice.textContent = '📞 خروج از صوت';
+      topVoice.innerHTML = `${ICO.micOff} خروج از صوت`;
       topVoice.classList.remove('btn-teal');
       topVoice.classList.add('btn-red');
       topMute.classList.remove('hidden');
-      topMute.textContent = window.P2P.muted ? '🔇 بی‌صدا' : '🔊 میکروفون';
+      topMute.innerHTML = window.P2P.muted ? `${ICO.micOff} بی‌صدا` : `${ICO.mic} میکروفون`;
 
       tableMic.classList.add('voice-on');
       tableMic.classList.toggle('voice-muted', window.P2P.muted);
-      tableMic.textContent = window.P2P.muted ? '🔇' : '🎙️';
+      tableMic.innerHTML = window.P2P.muted ? ICO.micOff : ICO.mic;
     } else {
-      topVoice.textContent = '🎙️ چت صوتی';
+      topVoice.innerHTML = `${ICO.mic} چت صوتی`;
       topVoice.classList.remove('btn-red');
       topVoice.classList.add('btn-teal');
       topMute.classList.add('hidden');
 
       tableMic.classList.remove('voice-on', 'voice-muted');
-      tableMic.textContent = '🎙️';
+      tableMic.innerHTML = `<svg class="table-mic-svg" viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="5" width="10" height="16" rx="5" fill="#7c878e" stroke="#18120c" stroke-width="2.6"/><path d="M13,11 L23,11 M13,15 L23,15" stroke="#18120c" stroke-width="1.8"/><path d="M9,17 C9,23 13,26 18,26 C23,26 27,23 27,17 M18,26 L18,31 M13,31 L23,31" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/></svg>`;
     }
   }
 
@@ -1235,7 +1284,34 @@
     // 2. Main Screen navigation
     $('btn-edit-profile').addEventListener('click', () => openProfileModal());
     $('btn-main-start').addEventListener('click', () => showView('view-mode'));
+    if ($('btn-open-settings')) {
+      $('btn-open-settings').addEventListener('click', () => {
+        window.SFX.click();
+        if ($('settings-sfx-label')) {
+          $('settings-sfx-label').textContent = window.SFX.isEnabled() ? 'صدای بازی: روشن' : 'صدای بازی: خاموش';
+        }
+        $('settings-modal').classList.remove('hidden');
+      });
+    }
+    if ($('btn-close-settings')) {
+      $('btn-close-settings').addEventListener('click', () => {
+        window.SFX.click();
+        $('settings-modal').classList.add('hidden');
+      });
+    }
+    if ($('btn-settings-sfx')) {
+      $('btn-settings-sfx').addEventListener('click', () => {
+        const next = !window.SFX.isEnabled();
+        window.SFX.setEnabled(next);
+        if ($('settings-sfx-label')) {
+          $('settings-sfx-label').textContent = next ? 'صدای بازی: روشن' : 'صدای بازی: خاموش';
+        }
+        if ($('btn-sfx-toggle')) $('btn-sfx-toggle').innerHTML = next ? ICO.bell : ICO.bellOff;
+        if (next) window.SFX.click();
+      });
+    }
     $('btn-open-join-modal').addEventListener('click', () => {
+      if ($('settings-modal')) $('settings-modal').classList.add('hidden');
       $('join-modal').classList.remove('hidden');
       $('input-code').focus();
     });
@@ -1857,13 +1933,14 @@
 
     function triggerManualUpdateCheck() {
       window.SFX.click();
+      if ($('settings-modal')) $('settings-modal').classList.add('hidden');
       if (window.AppUpdater && window.AppUpdater.check) {
         window.AppUpdater.check(true);
       } else {
         window.openComicUpdateModal({
           force: false,
           notes: 'نسخه جدید اندروید آماده دانلود و نصب است!',
-          versionName: '1.3.0',
+          versionName: '1.3.1',
         });
       }
     }
@@ -2005,10 +2082,11 @@
     });
     $('btn-close-chat').addEventListener('click', () => $('chat-drawer').classList.remove('open'));
 
+    if ($('btn-sfx-toggle')) $('btn-sfx-toggle').innerHTML = window.SFX.isEnabled() ? ICO.bell : ICO.bellOff;
     $('btn-sfx-toggle').addEventListener('click', () => {
       const next = !window.SFX.isEnabled();
       window.SFX.setEnabled(next);
-      $('btn-sfx-toggle').textContent = next ? '🔔' : '🔕';
+      $('btn-sfx-toggle').innerHTML = next ? ICO.bell : ICO.bellOff;
     });
 
     $('btn-voice-toggle').addEventListener('click', toggleVoiceFlow);
@@ -2152,13 +2230,13 @@
     if ($('acc-tg-user')) $('acc-tg-user').value = acc.tgUsername || '';
     if ($('account-auth-pill')) {
       if (acc.authProvider === 'google' && acc.email) {
-        $('account-auth-pill').textContent = `🟢 متصل به گوگل (${acc.email})`;
+        $('account-auth-pill').textContent = `متصل به گوگل (${acc.email})`;
       } else if (acc.authProvider === 'email' && acc.email) {
-        $('account-auth-pill').textContent = `✉️ ورود با ایمیل (${acc.email})`;
+        $('account-auth-pill').textContent = `ورود با ایمیل (${acc.email})`;
       } else if (acc.authProvider === 'telegram') {
-        $('account-auth-pill').textContent = `✈️ متصل به تلگرام (@${acc.tgUsername || acc.handle})`;
+        $('account-auth-pill').textContent = `متصل به تلگرام (@${acc.tgUsername || acc.handle})`;
       } else {
-        $('account-auth-pill').textContent = '👤 حساب ذخیره شده روی دستگاه';
+        $('account-auth-pill').textContent = 'حساب ذخیره شده روی دستگاه';
       }
     }
 
@@ -2190,8 +2268,8 @@
               </div>
             </div>
             <div class="social-item-actions">
-              <button type="button" class="btn btn-teal btn-sm" data-invite-friend="${escapeHtml(f.handle)}">🎮 دعوت</button>
-              <button type="button" class="btn btn-kraft btn-sm" data-tg-friend="${escapeHtml(f.handle)}" title="ارسال پیام در تلگرام">✈️</button>
+              <button type="button" class="btn btn-teal btn-sm" data-invite-friend="${escapeHtml(f.handle)}">دعوت</button>
+              <button type="button" class="btn btn-kraft btn-sm" data-tg-friend="${escapeHtml(f.handle)}" title="ارسال پیام در تلگرام">${ICO.send}</button>
               <button type="button" class="btn btn-cream btn-sm" data-del-friend="${escapeHtml(f.handle)}" title="حذف">✕</button>
             </div>
           </div>`
@@ -2273,7 +2351,7 @@
             return `
             <div class="history-card ${m.won ? 'won' : 'lost'}">
               <div class="history-top">
-                <span class="history-badge">${m.won ? '🏆 بُرد' : '💀 باخت'}</span>
+                <span class="history-badge">${m.won ? `${ICO.trophy} بُرد` : 'باخت'}</span>
                 <span class="history-score">${toFaNum(m.myScore)} - ${toFaNum(m.oppScore)}</span>
                 <span class="history-meta">${escapeHtml(m.mode)} • اتاق ${escapeHtml(m.roomCode)} • ${formatHistoryDate(m.ts)}</span>
               </div>
@@ -2331,7 +2409,13 @@
       $('social-modal').classList.remove('hidden');
     };
 
-    if ($('btn-open-social')) $('btn-open-social').onclick = () => openSocial('friends');
+    if ($('btn-open-social')) {
+      $('btn-open-social').onclick = () => {
+        if ($('settings-modal')) $('settings-modal').classList.add('hidden');
+        openSocial('friends');
+      };
+    }
+    if ($('btn-main-support')) $('btn-main-support').onclick = () => openSocial('friends');
     if ($('btn-lobby-invite-friends')) $('btn-lobby-invite-friends').onclick = () => openSocial('friends');
     if ($('btn-close-social')) $('btn-close-social').onclick = () => $('social-modal').classList.add('hidden');
 

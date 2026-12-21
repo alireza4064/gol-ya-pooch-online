@@ -32,7 +32,7 @@
         </div>
       </div>
     </div>
-    <div class="app-version-tag" id="loading-version-tag">v1.3.0</div>
+    <div class="app-version-tag" id="loading-version-tag">v1.3.1</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -70,7 +70,8 @@
             <span class="g-badge">G</span> ورود با گوگل
           </button>
           <button type="button" id="btn-login-email-toggle" class="btn btn-cream btn-sm">
-            ✉️ ورود با ایمیل
+            <svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="#f8eed9" stroke="#18120c" stroke-width="2.2"/><path d="M4,6.5 L12,13 L20,6.5" fill="none" stroke="#18120c" stroke-width="2.2" stroke-linejoin="round"/></svg>
+            ورود با ایمیل
           </button>
         </div>
 
@@ -173,9 +174,9 @@
       </svg>
     </div>
 
-    <div class="main-profile-corner" id="btn-edit-profile" title="تغییر نام و آواتار">
-      <div class="name-bubble" id="main-profile-name">بازیکن</div>
-      <div class="corner-avatar-wrap"><img id="main-profile-avatar" src="./assets/avatar-3.png" alt="" /></div>
+    <div class="main-profile-corner exact-profile-corner" id="btn-edit-profile" title="تغییر نام و آواتار">
+      <div class="corner-avatar-wrap main-stitched-avatar"><img id="main-profile-avatar" src="./assets/avatar-3.png" alt="" /></div>
+      <div class="name-bubble main-cloud-bubble" id="main-profile-name">بازیکن</div>
     </div>
 
     <div class="main-center-stack">
@@ -183,16 +184,34 @@
       <button type="button" id="btn-main-start" class="btn btn-teal main-start-btn">شروع</button>
     </div>
 
-    <div class="main-bottom-left">
-      <button type="button" id="btn-open-social" class="btn btn-kraft">
-        <svg class="ui-comic-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="#f8eed9" stroke="#18120c" stroke-width="2.2"/><path d="M3,19 C3,14.8 6,13 9,13 C12,13 15,14.8 15,19 Z" fill="#3d786a" stroke="#18120c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16.5" cy="9.5" r="2.8" fill="#f8eed9" stroke="#18120c" stroke-width="2"/><path d="M14.5,19 C14.5,15.8 16.2,14.5 18.2,14.5 C20.2,14.5 21.5,15.8 21.5,19 Z" fill="#b53c3c" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/></svg>
-        دوستان و تاریخچه
-      </button>
-      <button type="button" id="btn-open-join-modal" class="btn btn-kraft">ورود با کد اتاق</button>
-      <button type="button" id="btn-main-update" class="btn btn-kraft">بروزرسانی</button>
+    <!-- Exact 1:1 Bottom-Left 2 Stacked Buttons: تنظیمات + راهنما -->
+    <div class="main-bottom-left exact-two-btns">
+      <button type="button" id="btn-open-settings" class="btn btn-kraft">تنظیمات</button>
       <button type="button" id="btn-open-help" class="btn btn-kraft">راهنما</button>
     </div>
-    <div class="app-version-tag" id="main-version-tag">v1.3.0</div>
+
+    <!-- Exact 1:1 Bottom-Right Hand-Drawn Comic Headset Icon (Opens Friends & Social Hub!) -->
+    <button type="button" id="btn-main-support" class="main-headset-btn" title="دوستان، تاریخچه و پشتیبانی">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Headband -->
+        <path d="M22,56 C20,24 40,12 56,12 C72,12 92,24 90,56" fill="none" stroke="#18120c" stroke-width="6" stroke-linecap="round"/>
+        <path d="M22,56 C20,24 40,12 56,12 C72,12 92,24 90,56" fill="none" stroke="#7c878e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 4"/>
+        <!-- Left & Right Earcups -->
+        <rect x="11" y="46" width="14" height="28" rx="6" fill="#6b7780" stroke="#18120c" stroke-width="3.6"/>
+        <rect x="85" y="46" width="14" height="28" rx="6" fill="#6b7780" stroke="#18120c" stroke-width="3.6"/>
+        <!-- Main Speech Bubble Head -->
+        <path d="M55,26 C73,26 86,39 86,57 C86,74 74,85 57,86 L46,96 L46,85 C32,82 24,71 24,57 C24,39 37,26 55,26 Z" fill="#f2bd88" stroke="#18120c" stroke-width="3.8" stroke-linejoin="round"/>
+        <!-- 3 Cute Comic Dots -->
+        <circle cx="42" cy="57" r="3.6" fill="#f8eed9" stroke="#18120c" stroke-width="2.4"/>
+        <circle cx="55" cy="57" r="4.5" fill="#f8eed9" stroke="#18120c" stroke-width="2.4"/>
+        <circle cx="68" cy="57" r="3.6" fill="#f8eed9" stroke="#18120c" stroke-width="2.4"/>
+        <!-- Boom Mic Arm & Tip -->
+        <path d="M20,72 C24,88 38,94 52,95" fill="none" stroke="#18120c" stroke-width="3.6" stroke-linecap="round"/>
+        <ellipse cx="55" cy="95" rx="7" ry="4.5" fill="#5e6870" stroke="#18120c" stroke-width="2.8"/>
+      </svg>
+    </button>
+
+    <div class="app-version-tag" id="main-version-tag">v1.3.1</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -262,26 +281,27 @@
         <div class="room-code-box" id="btn-copy-invite" title="کپی لینک دعوت">
           <span>کد اتاق:</span>
           <strong id="room-code-text">----</strong>
-          <span class="copy-chip">📋 کپی لینک</span>
+          <span class="copy-chip">کپی لینک</span>
         </div>
         <span class="mode-badge" id="room-mode-badge">دو به دو</span>
       </div>
 
       <div class="topbar-left">
-        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-teal">🎙️ صوت</button>
-        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-cream hidden">🔊</button>
-        <button type="button" id="btn-sfx-toggle" class="btn btn-sm btn-cream" title="صدای بازی">🔔</button>
+        <button type="button" id="btn-voice-toggle" class="btn btn-sm btn-teal">صوت</button>
+        <button type="button" id="btn-mic-mute" class="btn btn-sm btn-cream hidden">میکروفون</button>
+        <button type="button" id="btn-sfx-toggle" class="btn btn-sm btn-cream" title="صدای بازی"></button>
         <button type="button" id="btn-mobile-chat" class="btn btn-sm btn-kraft mobile-only">
-          💬 <span id="unread-badge" class="badge hidden">0</span>
+          <svg class="ui-comic-ico sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4,5 L20,5 L20,16 L10,16 L6,20 L6,16 L4,16 Z" fill="#f8eed9" stroke="#18120c" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <span id="unread-badge" class="badge hidden">0</span>
         </button>
-        <button type="button" id="btn-leave-room" class="btn btn-sm btn-red" title="خروج از بازی">↩ خروج</button>
+        <button type="button" id="btn-leave-room" class="btn btn-sm btn-red" title="خروج از بازی">خروج</button>
       </div>
     </header>
 
     <div id="voice-strip" class="voice-strip paper-box hidden">
-      <span style="font-size:0.82rem;font-weight:800;">🎙️ چت صوتی فعال:</span>
+      <span style="font-size:0.82rem;font-weight:800;">چت صوتی فعال:</span>
       <div id="voice-peers-list" class="voice-peers-list"></div>
-      <button type="button" id="btn-unlock-audio" class="btn btn-sm btn-kraft hidden">🔊 فعال‌سازی پخش صدا</button>
+      <button type="button" id="btn-unlock-audio" class="btn btn-sm btn-kraft hidden">فعال‌سازی پخش صدا</button>
     </div>
 
     <div class="workspace">
@@ -432,8 +452,8 @@
                 <span class="score-a-val" id="score-a">0</span>
                 <span class="score-dash">-</span>
                 <span class="score-b-val" id="score-b">0</span>
-                <span class="shahgol-mini hidden" id="shahgol-pill">👑 شاه‌گل</span>
-                <span class="shahgol-mini hidden" id="mult-pill">⚡ ۲×</span>
+                <span class="shahgol-mini hidden" id="shahgol-pill">شاه‌گل</span>
+                <span class="shahgol-mini hidden" id="mult-pill">۲×</span>
               </div>
 
               <div class="center-status-pill" id="center-status-pill">
@@ -447,7 +467,7 @@
             <div id="defuse-overlay" class="defuse-overlay hidden">
               <div class="defuse-card-box">
                 <div id="defuse-msg" class="defuse-msg">حریف کارت بازی کرد!</div>
-                <button type="button" id="btn-defuse-now" class="btn btn-red btn-lg defuse-pulse-btn">💣 خنثی کن! (<span id="defuse-sec">۵</span>)</button>
+                <button type="button" id="btn-defuse-now" class="btn btn-red btn-lg defuse-pulse-btn">خنثی کن! (<span id="defuse-sec">۵</span>)</button>
               </div>
             </div>
 
@@ -488,7 +508,9 @@
                 <div class="name-bubble" id="me-name">شما</div>
               </div>
 
-              <button type="button" id="table-mic-btn" class="table-mic-btn" title="چت صوتی زنده">🎙️</button>
+              <button type="button" id="table-mic-btn" class="table-mic-btn" title="چت صوتی زنده">
+                <svg class="table-mic-svg" viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="5" width="10" height="16" rx="5" fill="#7c878e" stroke="#18120c" stroke-width="2.6"/><path d="M13,11 L23,11 M13,15 L23,15" stroke="#18120c" stroke-width="1.8"/><path d="M9,17 C9,23 13,26 18,26 C23,26 27,23 27,17 M18,26 L18,31 M13,31 L23,31" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/></svg>
+              </button>
 
               <div style="width:90px;text-align:left;font-size:0.78rem;font-weight:900;" id="role-pill"></div>
             </div>
@@ -500,8 +522,8 @@
       <aside id="chat-drawer" class="chat-panel paper-box">
         <div class="chat-header">
           <div class="chat-scope-tabs">
-            <button type="button" class="scope-btn active" data-scope="all">💬 عمومی</button>
-            <button type="button" class="scope-btn" data-scope="team">🔒 تیمی</button>
+            <button type="button" class="scope-btn active" data-scope="all">عمومی</button>
+            <button type="button" class="scope-btn" data-scope="team">تیمی</button>
           </div>
           <button type="button" id="btn-close-chat" class="btn-icon mobile-only">✕</button>
         </div>
@@ -577,17 +599,50 @@
     </div>
   </div>
 
-  <!-- ==================== TORN PAPER RESULT BANNER ==================== -->
+  <!-- ==================== EXACT 1:1 FULL-WIDTH TORN PAPER RESULT BANNER (دست خوش / نشد که بشه) ==================== -->
   <div id="result-modal" class="modal-backdrop hidden">
-    <div class="torn-banner-modal">
+    <!-- Falling Colored Paper Confetti (WIN ONLY!) -->
+    <div id="win-confetti-layer" class="win-confetti-layer hidden" aria-hidden="true"></div>
+
+    <div class="torn-banner-modal round-banner-strip">
       <img id="modal-mascot" src="./assets/mascot-win.png" alt="" class="result-mascot-img" />
       <h2 id="modal-title" class="result-headline win">دست خوش</h2>
-      <p id="modal-desc" class="modal-desc"></p>
+      <p id="modal-desc" class="modal-desc round-score-line"></p>
       <div id="modal-stats" class="modal-stats hidden"></div>
-      <div style="display:flex;gap:10px;justify-content:center;">
-        <button type="button" id="btn-next-round" class="btn btn-teal btn-lg">راند بعدی ▶</button>
-        <button type="button" id="btn-play-again" class="btn btn-teal btn-lg hidden">صفحه اصلی / بازی جدید 🔄</button>
+      <div class="result-actions-row">
+        <button type="button" id="btn-next-round" class="btn btn-teal btn-lg">راند بعدی</button>
+        <button type="button" id="btn-play-again" class="btn btn-teal btn-lg hidden">صفحه اصلی</button>
       </div>
+    </div>
+
+    <!-- Rising Black Silhouette Cheering Hands From Bottom (WIN ONLY!) -->
+    <div id="win-crowd-hands" class="win-crowd-hands hidden" aria-hidden="true">
+      <svg viewBox="0 0 1280 230" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Back depth hands (slightly lighter charcoal) -->
+        <g fill="#2b2623" opacity="0.65" class="crowd-wave-back">
+          <path d="M120,235 L125,130 L108,108 L118,96 L136,112 L140,72 L156,72 L160,108 L174,68 L190,72 L184,114 L204,84 L218,94 L196,136 L192,235 Z"/>
+          <path d="M460,235 L465,120 L446,96 L458,84 L478,104 L484,64 L500,64 L502,104 L518,62 L534,68 L526,112 L548,82 L560,94 L536,136 L532,235 Z"/>
+          <path d="M840,235 L845,126 L826,102 L838,90 L856,108 L862,68 L878,68 L880,106 L896,66 L912,72 L904,114 L924,86 L938,96 L914,138 L910,235 Z"/>
+          <path d="M1120,235 L1124,132 L1106,108 L1118,96 L1136,112 L1142,74 L1158,74 L1160,110 L1176,72 L1192,78 L1184,118 L1204,90 L1216,102 L1194,142 L1190,235 Z"/>
+        </g>
+        <!-- Foreground bold black silhouette hands & fists -->
+        <g fill="#12100e" class="crowd-wave-front">
+          <!-- Open cheering hand 1 -->
+          <path d="M35,235 L42,118 L16,92 L28,78 L54,100 L58,42 L78,42 L82,94 L98,36 L118,40 L110,98 L134,54 L152,64 L126,120 L122,235 Z"/>
+          <!-- Clenched victory fist 1 -->
+          <path d="M210,235 L218,142 L198,136 C192,118 198,94 212,86 L252,82 L258,64 C272,62 288,72 292,88 L296,126 C296,142 284,152 270,152 L268,235 Z"/>
+          <!-- Open cheering hand 2 (center-left) -->
+          <path d="M330,235 L338,140 L316,118 L328,106 L348,122 L352,78 L370,78 L372,118 L386,74 L404,78 L398,122 L418,92 L432,102 L408,146 L404,235 Z"/>
+          <!-- Tall Center Open Hand -->
+          <path d="M565,235 L574,114 L544,86 L558,72 L586,94 L592,32 L614,32 L618,88 L636,26 L658,32 L648,92 L674,46 L694,58 L664,118 L660,235 Z"/>
+          <!-- Center-right Victory Fist -->
+          <path d="M725,235 L732,144 L714,136 C708,118 714,96 728,88 L768,84 L774,66 C788,64 804,74 808,90 L812,128 C812,144 800,154 786,154 L784,235 Z"/>
+          <!-- Right Open Hand -->
+          <path d="M950,235 L958,122 L932,96 L944,82 L970,104 L974,46 L994,46 L998,98 L1014,40 L1034,44 L1026,102 L1050,58 L1068,68 L1042,124 L1038,235 Z"/>
+          <!-- Far-Right Fist -->
+          <path d="M1170,235 L1176,146 L1158,138 C1152,120 1158,98 1172,90 L1212,86 L1218,68 C1232,66 1248,76 1252,92 L1256,130 C1256,146 1244,156 1230,156 L1228,235 Z"/>
+        </g>
+      </svg>
     </div>
   </div>
 
@@ -595,27 +650,27 @@
   <div id="social-modal" class="modal-backdrop hidden">
     <div class="torn-banner-modal social-modal-card">
       <div class="social-modal-head">
-        <h2>👥 پروفایل، دوستان و تاریخچه</h2>
-        <button type="button" id="btn-close-social" class="btn btn-cream btn-sm">✕ بستن</button>
+        <h2>پروفایل، دوستان و تاریخچه</h2>
+        <button type="button" id="btn-close-social" class="btn btn-cream btn-sm">بستن</button>
       </div>
 
       <div class="social-my-id-bar">
         <span>آیدی دوستی تو:</span>
         <strong id="social-my-handle" dir="ltr">@player</strong>
-        <button type="button" id="btn-copy-my-handle" class="btn btn-teal btn-sm">📋 کپی آیدی</button>
+        <button type="button" id="btn-copy-my-handle" class="btn btn-teal btn-sm">کپی آیدی</button>
       </div>
 
       <div class="social-tabs" id="social-tabs">
-        <button type="button" class="social-tab active" data-social-tab="friends">👥 دوستان</button>
-        <button type="button" class="social-tab" data-social-tab="history">📜 تاریخچه بازی‌ها</button>
-        <button type="button" class="social-tab" data-social-tab="account">👤 حساب من</button>
+        <button type="button" class="social-tab active" data-social-tab="friends">دوستان</button>
+        <button type="button" class="social-tab" data-social-tab="history">تاریخچه بازی‌ها</button>
+        <button type="button" class="social-tab" data-social-tab="account">حساب من</button>
       </div>
 
       <!-- TAB 1: FRIENDS -->
       <div id="social-pane-friends" class="social-pane">
         <form id="form-add-friend" class="add-friend-row">
           <input id="input-friend-handle" type="text" maxlength="20" dir="ltr" placeholder="آیدی دوستت (مثلاً ali_4064)" autocomplete="off" />
-          <button type="submit" class="btn btn-teal btn-sm">➕ افزودن</button>
+          <button type="submit" class="btn btn-teal btn-sm">+ افزودن</button>
         </form>
         <div id="friends-list" class="social-list"></div>
       </div>
@@ -627,7 +682,7 @@
 
       <!-- TAB 3: ACCOUNT -->
       <div id="social-pane-account" class="social-pane hidden">
-        <div id="account-auth-pill" class="auth-status-pill">👤 حساب مهمان</div>
+        <div id="account-auth-pill" class="auth-status-pill">حساب ذخیره شده</div>
         <div class="account-stats-grid" id="account-stats-grid"></div>
         <div class="setting-group">
           <label class="social-label">نام نمایشی:</label>
@@ -645,11 +700,39 @@
           <label class="social-label">آیدی تلگرام (اختیاری برای دعوت مستقیم):</label>
           <input id="acc-tg-user" type="text" maxlength="24" dir="ltr" placeholder="@username" />
         </div>
-        <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب ✓</button>
+        <button type="button" id="btn-save-account" class="btn btn-teal btn-lg">ذخیره اطلاعات حساب</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">🔄 بررسی آپدیت (v1.2.8)</button>
-          <button type="button" id="btn-logout-account" class="btn btn-red btn-sm">🚪 خروج از حساب</button>
+          <button type="button" id="btn-check-update" class="btn btn-cream btn-sm" style="flex:1;">بررسی آپدیت (v1.3.1)</button>
+          <button type="button" id="btn-logout-account" class="btn btn-red btn-sm">خروج از حساب</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL (Opened from Main Screen «تنظیمات») ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="torn-banner-modal comic-update-card settings-modal-card">
+      <button type="button" id="btn-close-settings" class="profile-back-btn" title="بازگشت">
+        <img src="./assets/apk/btn-back.png" alt="بازگشت" />
+      </button>
+      <h2 class="comic-modal-title">تنظیمات</h2>
+      <div class="settings-menu-grid">
+        <button type="button" id="btn-open-social" class="btn btn-kraft settings-menu-btn">
+          <svg class="ui-comic-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="#f8eed9" stroke="#18120c" stroke-width="2.2"/><path d="M3,19 C3,14.8 6,13 9,13 C12,13 15,14.8 15,19 Z" fill="#3d786a" stroke="#18120c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16.5" cy="9.5" r="2.8" fill="#f8eed9" stroke="#18120c" stroke-width="2"/><path d="M14.5,19 C14.5,15.8 16.2,14.5 18.2,14.5 C20.2,14.5 21.5,15.8 21.5,19 Z" fill="#b53c3c" stroke="#18120c" stroke-width="2" stroke-linejoin="round"/></svg>
+          دوستان و تاریخچه
+        </button>
+        <button type="button" id="btn-open-join-modal" class="btn btn-kraft settings-menu-btn">
+          <svg class="ui-comic-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4" fill="#f4b838" stroke="#18120c" stroke-width="2.2"/><path d="M12,12 L21,12 M17,12 L17,16 M20,12 L20,15" stroke="#18120c" stroke-width="2.4" stroke-linecap="round"/></svg>
+          ورود با کد اتاق
+        </button>
+        <button type="button" id="btn-main-update" class="btn btn-teal settings-menu-btn">
+          <svg class="ui-comic-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,4 L12,15 M7.5,11 L12,16 L16.5,11 M5,19 L19,19" fill="none" stroke="#fce2b6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          بررسی بروزرسانی
+        </button>
+        <button type="button" id="btn-settings-sfx" class="btn btn-cream settings-menu-btn">
+          <svg class="ui-comic-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4,9 L8,9 L14,5 L14,19 L8,15 L4,15 Z" fill="#f3be8d" stroke="#18120c" stroke-width="2.2" stroke-linejoin="round"/><path d="M17,9 C19,10.5 19,13.5 17,15" fill="none" stroke="#18120c" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span id="settings-sfx-label">صدای بازی: روشن</span>
+        </button>
       </div>
     </div>
   </div>
@@ -657,7 +740,7 @@
   <!-- ==================== LIVE INCOMING GAME INVITE MODAL (Android + Telegram + Web) ==================== -->
   <div id="incoming-invite-modal" class="modal-backdrop hidden">
     <div class="torn-banner-modal incoming-invite-card">
-      <div class="incoming-invite-badge">🎮 دعوت زنده به بازی!</div>
+      <div class="incoming-invite-badge">دعوت زنده به بازی!</div>
       <div class="incoming-invite-sender">
         <div class="corner-avatar-wrap"><img id="inv-from-avatar" src="./assets/avatar-3.png" alt="" /></div>
         <div>
@@ -666,8 +749,8 @@
         </div>
       </div>
       <div class="incoming-invite-actions">
-        <button type="button" id="btn-accept-invite" class="btn btn-teal btn-lg btn-pulse-ready">✅ قبول و ورود سریع</button>
-        <button type="button" id="btn-decline-invite" class="btn btn-red">❌ رد</button>
+        <button type="button" id="btn-accept-invite" class="btn btn-teal btn-lg btn-pulse-ready">قبول و ورود سریع</button>
+        <button type="button" id="btn-decline-invite" class="btn btn-red">رد</button>
       </div>
     </div>
   </div>
