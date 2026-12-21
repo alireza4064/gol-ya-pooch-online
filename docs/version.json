@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 43,
-  "latestVersionName": "1.8.4",
+  "latestVersionCode": 44,
+  "latestVersionName": "1.8.5",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "جایگزینی صداهای ضبط‌شده واقعی و معروف: سنتور استاد فرامرز پایور (لودینگ و منو)، سه‌تار اصیل ایرانی (انتظار)، سیتار هندی (گیم‌پلی با Auto-Ducking نرم)، تشویق و هورای واقعی انسان‌ها، ترومبون غمگین معروف و افتادن واقعی سکه"
+  "notes": "آهنگسازی اختصاصی و یکپارچه ایرانی-حماسی برای گیم‌پلی (دستگاه همایون/اصفهان، ریتم ۶/۸ از کند تا اوج چهارمضراب با سنتور، سه‌تار، نی، تنبک، دف و زهی) و صفحه انتظار (ریتم ۴/۴ مدرن و پرهیجان سنتور و الکترونیک) با فرمت MP3 سازگار با iOS و اندروید"
 }

@@ -29,9 +29,9 @@
 
   // ==================== REAL RECORDED AUDIO ENGINE (HTML5 Audio + Smooth Crossfade & Auto-Ducking!) ====================
   const REAL_BGM_URLS = {
-    menu: './assets/audio/persian-santur.ogg',   // Real Master Faramarz Payvar Persian Santur + Orchestra!
-    search: './assets/audio/persian-setar.ogg',  // Real Iranian Setar in Dastgah-e Segah!
-    game: './assets/audio/indian-sitar.ogg',     // Real Indian Sitar in Raga Yaman (mysterious gameplay!)
+    menu: './assets/audio/persian-santur.ogg',       // Real Master Faramarz Payvar Persian Santur + Orchestra!
+    search: './assets/audio/waiting-epic-mix.mp3',   // Epic Showdown Waiting Mix (Carmen Fate + Vivaldi Winter + Swan Lake)
+    game: './assets/audio/gameplay-epic-mix.mp3',    // Epic Slow-to-Fast Gameplay Mix (Mountain King + Holst Mars + Vivaldi Storm + Bald Mountain)
   };
   const REAL_SFX_URLS = {
     cheer: './assets/audio/crowd-cheer.ogg',       // Real human clapping & "Hooray / Woohoo!"
@@ -49,13 +49,32 @@
     }
   })();
 
+  const canPlayMp3 = (() => {
+    try {
+      const a = document.createElement('audio');
+      return !!(a && typeof a.canPlayType === 'function' && a.canPlayType('audio/mpeg'));
+    } catch {
+      return false;
+    }
+  })();
+
+  function canPlayAudioUrl(url) {
+    if (!url) return false;
+    if (/\.mp3(\?|$)/i.test(url)) return canPlayMp3;
+    return canPlayOgg;
+  }
+
+  function hasRealBgm(mode) {
+    return !!(mode && REAL_BGM_URLS[mode] && canPlayAudioUrl(REAL_BGM_URLS[mode]));
+  }
+
   const realBgmTracks = {};
   let realBgmFadeTimer = null;
   let realDuckMultiplier = 1.0;
   let realDuckTarget = 1.0;
 
   function getRealBgmTrack(mode) {
-    if (!canPlayOgg || !REAL_BGM_URLS[mode]) return null;
+    if (!hasRealBgm(mode)) return null;
     if (!realBgmTracks[mode]) {
       const a = new Audio(REAL_BGM_URLS[mode]);
       a.loop = true;
@@ -79,14 +98,14 @@
         const a = realBgmTracks[mode];
         if (!a) return;
         const isTarget = enabled && currentBgmMode === mode;
-        const modeBase = mode === 'menu' ? 0.58 : mode === 'search' ? 0.45 : 0.34;
+        const modeBase = mode === 'menu' ? 0.58 : mode === 'search' ? 0.48 : 0.42;
         const targetVol = isTarget ? Math.max(0, Math.min(1, modeBase * musicVol * realDuckMultiplier)) : 0;
         const step = isTarget ? 0.08 : 0.12;
         const nextVol = a.volume + (targetVol - a.volume) * step;
         a.volume = Math.max(0, Math.min(1, Math.abs(targetVol - nextVol) < 0.004 ? targetVol : nextVol));
 
         if (mode === 'game') {
-          const desiredRate = gameIntensity === 'tense' ? 1.12 : 1.0;
+          const desiredRate = gameIntensity === 'tense' ? 1.08 : 1.0;
           if (Math.abs(a.playbackRate - desiredRate) > 0.01) a.playbackRate = desiredRate;
         }
 
@@ -255,7 +274,7 @@
 
   function unlockAudio() {
     const c = ensureGraph();
-    if (canPlayOgg && enabled && currentBgmMode !== 'none') {
+    if (enabled && currentBgmMode !== 'none' && hasRealBgm(currentBgmMode)) {
       const tr = getRealBgmTrack(currentBgmMode);
       if (tr && tr.paused) tr.play().catch(() => {});
       startRealBgmFadeLoop();
@@ -264,12 +283,12 @@
     if (c.state === 'suspended') {
       c.resume()
         .then(() => {
-          if (!canPlayOgg && currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
+          if (!hasRealBgm(currentBgmMode) && currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
             startBgmLoop(currentBgmMode);
           }
         })
         .catch(() => {});
-    } else if (!canPlayOgg && currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
+    } else if (!hasRealBgm(currentBgmMode) && currentBgmMode !== 'none' && activeBgmMode !== currentBgmMode) {
       startBgmLoop(currentBgmMode);
     }
   }
@@ -906,7 +925,7 @@
 
   function applyVoiceDuck(duck) {
     realDuckTarget = duck ? 0.14 : 1.0;
-    if (canPlayOgg) startRealBgmFadeLoop();
+    if (canPlayMp3 || canPlayOgg) startRealBgmFadeLoop();
     if (!ctx || !bgmDuckBus) return;
     const now = ctx.currentTime;
     try {
@@ -926,11 +945,11 @@
       enabled = !!val;
       if (!enabled) {
         stopActiveBgm(0.2);
-      } else if (!canPlayOgg && currentBgmMode !== 'none') {
+      } else if (!hasRealBgm(currentBgmMode) && currentBgmMode !== 'none') {
         startBgmLoop(currentBgmMode);
       }
-      if (canPlayOgg) {
-        if (enabled && currentBgmMode !== 'none') getRealBgmTrack(currentBgmMode);
+      if (canPlayMp3 || canPlayOgg) {
+        if (enabled && hasRealBgm(currentBgmMode)) getRealBgmTrack(currentBgmMode);
         startRealBgmFadeLoop();
       }
     },
@@ -944,7 +963,7 @@
       if (bgmVolBus && ctx) {
         bgmVolBus.gain.setTargetAtTime(musicVol, ctx.currentTime, 0.04);
       }
-      if (canPlayOgg) startRealBgmFadeLoop();
+      if (canPlayMp3 || canPlayOgg) startRealBgmFadeLoop();
     },
     getMusicVolume() {
       return musicVol;
@@ -965,8 +984,8 @@
       const next = level === 'tense' ? 'tense' : 'normal';
       if (next === gameIntensity) return;
       gameIntensity = next;
-      if (canPlayOgg) startRealBgmFadeLoop();
-      if (!canPlayOgg && activeBgmMode === 'game' && enabled) {
+      if (hasRealBgm('game')) startRealBgmFadeLoop();
+      if (!hasRealBgm('game') && activeBgmMode === 'game' && enabled) {
         stopActiveBgm(0.35);
         startBgmLoop('game');
       }
@@ -974,7 +993,7 @@
 
     setBgmMode(mode, fadeSec = 0.75) {
       currentBgmMode = mode || 'none';
-      if (canPlayOgg) {
+      if (hasRealBgm(currentBgmMode)) {
         stopActiveBgm(0.2);
         if (enabled && currentBgmMode !== 'none') {
           const tr = getRealBgmTrack(currentBgmMode);
@@ -983,6 +1002,7 @@
         startRealBgmFadeLoop();
         return;
       }
+      if (canPlayMp3 || canPlayOgg) startRealBgmFadeLoop();
       if (!enabled || currentBgmMode === 'none') {
         stopActiveBgm(fadeSec);
         return;
