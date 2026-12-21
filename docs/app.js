@@ -685,8 +685,10 @@
       $('opp-name').textContent = opp.name;
     }
 
-    $('score-a').textContent = toFaNum(room.scores.A);
-    $('score-b').textContent = toFaNum(room.scores.B);
+    const myScoreVal = me.team === 'A' ? room.scores.A : room.scores.B;
+    const oppScoreVal = me.team === 'A' ? room.scores.B : room.scores.A;
+    $('score-a').textContent = toFaNum(oppScoreVal);
+    $('score-b').textContent = toFaNum(myScoreVal);
     $('shahgol-pill').classList.toggle('hidden', !room.shahGol.A && !room.shahGol.B);
     $('mult-pill').classList.toggle('hidden', room.roundMultiplier <= 1);
 

@@ -9,7 +9,7 @@
   const VERSION_CHECK_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/version.json';
   const DEFAULT_APK_URL = 'https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk';
   const DEFAULT_OTA_URL = 'https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip';
-  const APP_VERSION_CODE = 39;
+  const APP_VERSION_CODE = 40;
   const Plugins = Cap.Plugins || {};
 
   document.documentElement.classList.add('in-android');
