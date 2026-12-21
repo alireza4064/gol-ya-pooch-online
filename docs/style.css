@@ -6271,3 +6271,22 @@ body.phase-hiding-confirm #action-bar {
   justify-content: center;
   gap: 12px;
 }
+
+/* ==================== v1.5.8 LARGER ULTRA-CRISP MAIN SCREEN THRONE HERO ==================== */
+.main-throne-hero {
+  width: min(350px, 72vw) !important;
+  height: auto !important;
+  image-rendering: -webkit-optimize-contrast;
+  filter: drop-shadow(0 6px 10px rgba(24, 18, 12, 0.22));
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .main-center-stack {
+    gap: 4px !important;
+    padding-top: 2px !important;
+    padding-bottom: 12px !important;
+  }
+  .main-throne-hero {
+    height: min(62dvh, 250px) !important;
+    width: auto !important;
+  }
+}
