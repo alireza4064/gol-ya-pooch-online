@@ -5797,3 +5797,106 @@ body.in-search .stage,
     font-size: 0.86rem !important;
   }
 }
+
+/* ==================== v1.5.4 EXACT ORIGINAL DESIGNED HANDS + ZERO BUTTON OVERLAP DURING HIDING ==================== */
+.hand-art-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 110 / 185 !important;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.hand-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.hand-art-wrap.hand-mirrored .hand-art-img {
+  transform: scaleX(-1);
+}
+.hand-gol-coin {
+  position: absolute;
+  width: 44%;
+  height: auto;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(24, 18, 12, 0.45));
+  z-index: 3;
+}
+.hand-gol-coin.secret {
+  width: 36%;
+  bottom: 14%;
+}
+
+/* During HIDING phase: hide redundant turn-callout & dock the Hide Confirm bar cleanly in upper open space (ZERO overlap with bottom hands!) */
+body.phase-hiding #turn-callout {
+  display: none !important;
+}
+body.phase-hiding #hands-top {
+  display: none !important;
+}
+body.phase-hiding .hide-prompt-box {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  background: rgba(248, 238, 217, 0.94);
+  border: 2.5px solid #18120c;
+  border-radius: 14px;
+  padding: 6px 14px;
+  box-shadow: 0 4px 0 rgba(24, 18, 12, 0.3);
+}
+body.phase-hiding .hide-prompt-title {
+  font-size: 0.95rem !important;
+  font-weight: 900;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+body.phase-hiding #btn-confirm-hide {
+  min-width: 132px !important;
+  padding: 6px 16px !important;
+  font-size: 0.9rem !important;
+}
+body.phase-hiding #action-bar {
+  position: absolute !important;
+  top: 52px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  z-index: 20 !important;
+}
+body.phase-hiding .table-mid-band {
+  padding: 2px 10px !important;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  body.phase-hiding #action-bar {
+    top: 40px !important;
+  }
+  body.phase-hiding .hide-prompt-box {
+    padding: 4px 12px;
+    gap: 10px !important;
+  }
+  body.phase-hiding .hide-prompt-title {
+    font-size: 0.82rem !important;
+  }
+  body.phase-hiding #btn-confirm-hide {
+    min-width: 116px !important;
+    padding: 4px 14px !important;
+    font-size: 0.82rem !important;
+  }
+  body.phase-hiding #hands-bottom {
+    margin-top: auto;
+    padding-bottom: 2px;
+  }
+  .hand-slot {
+    width: 64px !important;
+  }
+}

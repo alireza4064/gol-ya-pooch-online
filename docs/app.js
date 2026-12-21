@@ -773,6 +773,7 @@
     // Dimmer & Action Bar
     const showSelectDim = room.phase === 'GUESSING' && iAmGuessing && !!selectedGuessHand;
     const isHidingPrompt = (room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding;
+    document.body.classList.toggle('phase-hiding', isHidingPrompt);
     $('select-dimmer').classList.toggle('hidden', !showSelectDim);
 
     const actionBar = $('action-bar');
@@ -1025,22 +1026,23 @@
     const isBluffing = room.bluffHand && room.bluffHand.key === key && Date.now() - room.bluffHand.ts < 2400;
     const isEagleSafe = room.eagleSafePlayerId && room.eagleSafePlayerId === player.id && !iAmHiding;
 
+    const mirror = hand === 'right';
     if (isCut) {
-      svg = window.HandsArt.choppedBone ? window.HandsArt.choppedBone(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
+      svg = window.HandsArt.choppedBone ? window.HandsArt.choppedBone(sleeveColor) : window.HandsArt.openPooch(sleeveColor, mirror);
       cls += ' opened-pooch cut-bone-hand';
     } else if (isRevealed) {
-      svg = isGol ? window.HandsArt.openGol(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
+      svg = isGol ? window.HandsArt.openGol(sleeveColor, mirror) : window.HandsArt.openPooch(sleeveColor, mirror);
       if (!isGol) cls += ' opened-pooch';
     } else if (isOpened) {
-      svg = window.HandsArt.openPooch(sleeveColor);
+      svg = window.HandsArt.openPooch(sleeveColor, mirror);
       cls += ' opened-pooch';
     } else if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
       disabled = false;
-      svg = isGol ? window.HandsArt.openGol(sleeveColor) : window.HandsArt.openPooch(sleeveColor);
+      svg = isGol ? window.HandsArt.openGol(sleeveColor, mirror) : window.HandsArt.openPooch(sleeveColor, mirror);
       cls += isGol ? ' selected-hand' : ' hand-attention-pulse';
     } else {
       const showSecretGol = iAmHiding && isGol;
-      svg = window.HandsArt.fist(sleeveColor, showSecretGol);
+      svg = window.HandsArt.fist(sleeveColor, showSecretGol, mirror);
       if (isBluffing) cls += ' hand-bluff-wiggle';
       if (isEagleSafe) cls += ' eagle-safe-hand';
       if (room.phase === 'GUESSING' && iAmGuessing) {
@@ -1923,7 +1925,7 @@
       lastWasMyTurn = false;
       selectedGuessHand = null;
       stopSearchTimers();
-      document.body.classList.remove('in-gameplay', 'in-search', 'shahgol-mode', 'vs-bot-mode');
+      document.body.classList.remove('in-gameplay', 'in-search', 'shahgol-mode', 'vs-bot-mode', 'phase-hiding');
       $('result-modal').classList.add('hidden');
       $('role-intro-banner').classList.add('hidden');
       if ($('defuse-overlay')) $('defuse-overlay').classList.add('hidden');
