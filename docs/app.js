@@ -103,7 +103,7 @@
       .map((c) => `<img src="${c.img}" alt="${c.title}" class="deal-card-img" />`)
       .join('');
     el.classList.remove('hidden');
-    window.SFX.card();
+    window.SFX.cardDeal();
     if (cardDealTimer) clearTimeout(cardDealTimer);
     cardDealTimer = setTimeout(() => el.classList.add('hidden'), 2400);
   }
@@ -131,7 +131,7 @@
         turnSecondsLeft = nextSec;
         renderTimerDigits();
         if (turnSecondsLeft > 0 && turnSecondsLeft <= 10) {
-          window.SFX.tick();
+          window.SFX.tick(turnSecondsLeft <= 5);
           if (turnSecondsLeft <= 5 && window.TGApp) window.TGApp.haptic('light');
           const me = getMe();
           const myTurn =
@@ -285,6 +285,7 @@
     if (msg.type === 'error') {
       setBusy(false);
       pendingFriendToInvite = null;
+      window.SFX.error();
       if (room && room.phase !== 'LOBBY') {
         showTableNotice(msg.message, true, 3200);
       } else {
@@ -308,11 +309,12 @@
     }
     if (msg.type === 'chat') {
       appendChatMessage(msg);
+      if (!msg.system && msg.fromId !== meId) window.SFX.chatMsg();
       return;
     }
     if (msg.type === 'reaction') {
       spawnFloatingReaction(msg.emoji, msg.fromName);
-      window.SFX.click();
+      window.SFX.reaction();
       return;
     }
     if (msg.type === 'voice_peers') {
@@ -366,22 +368,22 @@
           showPoochCelebrateOverlay(room.poochCount);
         }
         if (room.lastEvent.kind === 'card_double') {
-          window.SFX.card();
+          window.SFX.cardShield();
           showPlayedCardPopup('./assets/card-separ.png');
         } else if (room.lastEvent.kind === 'card_burn') {
           window.SFX.card();
           showPlayedCardPopup('./assets/card-joft-pooch.png');
         } else if (room.lastEvent.kind === 'card_swap') {
-          window.SFX.card();
+          window.SFX.cardSwap();
           showPlayedCardPopup('./assets/card-farib.png');
         } else if (room.lastEvent.kind === 'card_time') {
-          window.SFX.card();
+          window.SFX.cardTime();
           showPlayedCardPopup('./assets/apk/card-zaman.png');
         } else if (room.lastEvent.kind === 'card_dizzy') {
-          window.SFX.card();
+          window.SFX.cardDizzy();
           showPlayedCardPopup('./assets/apk/card-sargije.png');
         } else if (room.lastEvent.kind === 'card_cut') {
-          window.SFX.card();
+          window.SFX.cardCut();
           showPlayedCardPopup('./assets/card-joft-pooch.png');
         } else if (room.lastEvent.kind === 'card_eagle') {
           window.SFX.card();
@@ -419,6 +421,9 @@
       hideConfirmOpen = false;
       if (window.TGApp) window.TGApp.setClosingGuard(room.phase !== 'LOBBY' && room.phase !== 'GAME_OVER');
       if (room.phase === 'HIDING' && (lastPhase === 'LOBBY' || lastPhase === 'ROUND_RESULT' || !lastPhase)) {
+        if (lastPhase === 'LOBBY') {
+          window.SFX.matchFound();
+        }
         if (room.round === 1 && room.settings.enableCards && cardDealShownForRoom !== room.code) {
           cardDealShownForRoom = room.code;
           showCardDealOverlay(me);
@@ -426,7 +431,15 @@
           showRoleIntroBanner(me.team === room.golTeam);
         }
       }
-      if ((room.phase === 'ROUND_RESULT' || room.phase === 'GAME_OVER') && room.roundResult) {
+      if (room.phase === 'GAME_OVER') {
+        if (room.winnerTeam === me.team) {
+          window.SFX.matchWin();
+          if (window.TGApp) window.TGApp.haptic('success');
+        } else {
+          window.SFX.matchLose();
+          if (window.TGApp) window.TGApp.haptic('error');
+        }
+      } else if (room.phase === 'ROUND_RESULT' && room.roundResult) {
         if (room.roundResult.isTakzarb) {
           window.SFX.takzarb();
           if (window.TGApp) window.TGApp.haptic('success');
@@ -710,11 +723,11 @@
         const playerId = btn.dataset.pid;
         const hand = btn.dataset.hand;
         if ((room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding) {
-          window.SFX.click();
+          window.SFX.handSelect();
           hideConfirmOpen = true;
           send({ type: 'select_gol', playerId, hand });
         } else if (room.phase === 'GUESSING' && iAmGuessing) {
-          window.SFX.click();
+          window.SFX.handSelect();
           selectedGuessHand = { playerId, hand };
           updateSelectedHandFast(activeContainer);
         }
@@ -798,12 +811,12 @@
         </div>
       `;
       $('btn-confirm-hide').onclick = () => {
-        window.SFX.click();
+        window.SFX.hideConfirm();
         hideConfirmOpen = false;
         send({ type: 'confirm_hide' });
       };
       $('btn-cancel-hide').onclick = () => {
-        window.SFX.click();
+        window.SFX.back();
         hideConfirmOpen = false;
         renderGame(me);
       };
@@ -2051,7 +2064,7 @@
       bugBtn.addEventListener('click', () => {
         if (isJumping) return;
         isJumping = true;
-        window.SFX.bluff();
+        window.SFX.bugJump();
         if (window.TGApp) window.TGApp.haptic('light');
 
         const goLeft = bugX > 50;

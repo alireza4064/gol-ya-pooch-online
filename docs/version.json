@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 35,
-  "latestVersionName": "1.7.6",
+  "latestVersionCode": 36,
+  "latestVersionName": "1.7.7",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "اصلاح کامل صفحه برد و باخت هر راند، تصحیح جهت دست‌های باز و انیمیشن طبیعی تار تنیدن و پایین آمدن عنکبوت از سقف"
+  "notes": "موتور صوتی جدید با افکت‌های اختصاصی الهام‌گرفته از بازی‌های معروف (Clash Royale، Brawl Stars، Hearthstone، Mario و Chess.com) برای تمام کارت‌ها، دست‌ها، ملخ، تایمر و برد و باخت نهایی"
 }
