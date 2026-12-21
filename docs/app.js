@@ -1120,10 +1120,14 @@
       if ($('match-lose-scene')) $('match-lose-scene').classList.toggle('hidden', didIWin);
       if (didIWin) {
         spawnWinConfetti();
-        if ($('mw-score-text')) $('mw-score-text').textContent = `${toFaNum(myScore)} - ${toFaNum(oppScore)}`;
+        if ($('mw-score-text')) {
+          $('mw-score-text').innerHTML = `<span class="sc-opp">${toFaNum(oppScore)}</span><span class="sc-dash"> - </span><span class="sc-me">${toFaNum(myScore)}</span>`;
+        }
       } else {
         if (confettiLayer) confettiLayer.classList.add('hidden');
-        if ($('ml-score-text')) $('ml-score-text').textContent = `${toFaNum(myScore)} - ${toFaNum(oppScore)}`;
+        if ($('ml-score-text')) {
+          $('ml-score-text').innerHTML = `<span class="sc-me">${toFaNum(oppScore)}</span><span class="sc-dash"> - </span><span class="sc-opp">${toFaNum(myScore)}</span>`;
+        }
       }
       mascot.src = didIWin ? './assets/mascot-win.png' : './assets/mascot-lose.png';
       title.textContent = didIWin ? 'بُرد!' : 'باخت';

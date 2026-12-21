@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 33,
-  "latestVersionName": "1.7.4",
+  "latestVersionCode": 34,
+  "latestVersionName": "1.7.5",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "رفع کامل مشکل نمایش پنجره نصب پس از آپدیت OTA؛ بررسی واقعی نسخه نیتیو اندروید برای آپدیت بی‌صدا و دائمی مشابه سوپرسل"
+  "notes": "جایگزینی ۱۰۰٪ asset های رسمی فیگما برای صفحات برد و باخت نهایی با موشن زنده (عنکبوت در حال پایین آمدن با تار، تار عنکبوت در باد، سنگ‌قبرها، ملخ پرچم‌به‌دست و مسکات روی تخت) + دست‌های رسمی گیم‌پلی و مسکات‌های راند"
 }

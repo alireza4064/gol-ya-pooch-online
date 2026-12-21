@@ -2,42 +2,139 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پیش‌نمایش انیمیشن صفحات برد و باخت نهایی</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>پیش‌نمایش ۱ به ۱ صفحات برد و باخت نهایی — گل یا پوچ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=173" />
+  <link rel="stylesheet" href="./style.css?v=175" />
   <style>
-    body { margin: 0; overflow: hidden; background: #1f1c19; font-family: 'Vazirmatn', sans-serif; }
+    body { margin: 0; overflow: hidden; background: #1c1917; font-family: 'Vazirmatn', sans-serif; }
     .preview-switcher {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9999;
-      display: flex; gap: 10px; background: rgba(24,18,12,0.72); padding: 6px 12px;
-      border-radius: 999px; border: 2px solid #f3c08d;
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      gap: 10px;
+      background: rgba(24, 18, 12, 0.78);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #f4c992;
+      backdrop-filter: blur(6px);
+    }
+    .preview-switcher button {
+      font-family: 'Vazirmatn', sans-serif;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      background: #4b433b;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .preview-switcher button.active-win { background: #36786b; }
+    .preview-switcher button.active-lose { background: #c24242; }
+    .preview-switcher button:active { transform: scale(0.95); }
+    .preview-home-btn-wrap {
+      position: fixed;
+      bottom: clamp(14px, 4.5dvh, 34px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+    }
+    .preview-home-btn {
+      min-width: clamp(190px, 30vw, 310px);
+      height: clamp(44px, 11.5dvh, 66px);
+      padding: 0 28px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.32rem);
+      font-weight: 900;
+      color: #f4c992;
+      background: url('./assets/figma/btn-primary-lg.png') center / 100% 100% no-repeat;
+      border: none;
+      cursor: pointer;
+      text-shadow: 0 2px 4px rgba(16, 12, 8, 0.55);
     }
   </style>
 </head>
 <body>
   <div class="preview-switcher">
-    <button type="button" class="btn btn-teal btn-sm" onclick="showScene('win')">مشاهده صفحه بُرد</button>
-    <button type="button" class="btn btn-red btn-sm" onclick="showScene('lose')">مشاهده صفحه باخت</button>
+    <button id="btn-show-win" class="active-win">صفحه بُرد نهایی</button>
+    <button id="btn-show-lose">صفحه باخت نهایی</button>
   </div>
-  <iframe id="game-frame" src="./index.html" style="position:fixed;inset:0;width:100%;height:100%;border:none;"></iframe>
+
+  <!-- WIN SCENE -->
+  <div id="match-win-scene" class="match-final-scene">
+    <div class="mf-win-bg-wrap">
+      <img src="./assets/figma/win-sun.png" alt="" class="mf-win-sun" />
+      <div class="mf-win-vignette"></div>
+    </div>
+    <div class="mf-stage">
+      <div class="mf-scroll-group win">
+        <img src="./assets/figma/scroll-win.png" alt="" class="mf-layer mf-scroll-img win" />
+        <img src="./assets/figma/bug-win-flag.png" alt="" class="mf-layer mf-bug-flag" />
+        <img src="./assets/figma/throne-win.png" alt="" class="mf-layer mf-throne-win" />
+        <img src="./assets/figma/mascot-win-final.png" alt="" class="mf-layer mf-mascot-win" />
+        <img src="./assets/figma/title-bord.png" alt="برد" class="mf-layer mf-title-bord" />
+        <div class="mf-score-block win">
+          <div class="mf-score-nums"><span class="sc-opp">۴</span><span class="sc-dash"> - </span><span class="sc-me">۵</span></div>
+          <div class="mf-score-label">نتیجه</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOSE SCENE -->
+  <div id="match-lose-scene" class="match-final-scene hidden">
+    <img src="./assets/figma/lose-final-back.png" alt="" class="mf-lose-bg" />
+    <img src="./assets/figma/web.png" alt="" class="mf-lose-web" />
+    <img src="./assets/figma/spider.png" alt="" class="mf-lose-spider" />
+    <div class="mf-stage">
+      <div class="mf-scroll-group lose">
+        <img src="./assets/figma/scroll-lose.png" alt="" class="mf-layer mf-scroll-img lose" />
+        <img src="./assets/figma/throne-lose.png" alt="" class="mf-layer mf-throne-lose" />
+        <img src="./assets/figma/title-bakht.png" alt="باخت" class="mf-layer mf-title-bakht" />
+        <div class="mf-score-block lose">
+          <div class="mf-score-nums"><span class="sc-me">۵</span><span class="sc-dash"> - </span><span class="sc-opp">۴</span></div>
+          <div class="mf-score-label">نتیجه</div>
+        </div>
+      </div>
+    </div>
+    <img src="./assets/figma/grave-left.png" alt="" class="mf-grave-left" />
+    <img src="./assets/figma/grave-right.png" alt="" class="mf-grave-right" />
+  </div>
+
+  <div class="preview-home-btn-wrap">
+    <button class="preview-home-btn" onclick="location.href='./index.html'">صفحه اصلی</button>
+  </div>
+
   <script>
-    const frame = document.getElementById('game-frame');
-    function showScene(kind) {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const load = doc.getElementById('loading-screen');
-      if (load) load.style.display = 'none';
-      const modal = doc.getElementById('result-modal');
-      modal.classList.remove('hidden', 'round-win-mode', 'round-lose-mode', 'match-over-win', 'match-over-lose');
-      modal.classList.add(kind === 'win' ? 'match-over-win' : 'match-over-lose');
-      doc.getElementById('match-win-scene').classList.toggle('hidden', kind !== 'win');
-      doc.getElementById('match-lose-scene').classList.toggle('hidden', kind !== 'lose');
-      doc.getElementById('btn-next-round').classList.add('hidden');
-      doc.getElementById('btn-play-again').classList.remove('hidden');
-      doc.getElementById('btn-play-again').textContent = 'صفحه اصلی';
-    }
-    frame.addEventListener('load', () => setTimeout(() => showScene('lose'), 400));
+    const winScene = document.getElementById('match-win-scene');
+    const loseScene = document.getElementById('match-lose-scene');
+    const btnWin = document.getElementById('btn-show-win');
+    const btnLose = document.getElementById('btn-show-lose');
+    btnWin.onclick = () => {
+      winScene.classList.remove('hidden');
+      loseScene.classList.add('hidden');
+      btnWin.className = 'active-win';
+      btnLose.className = '';
+    };
+    btnLose.onclick = () => {
+      loseScene.classList.remove('hidden');
+      winScene.classList.add('hidden');
+      // Retrigger spider drop & gravestone rise animation cleanly
+      loseScene.querySelectorAll('.mf-lose-spider, .mf-grave-left, .mf-grave-right').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+      btnLose.className = 'active-lose';
+      btnWin.className = '';
+    };
   </script>
 </body>
 </html>
