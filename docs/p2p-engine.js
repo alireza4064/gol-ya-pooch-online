@@ -284,6 +284,10 @@
         try {
           this._publish(this._topicToHost(this.roomCode), { type: 'leave_room', _from: this.myId });
         } catch {}
+      } else if (this.isHost && this.room && this.room.phase !== 'LOBBY' && this.client && this.client.connected && this.roomCode) {
+        try {
+          this._broadcastAll({ type: 'opponent_left', name: 'حریف' });
+        } catch {}
       }
       this.room = null;
       this.roomCode = null;
@@ -643,8 +647,8 @@
         const diff = getTeamDifficulty(r.golTeam);
         const actor = teamBots[0];
         const delay = r.settings.blitz
-          ? diff === 'hard' ? 850 : 1200
-          : diff === 'hard' ? 1100 + Math.random() * 800 : 1900 + Math.random() * 1200;
+          ? diff === 'hard' ? 1400 : 1900
+          : diff === 'hard' ? 2200 + Math.random() * 1400 : 2900 + Math.random() * 1600;
 
         this.botTimerHandle = setTimeout(() => {
           if (!this.room || (this.room.phase !== 'HIDING' && this.room.phase !== 'SWAPPING') || this.room.golTeam !== actor.team) return;
@@ -721,8 +725,8 @@
         const diff = getTeamDifficulty(guessingTeam);
         const actor = teamBots[0];
         const delay = r.settings.blitz
-          ? diff === 'hard' ? 1100 : 1600
-          : diff === 'hard' ? 1400 + Math.random() * 1000 : 2200 + Math.random() * 1600;
+          ? diff === 'hard' ? 1500 : 2100
+          : diff === 'hard' ? 2400 + Math.random() * 1500 : 3100 + Math.random() * 1800;
 
         this.botTimerHandle = setTimeout(() => {
           if (!this.room || this.room.phase !== 'GUESSING' || otherTeam(this.room.golTeam) !== actor.team) return;
@@ -841,6 +845,7 @@
       this._broadcastSystemChat(`${leaving.name} از اتاق خارج شد.`);
 
       if (this.room.phase !== 'LOBBY') {
+        this._broadcastAll({ type: 'opponent_left', name: leaving.name });
         if (this._getTeamPlayers('A').length === 0 || this._getTeamPlayers('B').length === 0) {
           this.room.phase = 'LOBBY';
           this.room.golHolder = null;
@@ -1655,6 +1660,26 @@
   }
 
   window.P2P = new ServerlessGameNetwork();
+  window.P2P.submitReport = function (report) {
+    const entry = {
+      id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      ts: Date.now(),
+      ...report,
+    };
+    try {
+      const list = JSON.parse(localStorage.getItem('gyp_admin_reports') || '[]');
+      list.unshift(entry);
+      localStorage.setItem('gyp_admin_reports', JSON.stringify(list.slice(0, 100)));
+    } catch {}
+    try {
+      window.P2P._connectBroker().then((client) => {
+        if (client && client.connected) {
+          client.publish(`${TOPIC_PREFIX}/admin/reports/${entry.id}`, JSON.stringify(entry), { qos: 0, retain: true });
+        }
+      }).catch(() => {});
+    } catch {}
+    return entry;
+  };
 
   window.addEventListener('beforeunload', () => {
     if (window.P2P && !window.P2P.isHost && window.P2P.roomCode) {

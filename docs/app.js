@@ -162,6 +162,10 @@
       hideEl.textContent = txt;
       hideEl.classList.toggle('urgent', turnSecondsLeft <= 4);
     }
+    const oppHideEl = $('opp-hide-timer-digits');
+    if (oppHideEl) {
+      oppHideEl.textContent = txt;
+    }
   }
 
   const CARD_CATALOG = {
@@ -230,8 +234,9 @@
 
   function showToast(text, isError = false) {
     const el = document.createElement('div');
-    el.className = 'toast' + (isError ? ' error' : '');
-    el.textContent = text;
+    el.className = 'toast figma-scroll-toast' + (isError ? ' error' : ' success');
+    const iconSrc = isError ? './assets/figma/toast-x.png' : './assets/figma/toast-tick.png';
+    el.innerHTML = `<img src="${iconSrc}" alt="" class="toast-ico" /><span>${escapeHtml(text)}</span>`;
     $('toast-container').appendChild(el);
     setTimeout(() => el.remove(), 3400);
   }
@@ -335,6 +340,10 @@
     }
     if (msg.type === 'voice_peer_left') {
       window.P2P.removeVoicePeer(msg.peerId);
+      return;
+    }
+    if (msg.type === 'opponent_left') {
+      showOpponentLeftBanner();
     }
   }
 
@@ -508,6 +517,17 @@
       $('panel-game').classList.remove('hidden');
       renderGame(me);
     }
+  }
+
+  function showOpponentLeftBanner() {
+    const el = $('role-intro-banner');
+    if (!el) return;
+    $('role-intro-title').textContent = 'حریف از بازی خارج شد!';
+    $('role-intro-sub').textContent = '';
+    el.classList.remove('hidden');
+    if (window.SFX && window.SFX.paperRustle) window.SFX.paperRustle();
+    if (roleIntroTimer) clearTimeout(roleIntroTimer);
+    roleIntroTimer = setTimeout(() => el.classList.add('hidden'), 3200);
   }
 
   let roleIntroTimer = null;
@@ -825,8 +845,10 @@
     // Dimmer & Action Bar
     const showSelectDim = room.phase === 'GUESSING' && iAmGuessing && !!selectedGuessHand;
     const isHidingPrompt = (room.phase === 'HIDING' || room.phase === 'SWAPPING') && iAmHiding;
+    const isOppHiding = (room.phase === 'HIDING' || room.phase === 'SWAPPING') && !iAmHiding;
     const showHideConfirm = isHidingPrompt && !!room.golHolder && hideConfirmOpen;
     document.body.classList.toggle('phase-hiding', isHidingPrompt);
+    document.body.classList.toggle('phase-opp-hiding', isOppHiding);
     document.body.classList.toggle('phase-hiding-confirm', showHideConfirm);
     $('select-dimmer').classList.toggle('hidden', !showSelectDim && !showHideConfirm);
 
@@ -860,16 +882,29 @@
       if (hideStartBtn) hideStartBtn.classList.add('hidden');
       actionBar.innerHTML = '';
     } else if (showSelectDim) {
+      const holderHandsTotal = room.players.filter((p) => p.team === room.golTeam).length * 2;
+      const closedLeft = holderHandsTotal - (room.openedHands ? room.openedHands.length : 0);
+      const outOfPooch = closedLeft <= 1 || (room.poochCount || 0) >= Math.max(1, holderHandsTotal - 1);
       actionBar.innerHTML = `
-        <button type="button" id="btn-guess-gol" class="btn-apk-img"><img src="./assets/apk/btn-gol.png" alt="گُل" /></button>
-        <button type="button" id="btn-guess-pooch" class="btn-apk-img"><img src="./assets/apk/btn-pooch.png" alt="پوچ" /></button>
-        <button type="button" id="btn-cancel-pick" class="btn btn-cream btn-sm">انصراف</button>
+        <div class="guess-pick-stack">
+          <div class="guess-pick-row">
+            <button type="button" id="btn-guess-gol" class="btn-apk-img"><img src="./assets/apk/btn-gol.png" alt="گُل" /></button>
+            <button type="button" id="btn-guess-pooch" class="btn-apk-img ${outOfPooch ? 'btn-pooch-disabled' : ''}" ${outOfPooch ? 'disabled' : ''}><img src="./assets/apk/btn-pooch.png" alt="پوچ" /></button>
+            <button type="button" id="btn-cancel-pick" class="btn btn-cream btn-sm">انصراف</button>
+          </div>
+          ${
+            outOfPooch
+              ? `<div class="figma-scroll-toast error inline-pooch-toast"><img src="./assets/figma/toast-x.png" alt="" class="toast-ico" /><span>تعداد پوچز هات تموم شده!</span></div>`
+              : ''
+          }
+        </div>
       `;
       $('btn-guess-gol').onclick = () => {
         send({ type: 'guess_gol', ...selectedGuessHand });
         selectedGuessHand = null;
       };
       $('btn-guess-pooch').onclick = () => {
+        if (outOfPooch) return;
         send({ type: 'guess_pooch', ...selectedGuessHand });
         selectedGuessHand = null;
       };
@@ -1193,7 +1228,7 @@
       modal.classList.add(didIWin ? 'round-win-mode' : 'round-lose-mode');
       if (res.isTakzarb && didIWin) {
         mascot.src = './assets/mascot-takgol.png';
-        title.textContent = 'تک گل زدی!';
+        title.textContent = 'تک گل زدی، ۲ امتیاز تو جیبته!';
       } else if (didIWin) {
         mascot.src = './assets/mascot-win.png';
         title.textContent = 'دست خوش';
@@ -2228,6 +2263,30 @@
         }
         if ($('btn-sfx-toggle')) $('btn-sfx-toggle').innerHTML = next ? ICO.bell : ICO.bellOff;
         if (next) window.SFX.click();
+      });
+    }
+    if ($('btn-table-more')) {
+      $('btn-table-more').addEventListener('click', () => {
+        window.SFX.click();
+        if ($('btn-report-abuse')) $('btn-report-abuse').classList.toggle('hidden');
+      });
+    }
+    if ($('btn-report-abuse')) {
+      $('btn-report-abuse').addEventListener('click', () => {
+        window.SFX.click();
+        $('btn-report-abuse').classList.add('hidden');
+        const me = getMe();
+        const opp = room ? room.players.find((p) => !me || p.team !== me.team) : null;
+        if (window.P2P && typeof window.P2P.submitReport === 'function') {
+          window.P2P.submitReport({
+            reporter: me ? me.name : 'بازیکن',
+            reported: opp ? opp.name : 'حریف',
+            roomCode: room ? room.code : '-',
+            mode: room && room.settings ? room.settings.mode : '-',
+            reason: 'گزارش تخلف داخل بازی',
+          });
+        }
+        showToast('خیالت تخت، پیگیری می‌شه!', false);
       });
     }
 

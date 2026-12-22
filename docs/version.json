@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 45,
-  "latestVersionName": "1.8.6",
+  "latestVersionCode": 46,
+  "latestVersionName": "1.8.7",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "رفع کامل به‌هم‌ریختگی و اسکرول گیم‌پلی هنگام روشن کردن ویس‌چت با آیکون میکروفون دستی فیگما، خط‌چین وسط و تایمر دقیق، فلو و دکمه «شروع بازی» در قایم کردن بدون توست مزاحم، بنر رسمی توضیح نقش و پس‌زمینه رسمی «تعداد پوچز»"
+  "notes": "توست‌های رسمی کاغذی فیگما با تیک و ضربدر، سرعت متعادل‌تر و هیجان‌انگیزتر ربات، صفحه انتظار قایم کردن حریف، دکمه سه‌نقطه و گزارش تخلف متصل به پنل مدیریت زنده، تیتر دقیق تک‌گل، حالت اتمام پوچز و بنر خروج حریف از بازی"
 }

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت گزارش تخلفات — گل یا پوچ آنلاین</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+    body { background: #1e1915; color: #f6ead6; min-height: 100vh; padding: 20px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 2px dashed #4a3f34; margin-bottom: 20px; }
+    h1 { font-size: 1.45rem; color: #f4c992; }
+    .status-pill { padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; background: #3b3129; color: #f3c08d; }
+    .status-pill.live { background: #26594f; color: #c7f9e8; }
+    .actions { display: flex; gap: 10px; }
+    button { font-family: 'Vazirmatn', sans-serif; font-weight: 800; padding: 7px 14px; border-radius: 10px; border: 2px solid #18120c; cursor: pointer; background: #36786b; color: #fff; }
+    button.danger { background: #b83c3c; }
+    .empty { text-align: center; padding: 48px 20px; color: #a89988; background: #29221c; border-radius: 14px; border: 2px dashed #4a3f34; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #2b231d; border: 2px solid #4a3f34; border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .card-info { display: flex; flex-direction: column; gap: 4px; }
+    .card-title { font-weight: 900; font-size: 1rem; color: #f4c992; }
+    .card-meta { font-size: 0.84rem; color: #c9baa8; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 8px; background: #b83c3c; color: #fff; font-size: 0.78rem; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>پنل مدیریت گزارش تخلفات — گل یا پوچ</h1>
+        <p style="font-size:0.84rem;color:#b8a895;margin-top:4px;">دریافت زنده گزارش‌های ثبت‌شده توسط بازیکنان (اندروید، تلگرام و وب)</p>
+      </div>
+      <div class="actions">
+        <span id="conn-status" class="status-pill">در حال اتصال به سرور...</span>
+        <button onclick="location.href='./index.html'">بازگشت به بازی</button>
+      </div>
+    </header>
+    <div id="reports-container" class="list">
+      <div class="empty">هنوز گزارش تخلفی ثبت نشده است.</div>
+    </div>
+  </div>
+  <script>
+    const TOPIC_ROOT = 'gyp-alireza4064/v2/admin/reports';
+    const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    const reports = new Map();
+    let client = null;
+
+    // Load local cached reports first
+    try {
+      const local = JSON.parse(localStorage.getItem('gyp_admin_reports') || '[]');
+      local.forEach((r) => { if (r && r.id) reports.set(r.id, r); });
+    } catch {}
+
+    function render() {
+      const box = document.getElementById('reports-container');
+      const items = Array.from(reports.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (items.length === 0) {
+        box.innerHTML = '<div class="empty">هنوز گزارش تخلفی ثبت نشده است.</div>';
+        return;
+      }
+      box.innerHTML = items.map((r) => {
+        const dt = r.ts ? new Date(r.ts).toLocaleString('fa-IR') : '-';
+        return `
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title"><span class="badge">تخلف</span> گزارش‌شده: ${esc(r.reported || 'نامشخص')}</div>
+              <div class="card-meta">گزارش‌دهنده: <strong>${esc(r.reporter || '-')}</strong> | اتاق: <strong>${esc(r.roomCode || '-')}</strong> | حالت: ${esc(r.mode || '-')} | زمان: ${dt}</div>
+            </div>
+            <button class="danger" onclick="resolveReport('${esc(r.id)}')">رسیدگی شد (حذف)</button>
+          </div>`;
+      }).join('');
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    window.resolveReport = function (id) {
+      reports.delete(id);
+      if (client && client.connected) {
+        client.publish(`${TOPIC_ROOT}/${id}`, '', { qos: 0, retain: true });
+      }
+      try {
+        localStorage.setItem('gyp_admin_reports', JSON.stringify(Array.from(reports.values())));
+      } catch {}
+      render();
+    };
+
+    render();
+    client = mqtt.connect(BROKERS[0], { clientId: 'gyp-admin-' + Math.random().toString(36).slice(2, 8), clean: true });
+    client.on('connect', () => {
+      const st = document.getElementById('conn-status');
+      st.textContent = 'متصل (زنده)';
+      st.classList.add('live');
+      client.subscribe(`${TOPIC_ROOT}/#`);
+    });
+    client.on('message', (topic, payload) => {
+      const str = payload.toString().trim();
+      const id = topic.split('/').pop();
+      if (!str) {
+        reports.delete(id);
+      } else {
+        try {
+          const obj = JSON.parse(str);
+          if (obj && obj.id) reports.set(obj.id, obj);
+        } catch {}
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

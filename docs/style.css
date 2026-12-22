@@ -7294,3 +7294,162 @@ body.phase-hiding #table-notice-scroll {
 .pooch-dots {
   transform: rotate(22deg);
 }
+
+/* ==================== v1.8.7 FIGMA SCROLL TOASTS, OPPONENT HIDING, MORE/REPORT & OUT-OF-POOCH ==================== */
+
+/* 1. Official Figma Curled Parchment Toast Scroll (Bottom-Right, Non-Blocking!) */
+#toast-container {
+  position: fixed !important;
+  right: clamp(10px, 2.2vw, 24px) !important;
+  bottom: clamp(10px, 2.8dvh, 22px) !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  z-index: 9999 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.figma-scroll-toast,
+#toast-container .toast {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-width: clamp(210px, 34vw, 330px) !important;
+  min-height: clamp(40px, 11dvh, 56px) !important;
+  padding: 8px 26px 10px 28px !important;
+  background: url('./assets/figma/toast-scroll-bg.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #241d17 !important;
+  font-size: clamp(0.8rem, 2.6dvh, 1.05rem) !important;
+  font-weight: 900 !important;
+  filter: drop-shadow(0 4px 8px rgba(16, 12, 8, 0.34));
+  animation: toastSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.figma-scroll-toast .toast-ico {
+  width: clamp(20px, 5.4dvh, 28px);
+  height: clamp(20px, 5.4dvh, 28px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 2. Top-Left More (...) + Sound Buttons & Red "گزارش تخلف" Button */
+.table-opp-tools {
+  position: fixed;
+  left: clamp(8px, 1.6vw, 18px);
+  top: clamp(72px, 21.5dvh, 108px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 23;
+}
+.table-tool-ico-btn {
+  width: clamp(28px, 7.6dvh, 38px);
+  height: clamp(28px, 7.6dvh, 38px);
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.table-tool-ico-btn:active {
+  transform: scale(0.9);
+}
+.table-tool-ico-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.report-abuse-btn {
+  position: fixed;
+  left: clamp(8px, 1.6vw, 18px);
+  top: clamp(106px, 31dvh, 152px);
+  z-index: 24;
+  padding: 6px 16px;
+  font-family: 'Vazirmatn', sans-serif;
+  font-size: clamp(0.74rem, 2.3dvh, 0.94rem);
+  font-weight: 900;
+  color: #fce2b6;
+  background: #b83c3c;
+  border: 2.5px solid #18120c;
+  border-radius: 6px 12px 8px 10px;
+  box-shadow: 0 3px 0 #18120c;
+  cursor: pointer;
+  transform: rotate(-1.5deg);
+}
+.report-abuse-btn:active {
+  transform: rotate(-1.5deg) scale(0.94);
+}
+body.vs-bot-mode #btn-table-more,
+body.vs-bot-mode #btn-report-abuse {
+  display: none !important;
+}
+
+/* 3. Opponent Hiding Center Prompt ("حریف مشغول قایم کردن گُله، آماده‌ای؟" + Red Timer) */
+.opp-hiding-banner {
+  display: none;
+}
+body.phase-opp-hiding .opp-hiding-banner {
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  pointer-events: none;
+  width: 82vw;
+}
+.opp-hiding-title {
+  font-size: clamp(1.2rem, 5.2dvh, 2.3rem);
+  font-weight: 900;
+  color: #352e27;
+}
+.opp-hiding-timer {
+  font-size: clamp(1.3rem, 5.6dvh, 2.5rem);
+  font-weight: 900;
+  color: #b83c3c;
+  letter-spacing: 1px;
+}
+body.phase-opp-hiding .table-mid-band,
+body.phase-opp-hiding #table-cards-dock,
+body.phase-opp-hiding #pooch-note,
+body.phase-opp-hiding #turn-callout {
+  display: none !important;
+}
+
+/* 4. Out-of-Pooch Grayscale Disabled Button + Inline Scroll Notice */
+.guess-pick-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.guess-pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.btn-pooch-disabled {
+  filter: grayscale(1) brightness(0.92) contrast(0.95);
+  opacity: 0.78;
+  pointer-events: none;
+}
+.inline-pooch-toast {
+  margin-top: 2px;
+}

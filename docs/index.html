@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=186" />
+  <link rel="stylesheet" href="./style.css?v=187" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
 </head>
@@ -127,7 +127,7 @@
       </div>
       <button type="button" id="loading-skip-btn" class="btn btn-kraft btn-sm hidden" style="margin-top:4px;">ادامه بدون بروزرسانی</button>
     </div>
-    <div class="app-version-tag" id="loading-version-tag">v1.8.6</div>
+    <div class="app-version-tag" id="loading-version-tag">v1.8.7</div>
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -307,7 +307,7 @@
       </svg>
     </button>
 
-    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.8.6</div>
+    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.8.7</div>
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -547,9 +547,15 @@
                   <div class="name-bubble" id="opp-name">تیم حریف</div>
                 </div>
               </div>
-              <button type="button" id="btn-table-sound" class="table-sound-btn" title="قطع/وصل صدا">
-                <img id="table-sound-img" src="./assets/figma/ico-sound-on.png" alt="صدا" />
-              </button>
+              <div class="table-opp-tools">
+                <button type="button" id="btn-table-more" class="table-tool-ico-btn" title="گزینه‌های بیشتر">
+                  <img src="./assets/figma/ico-more.png" alt="بیشتر" />
+                </button>
+                <button type="button" id="btn-table-sound" class="table-tool-ico-btn" title="قطع/وصل صدا">
+                  <img id="table-sound-img" src="./assets/figma/ico-sound-on.png" alt="صدا" />
+                </button>
+              </div>
+              <button type="button" id="btn-report-abuse" class="report-abuse-btn hidden">گزارش تخلف</button>
               <button type="button" id="btn-table-exit" class="table-exit-btn" title="بازگشت / خروج از بازی">
                 <img src="./assets/apk/btn-back.png" alt="خروج" />
               </button>
@@ -583,6 +589,12 @@
                 <button type="button" id="btn-confirm-hide-inline" class="hide-start-game-btn hidden">شروع بازی</button>
               </div>
               <div class="hide-right-timer" id="hide-timer-digits">۰۰:۱۰</div>
+            </div>
+
+            <!-- Opponent Hiding Center Prompt (EXACT 1:1 Figma design!) -->
+            <div class="opp-hiding-banner" id="opp-hiding-banner">
+              <div class="opp-hiding-title">حریف مشغول قایم کردن گُله، آماده‌ای؟</div>
+              <div class="opp-hiding-timer" id="opp-hide-timer-digits">۰۰:۱۰</div>
             </div>
 
             <!-- Turn Attention Callout + Reactive Defuser Window -->
@@ -1042,12 +1054,12 @@
 
   <div id="remote-audios" style="position:fixed;width:0;height:0;opacity:0;pointer-events:none;"></div>
 
-  <script src="./telegram.js?v=186"></script>
-  <script src="./android.js?v=186"></script>
-  <script src="./social.js?v=186"></script>
-  <script src="./sfx.js?v=186"></script>
-  <script src="./hands-svg.js?v=186"></script>
-  <script src="./p2p-engine.js?v=186"></script>
-  <script src="./app.js?v=186"></script>
+  <script src="./telegram.js?v=187"></script>
+  <script src="./android.js?v=187"></script>
+  <script src="./social.js?v=187"></script>
+  <script src="./sfx.js?v=187"></script>
+  <script src="./hands-svg.js?v=187"></script>
+  <script src="./p2p-engine.js?v=187"></script>
+  <script src="./app.js?v=187"></script>
 </body>
 </html>
