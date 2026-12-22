@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 48,
-  "latestVersionName": "1.8.9",
+  "latestVersionCode": 49,
+  "latestVersionName": "1.9.0",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "وسط‌چینی دقیق ۱۰۰٪ خط‌چین، تایمر و امتیاز داخل کادرهای خط‌چین + هم‌ترازی دقیق زاویه و جایگاه «تعداد پوچز» و دایره‌های قرمز روی یادداشت کاغذی"
+  "notes": "بزرگ‌تر و بولدتر شدن فونت امتیازها داخل کادر خط‌چین + اصلاح دقیق زاویه و جایگاه «تعداد پوچز»، دایره‌های قرمز و ضربدر روی پوچزهای مصرف‌شده دقیقاً مطابق دیزاین"
 }

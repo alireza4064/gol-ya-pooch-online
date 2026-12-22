@@ -7092,19 +7092,21 @@ body.phase-hiding-confirm .table-mid-band {
 }
 .table-mid-band .score-dashed-box .score-a-val {
   color: #c24242 !important;
-  font-size: clamp(1.05rem, 4.1dvh, 1.85rem) !important;
+  font-size: clamp(1.55rem, 6.2dvh, 2.7rem) !important;
   font-weight: 900 !important;
+  line-height: 0.95 !important;
 }
 .table-mid-band .score-dashed-box .score-dash {
   color: #2f261e !important;
-  font-size: clamp(0.8rem, 2.5dvh, 1.2rem) !important;
+  font-size: clamp(1.1rem, 3.8dvh, 1.7rem) !important;
   font-weight: 900 !important;
   line-height: 0.65 !important;
 }
 .table-mid-band .score-dashed-box .score-b-val {
   color: #36786b !important;
-  font-size: clamp(1.05rem, 4.1dvh, 1.85rem) !important;
+  font-size: clamp(1.55rem, 6.2dvh, 2.7rem) !important;
   font-weight: 900 !important;
+  line-height: 0.95 !important;
 }
 body.phase-hiding .table-mid-band .score-dashed-box {
   display: none !important;
@@ -7266,49 +7268,73 @@ body.phase-hiding #table-notice-scroll {
   margin: 0 !important;
 }
 
-/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» (matches media_1797916302279_a11733e9.jpg 1:1!) */
+/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» (matches media_1797923133634_d1962f81.png 1:1!) */
 .pooch-note {
   background: url('./assets/figma/pooch-note-bg.png') center / 100% 100% no-repeat !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  width: clamp(98px, 16.5vw, 146px) !important;
-  height: clamp(104px, 31dvh, 156px) !important;
+  width: clamp(96px, 15.2vw, 138px) !important;
+  height: clamp(106px, 32dvh, 152px) !important;
   min-height: 0 !important;
   padding: 0 !important;
-  left: clamp(54px, 9.2vw, 102px) !important;
-  bottom: clamp(10px, 3dvh, 24px) !important;
+  left: clamp(54px, 8.8vw, 96px) !important;
+  bottom: clamp(14px, 4.5dvh, 30px) !important;
   transform: none !important;
   z-index: 15 !important;
   display: block !important;
 }
 .pooch-note-title {
   position: absolute;
-  left: 24%;
-  top: 24%;
-  width: 46%;
+  left: 26%;
+  top: 17%;
+  width: 44%;
   text-align: center;
-  font-size: clamp(0.68rem, 2.5dvh, 0.96rem) !important;
+  font-size: clamp(0.72rem, 2.6dvh, 1.02rem) !important;
   font-weight: 900 !important;
-  line-height: 1.12 !important;
-  color: #241c16 !important;
-  transform: rotate(34deg);
+  line-height: 1.08 !important;
+  color: #2c2520 !important;
+  transform: rotate(38deg);
   margin: 0 !important;
 }
 .pooch-dots {
   position: absolute;
-  right: 17%;
-  top: 41%;
+  left: 58%;
+  top: 56%;
+  transform: translate(-50%, -50%) rotate(38deg);
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: clamp(3px, 0.9dvh, 5px) !important;
-  transform: rotate(34deg);
+  gap: clamp(3px, 1dvh, 6px) !important;
 }
 .pooch-dots .pooch-dot {
-  width: clamp(10px, 3.2dvh, 15px) !important;
-  height: clamp(10px, 3.2dvh, 15px) !important;
+  position: relative;
+  width: clamp(12px, 3.6dvh, 17px) !important;
+  height: clamp(12px, 3.6dvh, 17px) !important;
+  border-radius: 50% !important;
+  border: 2px solid #18120c !important;
+  background: #b83c3c !important;
+}
+.pooch-dots .pooch-dot.used {
+  background: #8c8985 !important;
+}
+.pooch-dots .pooch-dot.used::before,
+.pooch-dots .pooch-dot.used::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 145%;
+  height: 2.2px;
+  background: #18120c;
+  border-radius: 2px;
+}
+.pooch-dots .pooch-dot.used::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.pooch-dots .pooch-dot.used::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 /* ==================== v1.8.7 FIGMA SCROLL TOASTS, OPPONENT HIDING, MORE/REPORT & OUT-OF-POOCH ==================== */
