@@ -69,9 +69,11 @@
   }
 
   const realBgmTracks = {};
+  const activeSfxAudios = new Set();
   let realBgmFadeTimer = null;
   let realDuckMultiplier = 1.0;
   let realDuckTarget = 1.0;
+  let bgPaused = false;
 
   function getRealBgmTrack(mode) {
     if (!hasRealBgm(mode)) return null;
@@ -97,7 +99,7 @@
       Object.keys(realBgmTracks).forEach((mode) => {
         const a = realBgmTracks[mode];
         if (!a) return;
-        const isTarget = enabled && currentBgmMode === mode;
+        const isTarget = enabled && !bgPaused && currentBgmMode === mode;
         const modeBase = mode === 'menu' ? 0.58 : mode === 'search' ? 0.48 : 0.42;
         const targetVol = isTarget ? Math.max(0, Math.min(1, modeBase * musicVol * realDuckMultiplier)) : 0;
         const step = isTarget ? 0.08 : 0.12;
@@ -129,11 +131,13 @@
   }
 
   function playRealSfx(key, volScale = 0.85, maxDurSec = 0) {
-    if (!enabled || !canPlayOgg || !REAL_SFX_URLS[key] || sfxVol <= 0.01) return false;
+    if (!enabled || bgPaused || !canPlayOgg || !REAL_SFX_URLS[key] || sfxVol <= 0.01) return false;
     try {
       const a = new Audio(REAL_SFX_URLS[key]);
       a.volume = Math.max(0, Math.min(1, volScale * sfxVol));
-      a.play().catch(() => {});
+      activeSfxAudios.add(a);
+      a.addEventListener('ended', () => activeSfxAudios.delete(a), { once: true });
+      a.play().catch(() => { activeSfxAudios.delete(a); });
       if (maxDurSec > 0) {
         setTimeout(() => {
           const fade = setInterval(() => {
@@ -190,7 +194,7 @@
   };
 
   function ensureGraph() {
-    if (!enabled) return null;
+    if (!enabled || bgPaused) return null;
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
@@ -955,6 +959,43 @@
     },
     isEnabled() {
       return enabled;
+    },
+
+    // True mobile background pause: immediately silences ALL BGM + SFX + Web Audio, resumes cleanly on return!
+    setBackgroundPaused(paused) {
+      const next = !!paused;
+      if (next === bgPaused) return;
+      bgPaused = next;
+      if (bgPaused) {
+        if (realBgmFadeTimer) {
+          clearInterval(realBgmFadeTimer);
+          realBgmFadeTimer = null;
+        }
+        Object.values(realBgmTracks).forEach((a) => {
+          try { if (a && !a.paused) a.pause(); } catch {}
+        });
+        activeSfxAudios.forEach((a) => {
+          try { a.pause(); } catch {}
+        });
+        activeSfxAudios.clear();
+        stopActiveBgm(0.05);
+        if (ctx && ctx.state === 'running') {
+          ctx.suspend().catch(() => {});
+        }
+      } else {
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (enabled && currentBgmMode !== 'none') {
+          if (canPlayOgg) {
+            const tr = getRealBgmTrack(currentBgmMode);
+            if (tr && tr.paused) tr.play().catch(() => {});
+            startRealBgmFadeLoop();
+          } else {
+            startBgmLoop(currentBgmMode);
+          }
+        }
+      }
     },
 
     setMusicVolume(v) {

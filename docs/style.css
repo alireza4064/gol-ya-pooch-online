@@ -7453,3 +7453,10 @@ body.phase-opp-hiding #turn-callout {
 .inline-pooch-toast {
   margin-top: 2px;
 }
+
+/* 5. Reconnect Grace Banner (45s Internet Wait) */
+.reconnect-grace-strip strong {
+  color: #b83c3c;
+  font-weight: 900;
+  font-size: 1.15em;
+}

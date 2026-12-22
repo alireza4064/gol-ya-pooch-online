@@ -343,7 +343,16 @@
       return;
     }
     if (msg.type === 'opponent_left') {
+      hideReconnectGraceOverlay();
       showOpponentLeftBanner();
+      return;
+    }
+    if (msg.type === 'player_away') {
+      if (msg.away && msg.playerId !== meId) {
+        showReconnectGraceOverlay(msg.name, msg.deadline);
+      } else {
+        hideReconnectGraceOverlay();
+      }
     }
   }
 
@@ -518,6 +527,60 @@
       renderGame(me);
     }
   }
+
+  let reconnectGraceInterval = null;
+  function hideReconnectGraceOverlay() {
+    if (reconnectGraceInterval) {
+      clearInterval(reconnectGraceInterval);
+      reconnectGraceInterval = null;
+    }
+    const el = $('reconnect-grace-overlay');
+    if (el) el.classList.add('hidden');
+  }
+
+  function showReconnectGraceOverlay(name, deadlineTs) {
+    const el = $('reconnect-grace-overlay');
+    const titleEl = $('reconnect-grace-title');
+    const secEl = $('reconnect-grace-sec');
+    if (!el || !secEl) return;
+    if (titleEl) titleEl.textContent = `اینترنت ${name || 'حریف'} دچار مشکل شده...`;
+    el.classList.remove('hidden');
+    if (reconnectGraceInterval) clearInterval(reconnectGraceInterval);
+    const updateSec = () => {
+      const left = Math.max(0, Math.ceil(((deadlineTs || Date.now() + 45000) - Date.now()) / 1000));
+      const mm = String(Math.floor(left / 60)).padStart(2, '0');
+      const ss = String(left % 60).padStart(2, '0');
+      secEl.textContent = toFaNum(`${mm}:${ss}`);
+      if (left <= 0) hideReconnectGraceOverlay();
+    };
+    updateSec();
+    reconnectGraceInterval = setInterval(updateSec, 350);
+  }
+
+  // Unified Background Pause / Resume Handler (Android App State + Web VisibilityChange)
+  let appIsInBackground = false;
+  window.onAppBackgroundStateChange = (isBg) => {
+    const next = !!isBg;
+    if (next === appIsInBackground) return;
+    appIsInBackground = next;
+    if (window.SFX && typeof window.SFX.setBackgroundPaused === 'function') {
+      window.SFX.setBackgroundPaused(next);
+    }
+    if (window.P2P && typeof window.P2P.setBackgroundPaused === 'function') {
+      window.P2P.setBackgroundPaused(next);
+    }
+    if (next && turnTimerInterval) {
+      clearInterval(turnTimerInterval);
+      turnTimerInterval = null;
+    } else if (!next && room && room.turnDeadline) {
+      syncTurnTimerFromDeadline();
+    }
+  };
+  document.addEventListener('visibilitychange', () => {
+    window.onAppBackgroundStateChange(document.hidden);
+  });
+  window.addEventListener('pagehide', () => window.onAppBackgroundStateChange(true));
+  window.addEventListener('pageshow', () => window.onAppBackgroundStateChange(false));
 
   function showOpponentLeftBanner() {
     const el = $('role-intro-banner');

@@ -140,6 +140,9 @@
       this.pendingCardTimer = null;
       this.botTimerHandle = null;
       this.botBluffHandle = null;
+      this.awayGraceTimer = null;
+      this.pausedTurnRemainingMs = 0;
+      this.localBgPaused = false;
 
       // Guaranteed WSS G.711 Voice Chat (zero NAT/TURN/WebRTC failures!)
       this.voiceActive = false;
@@ -260,6 +263,8 @@
           this._hostAcceptGuest(senderId, data);
         } else if (data.type === 'leave_room') {
           this._hostRemovePlayer(senderId);
+        } else if (data.type === 'player_away') {
+          this._handleHostPlayerAway(senderId, !!data.away, data.name);
         } else {
           this._handleHostAction(senderId, data);
         }
@@ -554,6 +559,97 @@
       if (this.botBluffHandle) {
         clearTimeout(this.botBluffHandle);
         this.botBluffHandle = null;
+      }
+      if (this.awayGraceTimer) {
+        clearTimeout(this.awayGraceTimer);
+        this.awayGraceTimer = null;
+      }
+    }
+
+    // Handle true background pause/resume (VS-Bot freezes cleanly; Online notifies opponent with 45s grace window!)
+    setBackgroundPaused(paused) {
+      const next = !!paused;
+      if (next === this.localBgPaused) return;
+      this.localBgPaused = next;
+      if (!this.room || !this.roomCode) return;
+
+      const r = this.room;
+      const isSoloBot = this.isHost && r.players.filter((p) => !p.isBot).length <= 1;
+
+      if (isSoloBot) {
+        if (next) {
+          if (r.turnDeadline) {
+            this.pausedTurnRemainingMs = Math.max(2000, r.turnDeadline - Date.now());
+          }
+          this._clearHostTimers();
+        } else if (r.phase === 'HIDING' || r.phase === 'GUESSING' || r.phase === 'SWAPPING') {
+          const sec = Math.max(2, Math.ceil((this.pausedTurnRemainingMs || 15000) / 1000));
+          this.pausedTurnRemainingMs = 0;
+          this._startTurnTimer(sec);
+          this._broadcastState();
+          this._scheduleBotTurn();
+        }
+        return;
+      }
+
+      // Online match with human opponents -> notify room so opponent sees 45s reconnect grace banner!
+      const me = r.players.find((p) => p.id === this.myId);
+      const myName = me ? me.name : 'حریف';
+      if (this.isHost) {
+        this._handleHostPlayerAway(this.myId, next, myName);
+      } else if (this.client && this.client.connected) {
+        this._publish(this._topicToHost(this.roomCode), {
+          type: 'player_away',
+          _from: this.myId,
+          away: next,
+          name: myName,
+        });
+      }
+    }
+
+    _handleHostPlayerAway(peerId, away, name) {
+      const r = this.room;
+      if (!r || r.phase === 'LOBBY' || r.phase === 'GAME_OVER') return;
+      const GRACE_SEC = 45;
+
+      if (away) {
+        if (r.turnDeadline && !this.pausedTurnRemainingMs) {
+          this.pausedTurnRemainingMs = Math.max(3000, r.turnDeadline - Date.now());
+        }
+        if (this.turnTimerHandle) {
+          clearTimeout(this.turnTimerHandle);
+          this.turnTimerHandle = null;
+        }
+        r.awayPlayer = { id: peerId, name: name || 'حریف', deadline: Date.now() + GRACE_SEC * 1000 };
+        this._broadcastAll({
+          type: 'player_away',
+          playerId: peerId,
+          name: name || 'حریف',
+          away: true,
+          deadline: r.awayPlayer.deadline,
+        });
+        if (this.awayGraceTimer) clearTimeout(this.awayGraceTimer);
+        this.awayGraceTimer = setTimeout(() => {
+          this.awayGraceTimer = null;
+          if (!this.room || !this.room.awayPlayer) return;
+          const gone = this.room.awayPlayer;
+          this.room.awayPlayer = null;
+          this._broadcastAll({ type: 'player_away', playerId: gone.id, away: false });
+          this._hostRemovePlayer(gone.id);
+        }, GRACE_SEC * 1000);
+      } else {
+        if (this.awayGraceTimer) {
+          clearTimeout(this.awayGraceTimer);
+          this.awayGraceTimer = null;
+        }
+        r.awayPlayer = null;
+        this._broadcastAll({ type: 'player_away', playerId: peerId, away: false });
+        if (this.pausedTurnRemainingMs > 0 && (r.phase === 'HIDING' || r.phase === 'GUESSING' || r.phase === 'SWAPPING')) {
+          const sec = Math.max(3, Math.ceil(this.pausedTurnRemainingMs / 1000));
+          this.pausedTurnRemainingMs = 0;
+          this._startTurnTimer(sec);
+          this._broadcastState();
+        }
       }
     }
 
