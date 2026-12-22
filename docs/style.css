@@ -7268,59 +7268,68 @@ body.phase-hiding #table-notice-scroll {
   margin: 0 !important;
 }
 
-/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» (matches media_1797923133634_d1962f81.png 1:1!) */
-.pooch-note {
+/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» (ID selector beats ALL legacy rules!) */
+#pooch-note {
+  position: fixed !important;
   background: url('./assets/figma/pooch-note-bg.png') center / 100% 100% no-repeat !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  width: clamp(96px, 15.2vw, 138px) !important;
-  height: clamp(106px, 32dvh, 152px) !important;
+  width: clamp(96px, 15.2vw, 142px) !important;
+  height: clamp(104px, 32dvh, 154px) !important;
   min-height: 0 !important;
   padding: 0 !important;
   left: clamp(54px, 8.8vw, 96px) !important;
-  bottom: clamp(14px, 4.5dvh, 30px) !important;
+  bottom: clamp(12px, 3.8dvh, 26px) !important;
   transform: none !important;
   z-index: 15 !important;
   display: block !important;
 }
-.pooch-note-title {
-  position: absolute;
-  left: 26%;
-  top: 17%;
-  width: 44%;
-  text-align: center;
-  font-size: clamp(0.72rem, 2.6dvh, 1.02rem) !important;
+body.vs-bot-mode #pooch-note {
+  left: clamp(16px, 3vw, 34px) !important;
+  bottom: clamp(12px, 3.8dvh, 26px) !important;
+}
+#pooch-note .pooch-note-title {
+  position: absolute !important;
+  left: 42% !important;
+  top: 32% !important;
+  width: 56% !important;
+  max-width: none !important;
+  text-align: center !important;
+  font-size: clamp(0.72rem, 2.7dvh, 1.05rem) !important;
   font-weight: 900 !important;
   line-height: 1.08 !important;
   color: #2c2520 !important;
-  transform: rotate(38deg);
+  transform: translate(-50%, -50%) rotate(38deg) !important;
   margin: 0 !important;
+  padding: 0 !important;
 }
-.pooch-dots {
-  position: absolute;
-  left: 58%;
-  top: 56%;
-  transform: translate(-50%, -50%) rotate(38deg);
+#pooch-note .pooch-dots {
+  position: absolute !important;
+  left: 66% !important;
+  top: 57% !important;
+  transform: translate(-50%, -50%) rotate(40deg) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: clamp(3px, 1dvh, 6px) !important;
+  gap: clamp(3px, 0.9dvh, 5px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
-.pooch-dots .pooch-dot {
-  position: relative;
-  width: clamp(12px, 3.6dvh, 17px) !important;
-  height: clamp(12px, 3.6dvh, 17px) !important;
+#pooch-note .pooch-dots .pooch-dot {
+  position: relative !important;
+  width: clamp(12px, 3.5dvh, 17px) !important;
+  height: clamp(12px, 3.5dvh, 17px) !important;
   border-radius: 50% !important;
   border: 2px solid #18120c !important;
   background: #b83c3c !important;
 }
-.pooch-dots .pooch-dot.used {
+#pooch-note .pooch-dots .pooch-dot.used {
   background: #8c8985 !important;
 }
-.pooch-dots .pooch-dot.used::before,
-.pooch-dots .pooch-dot.used::after {
+#pooch-note .pooch-dots .pooch-dot.used::before,
+#pooch-note .pooch-dots .pooch-dot.used::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -7330,10 +7339,10 @@ body.phase-hiding #table-notice-scroll {
   background: #18120c;
   border-radius: 2px;
 }
-.pooch-dots .pooch-dot.used::before {
+#pooch-note .pooch-dots .pooch-dot.used::before {
   transform: translate(-50%, -50%) rotate(45deg);
 }
-.pooch-dots .pooch-dot.used::after {
+#pooch-note .pooch-dots .pooch-dot.used::after {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
