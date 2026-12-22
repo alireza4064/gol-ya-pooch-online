@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=185" />
+  <link rel="stylesheet" href="./style.css?v=186" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
 </head>
@@ -127,7 +127,11 @@
       </div>
       <button type="button" id="loading-skip-btn" class="btn btn-kraft btn-sm hidden" style="margin-top:4px;">ادامه بدون بروزرسانی</button>
     </div>
+<<<<<<< HEAD
     <div class="app-version-tag" id="loading-version-tag">v1.8.4</div>
+=======
+    <div class="app-version-tag" id="loading-version-tag">v1.8.6</div>
+>>>>>>> bded2a5 (v1.8.6: Fix Android voice chat scroll bug, exact Figma mic/sound buttons, dashed divider, hide flow, role banner & pooch note)
   </div>
 
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -307,7 +311,11 @@
       </svg>
     </button>
 
+<<<<<<< HEAD
     <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.8.4</div>
+=======
+    <div class="app-version-tag main-bottom-ver" id="main-version-tag">v1.8.6</div>
+>>>>>>> bded2a5 (v1.8.6: Fix Android voice chat scroll bug, exact Figma mic/sound buttons, dashed divider, hide flow, role banner & pooch note)
   </section>
 
   <!-- ==================== 3. CHOOSE MODE SCREEN (Tabbed: Online vs Bot) ==================== -->
@@ -547,6 +555,9 @@
                   <div class="name-bubble" id="opp-name">تیم حریف</div>
                 </div>
               </div>
+              <button type="button" id="btn-table-sound" class="table-sound-btn" title="قطع/وصل صدا">
+                <img id="table-sound-img" src="./assets/figma/ico-sound-on.png" alt="صدا" />
+              </button>
               <button type="button" id="btn-table-exit" class="table-exit-btn" title="بازگشت / خروج از بازی">
                 <img src="./assets/apk/btn-back.png" alt="خروج" />
               </button>
@@ -555,12 +566,15 @@
             <!-- Top Hands (when opponent holds the Gol) -->
             <div id="hands-top" class="hands-stage"></div>
 
-            <!-- Center Dashed Line + Left Score + Center Status -->
+            <!-- Center Dashed Line + Left Score + Center Status (EXACT 1:1 FIGMA!) -->
             <div class="table-mid-band">
-              <div class="score-dashed-box" title="امتیاز یاقوت - فیروزه">
-                <span class="score-a-val" id="score-a">0</span>
+              <img src="./assets/figma/hide-dotted-line.png" alt="" class="mid-dotted-art normal-art" aria-hidden="true" />
+              <img src="./assets/figma/mid-dotted-line.png" alt="" class="mid-dotted-art hide-art" aria-hidden="true" />
+
+              <div class="score-dashed-box" title="امتیاز حریف - شما">
+                <span class="score-a-val" id="score-a">۰</span>
                 <span class="score-dash">-</span>
-                <span class="score-b-val" id="score-b">0</span>
+                <span class="score-b-val" id="score-b">۰</span>
                 <span class="shahgol-mini hidden" id="shahgol-pill">شاه‌گل</span>
                 <span class="shahgol-mini hidden" id="mult-pill">۲×</span>
               </div>
@@ -569,6 +583,14 @@
                 <div class="timer-digits" id="turn-timer">۰۰:۵۹</div>
                 <div class="timer-label" id="status-banner">زمان باقی مانده</div>
               </div>
+
+              <!-- Hiding Phase Center Oval + Right Timer Box (EXACT 1:1 to Figma design!) -->
+              <div class="hide-oval-box" id="hide-oval-box">
+                <div class="hide-oval-title" id="hide-oval-title">گُل رو قایم کن!</div>
+                <div class="hide-oval-sub" id="hide-oval-sub">۱۰ ثانیه وقت داری یه دست رو انتخاب کنی و گل رو قایم کنی، وگرنه شانسی یه جا قایم میشه!</div>
+                <button type="button" id="btn-confirm-hide-inline" class="hide-start-game-btn hidden">شروع بازی</button>
+              </div>
+              <div class="hide-right-timer" id="hide-timer-digits">۰۰:۱۰</div>
             </div>
 
             <!-- Turn Attention Callout + Reactive Defuser Window -->
@@ -618,7 +640,7 @@
               </div>
 
               <button type="button" id="table-mic-btn" class="table-mic-btn" title="چت صوتی زنده">
-                <svg class="table-mic-svg" viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="5" width="10" height="16" rx="5" fill="#7c878e" stroke="#18120c" stroke-width="2.6"/><path d="M13,11 L23,11 M13,15 L23,15" stroke="#18120c" stroke-width="1.8"/><path d="M9,17 C9,23 13,26 18,26 C23,26 27,23 27,17 M18,26 L18,31 M13,31 L23,31" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/></svg>
+                <img src="./assets/figma/ico-mic-off.png" alt="میکروفون" class="table-mic-img" />
               </button>
 
               <div style="width:90px;text-align:left;font-size:0.78rem;font-weight:900;" id="role-pill"></div>
@@ -1028,12 +1050,12 @@
 
   <div id="remote-audios" style="position:fixed;width:0;height:0;opacity:0;pointer-events:none;"></div>
 
-  <script src="./telegram.js?v=185"></script>
-  <script src="./android.js?v=185"></script>
-  <script src="./social.js?v=185"></script>
-  <script src="./sfx.js?v=185"></script>
-  <script src="./hands-svg.js?v=185"></script>
-  <script src="./p2p-engine.js?v=185"></script>
-  <script src="./app.js?v=185"></script>
+  <script src="./telegram.js?v=186"></script>
+  <script src="./android.js?v=186"></script>
+  <script src="./social.js?v=186"></script>
+  <script src="./sfx.js?v=186"></script>
+  <script src="./hands-svg.js?v=186"></script>
+  <script src="./p2p-engine.js?v=186"></script>
+  <script src="./app.js?v=186"></script>
 </body>
 </html>

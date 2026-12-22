@@ -1,10 +1,14 @@
 {
-  "latestVersionCode": 44,
-  "latestVersionName": "1.8.5",
+  "latestVersionCode": 45,
+  "latestVersionName": "1.8.6",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
+<<<<<<< HEAD
   "notes": "آهنگسازی اختصاصی و یکپارچه ایرانی-حماسی برای گیم‌پلی (دستگاه همایون/اصفهان، ریتم ۶/۸ از کند تا اوج چهارمضراب با سنتور، سه‌تار، نی، تنبک، دف و زهی) و صفحه انتظار (ریتم ۴/۴ مدرن و پرهیجان سنتور و الکترونیک) با فرمت MP3 سازگار با iOS و اندروید"
+=======
+  "notes": "رفع کامل به‌هم‌ریختگی و اسکرول گیم‌پلی هنگام روشن کردن ویس‌چت با آیکون میکروفون دستی فیگما، خط‌چین وسط و تایمر دقیق، فلو و دکمه «شروع بازی» در قایم کردن بدون توست مزاحم، بنر رسمی توضیح نقش و پس‌زمینه رسمی «تعداد پوچز»"
+>>>>>>> bded2a5 (v1.8.6: Fix Android voice chat scroll bug, exact Figma mic/sound buttons, dashed divider, hide flow, role banner & pooch note)
 }

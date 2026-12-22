@@ -6947,3 +6947,350 @@ body:not(.phase-hiding) #table-notice-scroll {
   font-size: 0.82rem;
   color: #36786b;
 }
+
+/* ==================== v1.8.6 EXACT 1:1 FIGMA GAMEPLAY UI + ZERO VOICE SCROLL BUG ==================== */
+
+/* 1. CRITICAL FIX: Never let #voice-strip push gameplay table down or cause locked scroll on Android! */
+body.in-gameplay #voice-strip,
+body.in-search #voice-strip {
+  display: none !important;
+}
+body.in-gameplay #view-room.active,
+body.in-gameplay #panel-game,
+body.in-gameplay .game-table {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+/* 2. Exact Figma Hand-Drawn Mic Button (Bottom-Center, Zero Layout Shift) & Top-Left Sound Button */
+.table-mic-btn {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: clamp(4px, 1.4dvh, 12px) !important;
+  transform: translateX(-50%) !important;
+  width: clamp(46px, 13dvh, 64px) !important;
+  height: clamp(46px, 13dvh, 64px) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+  z-index: 24 !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+.table-mic-btn:active {
+  transform: translateX(-50%) scale(0.92) !important;
+}
+.table-mic-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(24, 18, 12, 0.28));
+}
+.table-mic-btn.is-speaking-now .table-mic-img {
+  filter: drop-shadow(0 0 8px rgba(54, 152, 118, 0.95));
+  animation: micSpeakPulse 0.7s ease-in-out infinite alternate;
+}
+@keyframes micSpeakPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+.corner-badge.speaking-glow .corner-avatar-wrap {
+  box-shadow: 0 0 0 3px #369876, 0 0 12px rgba(54, 152, 118, 0.85) !important;
+}
+
+.table-sound-btn {
+  position: fixed;
+  left: clamp(8px, 1.8vw, 18px);
+  top: clamp(72px, 21.5dvh, 108px);
+  width: clamp(28px, 7.6dvh, 38px);
+  height: clamp(28px, 7.6dvh, 38px);
+  padding: 0;
+  background: transparent;
+  border: none;
+  z-index: 22;
+  cursor: pointer;
+}
+.table-sound-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 3. Exact Figma Center Dashed Line (Normal Gameplay + Hiding Phase!) */
+.table-mid-band {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  height: clamp(74px, 25dvh, 130px) !important;
+  width: 100vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  pointer-events: none;
+  z-index: 12 !important;
+  display: block !important;
+}
+.table-mid-band::before,
+.table-mid-band::after {
+  display: none !important;
+}
+.mid-dotted-art {
+  position: absolute;
+  left: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+.mid-dotted-art.hide-art {
+  display: none;
+}
+body.phase-hiding .mid-dotted-art.normal-art {
+  display: none;
+}
+body.phase-hiding .mid-dotted-art.hide-art {
+  display: block;
+}
+body.phase-hiding-confirm .table-mid-band {
+  z-index: 26 !important;
+}
+
+/* Score inside left dashed vertical box of hide-dotted-line.png (oppScore red top, myScore teal bottom!) */
+.table-mid-band .score-dashed-box {
+  position: absolute !important;
+  left: 6.4% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 8.4% !important;
+  height: 86% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  line-height: 1.05 !important;
+}
+.table-mid-band .score-dashed-box .score-a-val {
+  color: #c24242 !important;
+  font-size: clamp(1.15rem, 4.4dvh, 2rem) !important;
+  font-weight: 900 !important;
+}
+.table-mid-band .score-dashed-box .score-dash {
+  color: #2f261e !important;
+  font-size: clamp(0.85rem, 2.8dvh, 1.3rem) !important;
+  font-weight: 900 !important;
+  line-height: 0.7 !important;
+}
+.table-mid-band .score-dashed-box .score-b-val {
+  color: #36786b !important;
+  font-size: clamp(1.15rem, 4.4dvh, 2rem) !important;
+  font-weight: 900 !important;
+}
+body.phase-hiding .table-mid-band .score-dashed-box {
+  display: none !important;
+}
+
+/* Timer inside center dashed box of hide-dotted-line.png */
+.table-mid-band .center-status-pill {
+  position: absolute !important;
+  left: 56.5% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 24% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.table-mid-band .timer-digits {
+  font-size: clamp(1.35rem, 6.2dvh, 2.6rem) !important;
+  font-weight: 900 !important;
+  color: #2c2825 !important;
+  line-height: 1 !important;
+  letter-spacing: 1px;
+}
+.table-mid-band .timer-digits.urgent {
+  color: #c23b3b !important;
+}
+.table-mid-band .timer-label {
+  font-size: clamp(0.68rem, 2.5dvh, 1rem) !important;
+  font-weight: 800 !important;
+  color: #b83f3f !important;
+  margin-top: 2px;
+}
+body.phase-hiding .table-mid-band .center-status-pill {
+  display: none !important;
+}
+
+/* 4. Exact Figma Hiding Phase Center Oval («گل رو قایم کن!» / «قایم کردی؟ وقت بازیه!» + «شروع بازی») */
+.hide-oval-box,
+.hide-right-timer {
+  display: none;
+}
+body.phase-hiding .hide-oval-box {
+  position: absolute;
+  left: 48.5%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  pointer-events: auto;
+  z-index: 4;
+}
+.hide-oval-title {
+  font-size: clamp(1.1rem, 4.6dvh, 1.95rem);
+  font-weight: 900;
+  color: #2c2825;
+  line-height: 1.15;
+}
+.hide-oval-sub {
+  font-size: clamp(0.64rem, 2.3dvh, 0.96rem);
+  font-weight: 700;
+  color: #4f463d;
+  line-height: 1.35;
+  max-width: 96%;
+}
+body.phase-hiding-confirm .hide-oval-title {
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+.hide-start-game-btn {
+  margin-top: 4px;
+  min-width: clamp(135px, 22vw, 210px);
+  height: clamp(34px, 9.2dvh, 50px);
+  padding: 0 22px;
+  font-family: 'Vazirmatn', sans-serif;
+  font-size: clamp(0.85rem, 2.8dvh, 1.15rem);
+  font-weight: 900;
+  color: #f4c992;
+  background: url('./assets/figma/btn-primary-lg.png') center / 100% 100% no-repeat;
+  border: none;
+  cursor: pointer;
+  text-shadow: 0 2px 3px rgba(16, 12, 8, 0.55);
+  transition: transform 0.14s ease;
+}
+.hide-start-game-btn:active {
+  transform: scale(0.95);
+}
+
+body.phase-hiding .hide-right-timer {
+  position: absolute;
+  left: 90%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  font-size: clamp(1.2rem, 5.2dvh, 2.2rem);
+  font-weight: 900;
+  color: #2c2825;
+  letter-spacing: 1px;
+}
+body.phase-hiding-confirm .hide-right-timer {
+  color: #ffffff;
+}
+body.phase-hiding .hide-right-timer.urgent {
+  color: #d94141;
+}
+
+/* Selected hand during hide-confirm pops above the dark dimmer with crisp white comic glow! */
+body.phase-hiding-confirm #hands-bottom .hand-slot.is-gol-secret {
+  position: relative;
+  z-index: 25 !important;
+  filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 7px rgba(255, 255, 255, 0.95));
+  transform: translateY(-6px) scale(1.04);
+}
+body.phase-hiding #table-notice-scroll {
+  display: none !important;
+}
+
+/* 5. Exact Figma Torn Parchment Role Intro Banner (حدس زننده! / گل‌دار!) */
+.role-intro-backdrop {
+  background: rgba(24, 19, 15, 0.42) !important;
+}
+.role-intro-strip {
+  width: 100vw !important;
+  max-width: none !important;
+  min-height: clamp(120px, 38dvh, 210px) !important;
+  padding: clamp(16px, 4dvh, 32px) 24px !important;
+  background: url('./assets/figma/role-banner-bg.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.role-intro-strip h2 {
+  font-size: clamp(1.6rem, 7.5dvh, 3rem) !important;
+  font-weight: 900 !important;
+  color: #3a342e !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  margin: 0 !important;
+}
+.role-intro-strip p {
+  font-size: clamp(0.95rem, 3.6dvh, 1.55rem) !important;
+  font-weight: 700 !important;
+  color: #8c8175 !important;
+  margin: 0 !important;
+}
+
+/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» */
+.pooch-note {
+  background: url('./assets/figma/pooch-note-bg.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: clamp(92px, 16vw, 134px) !important;
+  min-height: clamp(96px, 28dvh, 144px) !important;
+  padding: 18px 14px 16px !important;
+  left: clamp(58px, 11vw, 108px) !important;
+  bottom: clamp(14px, 4dvh, 30px) !important;
+  transform: none !important;
+  z-index: 16 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+.pooch-note-title {
+  font-size: clamp(0.68rem, 2.3dvh, 0.95rem) !important;
+  font-weight: 900 !important;
+  color: #2c241d !important;
+  transform: rotate(22deg);
+  margin-bottom: 2px;
+}
+.pooch-dots {
+  transform: rotate(22deg);
+}

@@ -138,7 +138,7 @@
             me &&
             (((room.phase === 'HIDING' || room.phase === 'SWAPPING') && me.team === room.golTeam) ||
               (room.phase === 'GUESSING' && me.team === room.guessingTeam));
-          if (myTurn && turnSecondsLeft === 10) {
+          if (myTurn && turnSecondsLeft === 10 && room.phase === 'GUESSING') {
             showTableNotice('زمانت داره تموم می‌شه! بازی نکنی امتیازت می‌سوزه!', true, 4200);
           }
         }
@@ -150,11 +150,18 @@
 
   function renderTimerDigits() {
     const el = $('turn-timer');
-    if (!el) return;
     const mm = String(Math.floor(turnSecondsLeft / 60)).padStart(2, '0');
     const ss = String(turnSecondsLeft % 60).padStart(2, '0');
-    el.textContent = toFaNum(`${mm}:${ss}`);
-    el.classList.toggle('urgent', turnSecondsLeft <= 10);
+    const txt = toFaNum(`${mm}:${ss}`);
+    if (el) {
+      el.textContent = txt;
+      el.classList.toggle('urgent', turnSecondsLeft <= 10);
+    }
+    const hideEl = $('hide-timer-digits');
+    if (hideEl) {
+      hideEl.textContent = txt;
+      hideEl.classList.toggle('urgent', turnSecondsLeft <= 4);
+    }
   }
 
   const CARD_CATALOG = {
@@ -824,28 +831,33 @@
     $('select-dimmer').classList.toggle('hidden', !showSelectDim && !showHideConfirm);
 
     const actionBar = $('action-bar');
+    const hideTitleEl = $('hide-oval-title');
+    const hideSubEl = $('hide-oval-sub');
+    const hideStartBtn = $('btn-confirm-hide-inline');
+    if (isHidingPrompt && $('table-notice-scroll')) {
+      $('table-notice-scroll').classList.add('hidden');
+    }
     if (showHideConfirm) {
-      const promptText = room.phase === 'SWAPPING' ? 'گل رو تو این دست جابه‌جا کنی؟' : 'گل رو تو این دست قایم کنی؟';
-      actionBar.innerHTML = `
-        <div class="hide-confirm-modal-box">
-          <div class="hide-prompt-title">${promptText}</div>
-          <div class="hide-confirm-btns">
-            <button type="button" id="btn-confirm-hide" class="btn btn-teal btn-pulse-ready">آره، قایم کردم!</button>
-            <button type="button" id="btn-cancel-hide" class="btn btn-kraft">عوضش کن</button>
-          </div>
-        </div>
-      `;
-      $('btn-confirm-hide').onclick = () => {
-        window.SFX.hideConfirm();
-        hideConfirmOpen = false;
-        send({ type: 'confirm_hide' });
-      };
-      $('btn-cancel-hide').onclick = () => {
-        window.SFX.back();
-        hideConfirmOpen = false;
-        renderGame(me);
-      };
+      if (hideTitleEl) hideTitleEl.textContent = room.phase === 'SWAPPING' ? 'جابه‌جا کردی؟ وقت بازیه!' : 'قایم کردی؟ وقت بازیه!';
+      if (hideSubEl) hideSubEl.classList.add('hidden');
+      if (hideStartBtn) {
+        hideStartBtn.classList.remove('hidden');
+        hideStartBtn.onclick = () => {
+          window.SFX.hideConfirm();
+          hideConfirmOpen = false;
+          send({ type: 'confirm_hide' });
+        };
+      }
+      actionBar.innerHTML = '';
     } else if (isHidingPrompt) {
+      if (hideTitleEl) hideTitleEl.textContent = room.phase === 'SWAPPING' ? 'گُل رو جابه‌جا کن!' : 'گُل رو قایم کن!';
+      if (hideSubEl) {
+        hideSubEl.textContent = room.phase === 'SWAPPING'
+          ? 'یه دست دیگه رو انتخاب کن تا گل مخفیانه جابه‌جا بشه!'
+          : '۱۰ ثانیه وقت داری یه دست رو انتخاب کنی و گل رو قایم کنی، وگرنه شانسی یه جا قایم میشه!';
+        hideSubEl.classList.remove('hidden');
+      }
+      if (hideStartBtn) hideStartBtn.classList.add('hidden');
       actionBar.innerHTML = '';
     } else if (showSelectDim) {
       actionBar.innerHTML = `
@@ -1238,7 +1250,7 @@
 
       tableMic.classList.add('voice-on');
       tableMic.classList.toggle('voice-muted', window.P2P.muted);
-      tableMic.innerHTML = window.P2P.muted ? ICO.micOff : ICO.mic;
+      tableMic.innerHTML = `<img src="${window.P2P.muted ? './assets/figma/ico-mic-off.png' : './assets/figma/ico-mic-on.png'}" alt="میکروفون" class="table-mic-img" />`;
     } else {
       topVoice.innerHTML = `${ICO.mic} چت صوتی`;
       topVoice.classList.remove('btn-red');
@@ -1246,7 +1258,11 @@
       topMute.classList.add('hidden');
 
       tableMic.classList.remove('voice-on', 'voice-muted');
-      tableMic.innerHTML = `<svg class="table-mic-svg" viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="5" width="10" height="16" rx="5" fill="#7c878e" stroke="#18120c" stroke-width="2.6"/><path d="M13,11 L23,11 M13,15 L23,15" stroke="#18120c" stroke-width="1.8"/><path d="M9,17 C9,23 13,26 18,26 C23,26 27,23 27,17 M18,26 L18,31 M13,31 L23,31" fill="none" stroke="#18120c" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+      tableMic.innerHTML = `<img src="./assets/figma/ico-mic-off.png" alt="میکروفون" class="table-mic-img" />`;
+    }
+    const sndImg = $('table-sound-img');
+    if (sndImg && window.SFX) {
+      sndImg.src = window.SFX.isEnabled() ? './assets/figma/ico-sound-on.png' : './assets/figma/ico-sound-off.png';
     }
   }
 
@@ -2203,6 +2219,17 @@
         syncMicButtons();
       }
     });
+    if ($('btn-table-sound')) {
+      $('btn-table-sound').addEventListener('click', () => {
+        const next = !window.SFX.isEnabled();
+        window.SFX.setEnabled(next);
+        if ($('table-sound-img')) {
+          $('table-sound-img').src = next ? './assets/figma/ico-sound-on.png' : './assets/figma/ico-sound-off.png';
+        }
+        if ($('btn-sfx-toggle')) $('btn-sfx-toggle').innerHTML = next ? ICO.bell : ICO.bellOff;
+        if (next) window.SFX.click();
+      });
+    }
 
     $('select-dimmer').addEventListener('click', () => {
       selectedGuessHand = null;
@@ -2264,6 +2291,13 @@
     },
     onSpeakingChange: (speakingMap) => {
       if (room) renderVoiceStrip(true);
+      if (speakingMap && meId) {
+        const meTalking = !!speakingMap.get(meId);
+        const oppTalking = Array.from(speakingMap.entries()).some(([id, v]) => id !== meId && !!v);
+        if ($('table-mic-btn')) $('table-mic-btn').classList.toggle('is-speaking-now', meTalking);
+        if ($('me-badge')) $('me-badge').classList.toggle('speaking-glow', meTalking);
+        if ($('opponent-badge')) $('opponent-badge').classList.toggle('speaking-glow', oppTalking);
+      }
       if (window.SFX && typeof window.SFX.setVoiceDucking === 'function') {
         const anyoneTalking = speakingMap && Array.from(speakingMap.values()).some(Boolean);
         window.SFX.setVoiceDucking(!!anyoneTalking);
