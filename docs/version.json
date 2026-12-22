@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 49,
-  "latestVersionName": "1.9.0",
+  "latestVersionCode": 50,
+  "latestVersionName": "1.9.1",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "بزرگ‌تر و بولدتر شدن فونت امتیازها داخل کادر خط‌چین + اصلاح دقیق زاویه و جایگاه «تعداد پوچز»، دایره‌های قرمز و ضربدر روی پوچزهای مصرف‌شده دقیقاً مطابق دیزاین"
+  "notes": "حذف کامل نوار/توست سبز نوبت روی میز بازی برای تمیز ماندن صفحه دقیقاً مطابق دیزاین"
 }

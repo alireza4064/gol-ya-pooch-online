@@ -7502,3 +7502,8 @@ body.phase-opp-hiding #turn-callout {
   font-weight: 900;
   font-size: 1.15em;
 }
+
+/* Hide legacy green turn-callout banner completely */
+#turn-callout {
+  display: none !important;
+}
