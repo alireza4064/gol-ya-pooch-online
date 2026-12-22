@@ -7048,10 +7048,10 @@ body.in-gameplay .game-table {
 }
 .mid-dotted-art {
   position: absolute;
-  left: 2%;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 96%;
+  width: 100%;
   height: 100%;
   object-fit: fill;
   pointer-events: none;
@@ -7070,14 +7070,14 @@ body.phase-hiding-confirm .table-mid-band {
   z-index: 26 !important;
 }
 
-/* Score inside left dashed vertical box of hide-dotted-line.png (oppScore red top, myScore teal bottom!) */
+/* Score inside left dashed vertical box of hide-dotted-line.png (EXACT center = 8.3%!) */
 .table-mid-band .score-dashed-box {
   position: absolute !important;
-  left: 6.4% !important;
+  left: 8.3% !important;
   top: 50% !important;
   transform: translate(-50%, -50%) !important;
-  width: 8.4% !important;
-  height: 86% !important;
+  width: 8.6% !important;
+  height: 82% !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -7088,35 +7088,36 @@ body.phase-hiding-confirm .table-mid-band {
   align-items: center !important;
   justify-content: center !important;
   gap: 0 !important;
-  line-height: 1.05 !important;
+  line-height: 1.02 !important;
 }
 .table-mid-band .score-dashed-box .score-a-val {
   color: #c24242 !important;
-  font-size: clamp(1.15rem, 4.4dvh, 2rem) !important;
+  font-size: clamp(1.05rem, 4.1dvh, 1.85rem) !important;
   font-weight: 900 !important;
 }
 .table-mid-band .score-dashed-box .score-dash {
   color: #2f261e !important;
-  font-size: clamp(0.85rem, 2.8dvh, 1.3rem) !important;
+  font-size: clamp(0.8rem, 2.5dvh, 1.2rem) !important;
   font-weight: 900 !important;
-  line-height: 0.7 !important;
+  line-height: 0.65 !important;
 }
 .table-mid-band .score-dashed-box .score-b-val {
   color: #36786b !important;
-  font-size: clamp(1.15rem, 4.4dvh, 2rem) !important;
+  font-size: clamp(1.05rem, 4.1dvh, 1.85rem) !important;
   font-weight: 900 !important;
 }
 body.phase-hiding .table-mid-band .score-dashed-box {
   display: none !important;
 }
 
-/* Timer inside center dashed box of hide-dotted-line.png */
+/* Timer DEAD CENTER (50.0%) inside center dashed box of hide-dotted-line.png */
 .table-mid-band .center-status-pill {
   position: absolute !important;
-  left: 56.5% !important;
+  left: 50% !important;
   top: 50% !important;
   transform: translate(-50%, -50%) !important;
-  width: 24% !important;
+  width: 22% !important;
+  height: 78% !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -7127,7 +7128,7 @@ body.phase-hiding .table-mid-band .score-dashed-box {
   justify-content: center !important;
 }
 .table-mid-band .timer-digits {
-  font-size: clamp(1.35rem, 6.2dvh, 2.6rem) !important;
+  font-size: clamp(1.25rem, 5.6dvh, 2.35rem) !important;
   font-weight: 900 !important;
   color: #2c2825 !important;
   line-height: 1 !important;
@@ -7137,10 +7138,10 @@ body.phase-hiding .table-mid-band .score-dashed-box {
   color: #c23b3b !important;
 }
 .table-mid-band .timer-label {
-  font-size: clamp(0.68rem, 2.5dvh, 1rem) !important;
+  font-size: clamp(0.62rem, 2.2dvh, 0.92rem) !important;
   font-weight: 800 !important;
   color: #b83f3f !important;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 body.phase-hiding .table-mid-band .center-status-pill {
   display: none !important;
@@ -7153,16 +7154,16 @@ body.phase-hiding .table-mid-band .center-status-pill {
 }
 body.phase-hiding .hide-oval-box {
   position: absolute;
-  left: 48.5%;
+  left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 44%;
+  width: 42%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 4px;
+  gap: 3px;
   pointer-events: auto;
   z-index: 4;
 }
@@ -7265,34 +7266,49 @@ body.phase-hiding #table-notice-scroll {
   margin: 0 !important;
 }
 
-/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» */
+/* 6. Exact Figma Tilted Torn Peach Sticky-Note for «تعداد پوچز» (matches media_1797916302279_a11733e9.jpg 1:1!) */
 .pooch-note {
   background: url('./assets/figma/pooch-note-bg.png') center / 100% 100% no-repeat !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  width: clamp(92px, 16vw, 134px) !important;
-  min-height: clamp(96px, 28dvh, 144px) !important;
-  padding: 18px 14px 16px !important;
-  left: clamp(58px, 11vw, 108px) !important;
-  bottom: clamp(14px, 4dvh, 30px) !important;
+  width: clamp(98px, 16.5vw, 146px) !important;
+  height: clamp(104px, 31dvh, 156px) !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  left: clamp(54px, 9.2vw, 102px) !important;
+  bottom: clamp(10px, 3dvh, 24px) !important;
   transform: none !important;
-  z-index: 16 !important;
+  z-index: 15 !important;
+  display: block !important;
+}
+.pooch-note-title {
+  position: absolute;
+  left: 24%;
+  top: 24%;
+  width: 46%;
+  text-align: center;
+  font-size: clamp(0.68rem, 2.5dvh, 0.96rem) !important;
+  font-weight: 900 !important;
+  line-height: 1.12 !important;
+  color: #241c16 !important;
+  transform: rotate(34deg);
+  margin: 0 !important;
+}
+.pooch-dots {
+  position: absolute;
+  right: 17%;
+  top: 41%;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px !important;
+  gap: clamp(3px, 0.9dvh, 5px) !important;
+  transform: rotate(34deg);
 }
-.pooch-note-title {
-  font-size: clamp(0.68rem, 2.3dvh, 0.95rem) !important;
-  font-weight: 900 !important;
-  color: #2c241d !important;
-  transform: rotate(22deg);
-  margin-bottom: 2px;
-}
-.pooch-dots {
-  transform: rotate(22deg);
+.pooch-dots .pooch-dot {
+  width: clamp(10px, 3.2dvh, 15px) !important;
+  height: clamp(10px, 3.2dvh, 15px) !important;
 }
 
 /* ==================== v1.8.7 FIGMA SCROLL TOASTS, OPPONENT HIDING, MORE/REPORT & OUT-OF-POOCH ==================== */

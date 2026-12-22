@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 47,
-  "latestVersionName": "1.8.8",
+  "latestVersionCode": 48,
+  "latestVersionName": "1.8.9",
   "minSupportedVersionCode": 1,
   "minNativeVersionCode": 1,
   "forceUpdate": false,
   "otaUrl": "https://alireza4064.github.io/gol-ya-pooch-online/ota-bundle.zip",
   "apkUrl": "https://github.com/alireza4064/gol-ya-pooch-online/releases/download/android-latest/gol-ya-pooch.apk",
-  "notes": "توقف کامل صدا و بازی هنگام رفتن به پس‌زمینه (Background Pause واقعی روی اندروید و وب)، ادامه دقیق از همان نقطه پس از بازگشت، و بنر انتظار ۴۵ ثانیه‌ای اختلال اینترنت حریف در بازی آنلاین"
+  "notes": "وسط‌چینی دقیق ۱۰۰٪ خط‌چین، تایمر و امتیاز داخل کادرهای خط‌چین + هم‌ترازی دقیق زاویه و جایگاه «تعداد پوچز» و دایره‌های قرمز روی یادداشت کاغذی"
 }
